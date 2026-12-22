@@ -1544,6 +1544,121 @@
         return 'Apprentice';
       }
 
+      const PROFESSION_NEXT_STEPS = {
+        alchemy: [
+          { max: 60, text: 'Minor Healing Potion' },
+          { max: 110, text: 'Lesser Healing Potion' },
+          { max: 140, text: 'Healing Potion' },
+          { max: 155, text: 'Strong Troll\'s Blood Potion' },
+          { max: 185, text: 'Greater Healing Potion' },
+          { max: 210, text: 'Elixir of Agility' },
+          { max: 250, text: 'Elixir of Greater Defense / Superior Healing' },
+          { max: 300, text: 'Elixir of Detect Undead / Major Healing' }
+        ],
+        blacksmithing: [
+          { max: 75, text: 'Rough Sharpening Stone & Copper Bracers' },
+          { max: 125, text: 'Coarse Sharpening Stone & Runed Copper Belt' },
+          { max: 150, text: 'Heavy Grinding Stone & Silvered Bronze Boots' },
+          { max: 200, text: 'Green Iron Bracers & Solid Grinding Stone' },
+          { max: 250, text: 'Mithril Coif & Solid Sharpening Stone' },
+          { max: 300, text: 'Dense Sharpening Stone & Imperial Plate' }
+        ],
+        enchanting: [
+          { max: 75, text: 'Enchant Bracer - Minor Health' },
+          { max: 135, text: 'Enchant Bracer - Minor Stamina / Runed Silver Rod' },
+          { max: 160, text: 'Enchant Bracer - Lesser Stamina' },
+          { max: 200, text: 'Enchant Bracer - Strength / Runed Truesilver Rod' },
+          { max: 240, text: 'Enchant Boots - Lesser Stamina / Cloak - Greater Defense' },
+          { max: 300, text: 'Enchant Bracer - Superior Stamina / Greater Strength' }
+        ],
+        engineering: [
+          { max: 75, text: 'Rough Blasting Powder & Handful of Copper Bolts' },
+          { max: 125, text: 'Coarse Blasting Powder & Silver Contact' },
+          { max: 150, text: 'Heavy Blasting Powder & Bronze Framework' },
+          { max: 200, text: 'Solid Blasting Powder & Iron Strut' },
+          { max: 250, text: 'Mithril Tube & Unstable Trigger' },
+          { max: 300, text: 'Dense Blasting Powder & Thorium Widget' }
+        ],
+        herbalism: [
+          { max: 75, text: 'Peacebloom, Silverleaf (Starting zones)' },
+          { max: 115, text: 'Briarthorn, Mageroyal (Barrens / Silverpine)' },
+          { max: 150, text: 'Bruiseweed, Wild Steelbloom (Stonetalon / Hillsbrad)' },
+          { max: 205, text: 'Fadeleaf, Liferoot, Goldthorn (STV / Arathi)' },
+          { max: 250, text: 'Sungrass, Purple Lotus (Tanaris / Hinterlands)' },
+          { max: 300, text: 'Dreamfoil, Mountain Silversage (Un\'Goro / Felwood)' }
+        ],
+        leatherworking: [
+          { max: 75, text: 'Light Leather Armguards / Handstitched Boots' },
+          { max: 125, text: 'Fine Leather Belt / Cured Medium Hide' },
+          { max: 155, text: 'Dark Leather Belt / Cured Heavy Hide' },
+          { max: 185, text: 'Hillman\'s Shoulders / Heavy Armor Kit' },
+          { max: 205, text: 'Barbaric Shoulders / Guardian Gloves' },
+          { max: 235, text: 'Nightscape Headband / Thick Armor Kit' },
+          { max: 265, text: 'Nightscape Pants / Rugged Armor Kit' },
+          { max: 300, text: 'Wicked Leather Bracers / Headband' }
+        ],
+        mining: [
+          { max: 75, text: 'Copper Ore (Durotar / Mulgore)' },
+          { max: 125, text: 'Tin & Silver Ore (Barrens / Stonetalon)' },
+          { max: 175, text: 'Iron & Gold Ore (Thousand Needles / Desolace)' },
+          { max: 245, text: 'Mithril & Truesilver (Badlands / Tanaris)' },
+          { max: 300, text: 'Thorium Veins (Un\'Goro / Winterspring)' }
+        ],
+        skinning: [
+          { max: 75, text: 'Level 1–15 beasts (Durotar / Mulgore)' },
+          { max: 150, text: 'Level 15–30 beasts (Barrens / Ashenvale)' },
+          { max: 200, text: 'Level 30–40 beasts (Desolace / STV)' },
+          { max: 250, text: 'Level 40–50 beasts (Tanaris / Feralas)' },
+          { max: 300, text: 'Level 50–60 beasts (Un\'Goro / Winterspring)' }
+        ],
+        tailoring: [
+          { max: 75, text: 'Bolt of Linen Cloth & Heavy Linen Gloves' },
+          { max: 125, text: 'Bolt of Woolen Cloth & Red Woolen Bags' },
+          { max: 150, text: 'Bolt of Silk Cloth & Azure Silk Hood' },
+          { max: 200, text: 'Crimson Silk Belt & Silk Headband' },
+          { max: 250, text: 'Bolt of Mageweave & Black Mageweave Leggings' },
+          { max: 300, text: 'Bolt of Runecloth & Runecloth Belt / Bag' }
+        ],
+        cooking: [
+          { max: 75, text: 'Roasted Boar Meat / Herb Baked Egg' },
+          { max: 125, text: 'Longjaw Mud Snapper / Smoked Bear Meat' },
+          { max: 175, text: 'Curiously Tasty Omelet (STV Raptor Eggs)' },
+          { max: 225, text: 'Roast Raptor (Arathi / STV)' },
+          { max: 300, text: 'Monster Omelet / Grilled Squid' }
+        ],
+        'first-aid': [
+          { max: 80, text: 'Linen Bandage → Heavy Linen Bandage' },
+          { max: 150, text: 'Wool Bandage → Heavy Wool Bandage' },
+          { max: 210, text: 'Silk Bandage → Heavy Silk Bandage' },
+          { max: 260, text: 'Mageweave Bandage → Heavy Mageweave' },
+          { max: 300, text: 'Runecloth Bandage → Heavy Runecloth' }
+        ],
+        fishing: [
+          { max: 75, text: 'Starting zone ponds / Orgrimmar' },
+          { max: 150, text: 'Barrens / Ratchet / Tarren Mill' },
+          { max: 225, text: 'Desolace (Shadowprey) / STV coast' },
+          { max: 300, text: 'Tanaris / Feralas / Azshara' }
+        ],
+        campcraft: [
+          { max: 75, text: 'Basic Campfire & Simple Tent frames' },
+          { max: 150, text: 'Sturdy Camp Tent & Tanning Rack prep' },
+          { max: 225, text: 'Blueprint: Tanning Rack & Field Stations' },
+          { max: 300, text: 'Master Survival & Reinforced Camp Tents' }
+        ]
+      };
+
+      function getNextSkillUpText(prof) {
+        const skill = Number(prof.skill) || 0;
+        if (skill >= 300) return 'Max skill (300/300) reached!';
+        if (skill >= prof.maxCap) {
+          return `Train ${getTierLabel(prof.maxCap + 75)} tier to pass ${prof.maxCap}`;
+        }
+        const steps = PROFESSION_NEXT_STEPS[prof.id];
+        if (!steps) return 'Continue crafting or gathering orange/yellow recipes';
+        const match = steps.find((s) => skill < s.max) || steps[steps.length - 1];
+        return `${match.text} (to ${match.max})`;
+      }
+
       function createProfessionCard(prof, group) {
         const pct = prof.maxCap > 0 ? Math.min(100, (prof.skill / prof.maxCap) * 100) : 0;
         const card = document.createElement('div');
@@ -1601,6 +1716,11 @@
             <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
               <div class="h-full rounded-full transition-all duration-300 ${pct >= 100 ? 'bg-gold-400' : 'bg-gradient-to-r from-emerald-600 to-druid-400'}" style="width: ${pct}%;"></div>
             </div>
+          </div>
+
+          <div class="bg-obsidian/70 border border-emerald-500/20 rounded-lg px-2.5 py-2 text-[11px] leading-snug">
+            <span class="font-bold uppercase tracking-wider text-[10px] text-druid-400">Next Skill-Up:</span>
+            <span class="text-slate-200"> ${escapeHtml(getNextSkillUpText(prof))}</span>
           </div>
 
           <input type="text" value="${escapeHtml(prof.note || '')}" placeholder="Notes (e.g., farm location, recipe goal)..."
