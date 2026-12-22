@@ -493,6 +493,9 @@
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-2.5">
               <h2 class="font-fantasy text-xl sm:text-2xl font-bold text-gold-400">Druid Talent Build</h2>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-950/90 text-sky-300 border border-sky-500/40 tracking-wide">
+                WoW Forever (52 Talents)
+              </span>
               <span id="talent-spec-readout" class="px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-950/90 text-druid-400 border border-druid-500/40 tracking-wide">
                 0 / 0 / 0
               </span>
@@ -520,11 +523,11 @@
             <div class="flex flex-wrap gap-2">
               <button id="btn-preset-solo" type="button"
                 class="px-3.5 py-2 rounded-xl bg-druid-600/80 hover:bg-druid-500 text-white text-xs font-bold border border-druid-400/50 transition cursor-pointer">
-                Solo Leveling (Feral / Furor)
+                Cat Leveling / DPS (0 / 41 / 10)
               </button>
               <button id="btn-preset-tank" type="button"
                 class="px-3.5 py-2 rounded-xl bg-amber-700/80 hover:bg-amber-600 text-white text-xs font-bold border border-gold-400/50 transition cursor-pointer">
-                Feral Tanking (Bear 60)
+                Feral Tanking / Bear (0 / 41 / 10)
               </button>
               <button id="btn-clear-talents" type="button"
                 class="px-3.5 py-2 rounded-xl bg-horde-900/70 hover:bg-horde-600/80 text-red-200 hover:text-white text-xs font-semibold border border-horde-500/40 transition cursor-pointer">
@@ -673,14 +676,29 @@
           border: 'border-sky-500/30',
           badgeBg: 'bg-sky-950/80 text-sky-300 border-sky-500/30',
           talents: [
-            { id: 'imp-wrath', name: 'Improved Wrath', tier: 0, max: 5, desc: 'Reduces the cast time of your Wrath spell by 0.1 sec per rank.' },
-            { id: 'natures-grasp', name: "Nature's Grasp", tier: 0, max: 1, desc: 'While active, any time an enemy strikes you they have a 35% chance to become afflicted by Entangling Roots.' },
-            { id: 'imp-natures-grasp', name: "Improved Nature's Grasp", tier: 0, max: 4, desc: "Increases the chance for your Nature's Grasp to entangle an enemy by 15% per rank." },
-            { id: 'imp-entangling-roots', name: 'Improved Entangling Roots', tier: 1, max: 3, desc: 'Gives you a chance to avoid interruption caused by damage while casting Entangling Roots.' },
-            { id: 'imp-moonfire', name: 'Improved Moonfire', tier: 1, max: 5, desc: 'Increases the damage and critical strike chance of your Moonfire spell by 2% per rank.' },
-            { id: 'natural-weapons', name: 'Natural Weapons', tier: 2, max: 5, desc: 'Increases the damage you deal with physical attacks in all forms by 2% per rank.' },
-            { id: 'natural-shapeshifter', name: 'Natural Shapeshifter', tier: 2, max: 3, desc: 'Reduces the mana cost of all shapeshifting by 10% per rank.' },
-            { id: 'omen-of-clarity', name: 'Omen of Clarity', tier: 2, max: 1, desc: 'Each melee hit has a chance of granting Clearcasting, making your next spell or ability cost no mana, Rage, or Energy.' }
+            // Row 1 (0 pts required)
+            { id: 'starlight-wrath', name: 'Starlight Wrath', tier: 0, max: 5, desc: 'Reduces the cast time of Wrath and Starfire by 0.1/0.2/0.3/0.4/0.5 sec and the Mana cost of Wrath by 10/20/30/40/50%.' },
+            { id: 'genesis', name: 'Genesis', tier: 0, max: 5, desc: 'Increases the periodic damage and healing done by your spells and abilities by 2/4/6/8/10%.' },
+            // Row 2 (5 pts required)
+            { id: 'moonglow', name: 'Moonglow', tier: 1, max: 3, desc: 'Reduces the Mana cost of your damaging spells by 8/16/25%.' },
+            { id: 'moon-and-stars', name: 'Moon and Stars', tier: 1, max: 2, desc: 'Increases Moonfire damage and critical strike chance by 5/10% and gives Starfire a 50/100% chance not to lose casting time from taking damage.' },
+            { id: 'natures-majesty', name: "Nature's Majesty", tier: 1, max: 2, desc: 'Increases your critical strike chance with spells and melee attacks by 2/4%.' },
+            { id: 'natures-reach', name: "Nature's Reach", tier: 1, max: 2, desc: 'Increases the range of your offensive Balance spells by 10/20% and improves your chance to hit by 2/4%.' },
+            // Row 3 (10 pts required)
+            { id: 'imp-entangling-roots', name: 'Improved Entangling Roots', tier: 2, max: 3, desc: 'Increases Entangling Roots damage and damage-before-break threshold.' },
+            { id: 'natures-splendor', name: "Nature's Splendor", tier: 2, max: 1, requires: { id: 'natures-majesty', rank: 2 }, desc: 'Increases the duration of Moonfire and Rejuvenation by 3 sec, Regrowth by 6 sec, and Insect Swarm by 2 sec.' },
+            // Row 4 (15 pts required)
+            { id: 'insect-swarm', name: 'Insect Swarm', tier: 3, max: 1, desc: 'Swarms the target with insects, reducing hit chance by 2% and dealing Nature damage over 12 sec.' },
+            { id: 'vengeance', name: 'Vengeance', tier: 3, max: 5, requires: { id: 'moon-and-stars', rank: 2 }, desc: 'Increases the critical strike damage bonus of Arcane and Nature spells by 20/40/60/80/100%.' },
+            { id: 'imp-starfire', name: 'Improved Starfire', tier: 3, max: 2, desc: 'Gives Starfire a chance to stun its target for 3 sec.' },
+            // Row 5 (20 pts required)
+            { id: 'overgrowth', name: 'Overgrowth', tier: 4, max: 2, desc: 'Increases the maximum number of targets you may have affected by Entangling Roots by 1/2.' },
+            { id: 'natures-grace', name: "Nature's Grace", tier: 4, max: 1, desc: 'Non-periodic spell criticals increase spellcasting speed and reduce GCD by 10% for 3 sec.' },
+            { id: 'eclipse', name: 'Eclipse', tier: 4, max: 3, desc: 'Increases Wrath crit chance by 7/14/20% and reduces the cast time of your next 2 Starfire spells (stores up to 4 charges, lasts 15 sec).' },
+            // Row 6 (25 pts required)
+            { id: 'dreamstate', name: 'Dreamstate', tier: 5, max: 5, desc: 'When you cast Innervate on a target other than yourself, you also gain 20/40/60/80/100% of the effect.' },
+            // Row 7 (30 pts required)
+            { id: 'moonkin-form', name: 'Moonkin Form', tier: 6, max: 1, desc: 'Shapeshift into Moonkin Form (+10% Arcane/Nature dmg, +100% Omen of Clarity proc chance, +360% armor from items, +3% crit aura to party/raid within 45 yds).' }
           ]
         },
         {
@@ -690,22 +708,33 @@
           border: 'border-druid-500/35',
           badgeBg: 'bg-emerald-950/80 text-druid-400 border-druid-500/30',
           talents: [
-            { id: 'ferocity', name: 'Ferocity', tier: 0, max: 5, desc: 'Reduces the cost of your Maul, Swipe, Claw, and Rake abilities by 1 Rage or Energy per rank.' },
-            { id: 'feral-aggression', name: 'Feral Aggression', tier: 0, max: 5, desc: 'Increases the Attack Power reduction of Demoralizing Roar and the damage caused by Ferocious Bite by 3% per rank.' },
-            { id: 'feral-instinct', name: 'Feral Instinct', tier: 1, max: 5, desc: 'Increases threat caused in Bear/Dire Bear Form and reduces the chance enemies detect you while Prowling.' },
-            { id: 'brutal-impact', name: 'Brutal Impact', tier: 1, max: 2, desc: 'Increases the stun duration of your Bash and Pounce abilities by 0.5 sec per rank.' },
-            { id: 'thick-hide', name: 'Thick Hide', tier: 1, max: 5, desc: 'Increases your Armor contribution from items by 2% per rank.' },
-            { id: 'feline-swiftness', name: 'Feline Swiftness', tier: 2, max: 2, desc: 'Increases your movement speed by 15% per rank while outdoors in Cat Form and increases dodge chance by 2% per rank.' },
-            { id: 'feral-charge', name: 'Feral Charge', tier: 2, max: 1, desc: 'Causes you to charge an enemy in Bear Form, immobilizing and interrupting any spell being cast for 4 sec.' },
-            { id: 'sharpened-claws', name: 'Sharpened Claws', tier: 2, max: 3, desc: 'Increases your critical strike chance while in Bear, Dire Bear, or Cat Form by 2% per rank.' },
-            { id: 'imp-shred', name: 'Improved Shred', tier: 3, max: 2, desc: 'Reduces the Energy cost of your Shred ability by 6 per rank.' },
-            { id: 'predatory-strikes', name: 'Predatory Strikes', tier: 3, max: 3, desc: 'Increases your melee Attack Power in Cat, Bear, and Dire Bear Form by 50% of your level per rank.' },
-            { id: 'blood-frenzy', name: 'Blood Frenzy', tier: 3, max: 2, desc: 'Your critical strikes from Cat Form abilities that add combo points have a 50% chance per rank to add an additional combo point.' },
-            { id: 'primal-fury', name: 'Primal Fury', tier: 3, max: 2, desc: 'Gives you a 50% chance per rank to gain an additional 5 Rage when you get a critical strike in Bear/Dire Bear Form.' },
-            { id: 'savage-fury', name: 'Savage Fury', tier: 4, max: 2, desc: 'Increases the damage caused by your Claw, Rake, Maul, and Swipe abilities by 10% per rank.' },
-            { id: 'faerie-fire-feral', name: 'Faerie Fire (Feral)', tier: 4, max: 1, desc: 'Decrease the armor of the target. Usable in Cat and Bear Form with no mana cost.' },
-            { id: 'heart-of-the-wild', name: 'Heart of the Wild', tier: 5, max: 5, desc: 'Increases your Intellect by 4% per rank, Stamina in Bear Form by 4% per rank, and Strength in Cat Form by 4% per rank.' },
-            { id: 'leader-of-the-pack', name: 'Leader of the Pack', tier: 6, max: 1, desc: 'Increases ranged and melee critical strike chance of all party members within 45 yards by 3%.' }
+            // Row 1 (0 pts required)
+            { id: 'ferocity', name: 'Ferocity', tier: 0, max: 5, desc: 'Reduces the cost of Maul, Primal Bite, Swipe, Claw, and Rake by 1/2/3/4/5 Rage or Energy.' },
+            { id: 'furor', name: 'Furor', tier: 0, max: 5, desc: '20/40/60/80/100% chance to gain 10 Rage on Bear Form shift; Cat Form shift restores Energy based on last Cat Form Energy plus Energy gained outside Bear Form.' },
+            // Row 2 (5 pts required)
+            { id: 'feral-swiftness', name: 'Feral Swiftness', tier: 1, max: 2, desc: 'Increases movement speed in Cat Form by 15/30% and Dodge chance by 2/4%.' },
+            { id: 'feral-instinct', name: 'Feral Instinct', tier: 1, max: 3, desc: 'Increases Swipe damage by 10/20/30% and reduces enemy detection while Prowling.' },
+            { id: 'brutal-impact', name: 'Brutal Impact', tier: 1, max: 2, desc: 'Increases Bash and Pounce stun duration by 0.5/1 sec and reduces Bash cooldown.' },
+            { id: 'thick-hide', name: 'Thick Hide', tier: 1, max: 3, desc: 'Grants bonus base Armor per level and extra base Armor per point of Defense skill above 5x level while in Bear, Cat, Dire Bear, or Moonkin Form.' },
+            // Row 3 (10 pts required)
+            { id: 'shredding-attacks', name: 'Shredding Attacks', tier: 2, max: 3, desc: 'Reduces Shred Energy cost and Lacerate Rage cost.' },
+            { id: 'savage-fury', name: 'Savage Fury', tier: 2, max: 2, desc: 'Increases Claw, Rake, Shred, Maul, and Swipe damage by 5/10%.' },
+            { id: 'feral-charge', name: 'Feral Charge', tier: 2, max: 1, desc: 'Bear/Dire Bear charge that immobilizes and interrupts spellcasting for 4 sec.' },
+            { id: 'sharpened-claws', name: 'Sharpened Claws', tier: 2, max: 2, desc: 'Increases critical strike chance in Bear, Dire Bear, and Cat Form by 3/6%.' },
+            // Row 4 (15 pts required)
+            { id: 'predatory-strikes', name: 'Predatory Strikes', tier: 3, max: 3, desc: 'Increases melee Attack Power in Cat, Bear, and Dire Bear Form by 50/100/150% of your level.' },
+            { id: 'lacerate', name: 'Lacerate', tier: 3, max: 1, requires: { id: 'savage-fury', rank: 2 }, desc: 'Bleeds target over 15 sec plus 20% weapon damage per stack (stacks up to 5), high threat.' },
+            { id: 'predatory-discipline', name: 'Predatory Discipline', tier: 3, max: 1, desc: 'Ferocious Bite no longer converts extra Energy into damage, but still deals bonus damage based on excess Energy.' },
+            { id: 'blood-frenzy', name: 'Blood Frenzy', tier: 3, max: 2, requires: { id: 'sharpened-claws', rank: 2 }, desc: '50/100% chance for +5 Rage on Bear crits and +1 Combo Point on non-periodic Cat ability crits.' },
+            // Row 5 (20 pts required)
+            { id: 'leader-of-the-pack', name: 'Leader of the Pack', tier: 4, max: 1, desc: 'Increases Critical Strike chance of all party/raid members within 45 yards by 3% while in Cat/Bear/Dire Bear Form.' },
+            { id: 'natural-instinct', name: 'Natural Instinct', tier: 4, max: 2, desc: 'Increases melee ability critical strike damage bonus by 10/20% and spell healing by 12/25% of Intellect.' },
+            // Row 6 (25 pts required)
+            { id: 'rend-and-tear', name: 'Rend and Tear', tier: 5, max: 5, requires: { id: 'predatory-strikes', rank: 3 }, desc: 'Increases melee ability damage on Bleeding targets by 3/6/9/12/15%.' },
+            { id: 'natural-reaction', name: 'Natural Reaction', tier: 5, max: 5, desc: 'Increases Dodge chance by 2/4/6/8/10% and gives a 20/40/60/80/100% chance to gain 5 Rage when you dodge.' },
+            // Row 7 (30 pts required)
+            { id: 'primal-bite', name: 'Primal Bite', tier: 6, max: 1, desc: 'Bear/Dire Bear capstone: deals 100% normal damage plus bonus damage and generates high threat.' },
+            { id: 'shifting-power', name: 'Shifting Power', tier: 6, max: 1, desc: 'Cat capstone: instantly converts 55% of Base Mana into 40 Energy (cost reduced by shapeshift cost reductions).' }
           ]
         },
         {
@@ -715,13 +744,115 @@
           border: 'border-amber-500/30',
           badgeBg: 'bg-amber-950/80 text-amber-300 border-amber-500/30',
           talents: [
-            { id: 'imp-motw', name: 'Improved Mark of the Wild', tier: 0, max: 5, desc: 'Increases the effects of your Mark of the Wild and Gift of the Wild spells by 7% per rank.' },
-            { id: 'furor', name: 'Furor', tier: 0, max: 5, desc: 'Gives you a 20% chance per rank to gain 10 Rage in Bear Form or 40 Energy in Cat Form when shapeshifting.' },
-            { id: 'imp-healing-touch', name: 'Improved Healing Touch', tier: 1, max: 5, desc: 'Reduces the cast time of your Healing Touch spell by 0.1 sec per rank.' },
-            { id: 'natures-focus', name: "Nature's Focus", tier: 1, max: 5, desc: 'Gives you a 14% chance per rank to avoid interruption while casting Healing Touch, Regrowth, or Tranquility.' },
-            { id: 'reflection', name: 'Reflection', tier: 2, max: 3, desc: 'Allows 5% per rank of your Mana regeneration to continue while casting.' }
+            // Row 1 (0 pts required)
+            { id: 'natures-focus', name: "Nature's Focus", tier: 0, max: 5, desc: '14/28/42/56/70% chance for Arcane and Nature spells not to lose casting time when taking damage.' },
+            { id: 'heart-of-the-wild', name: 'Heart of the Wild', tier: 0, max: 5, desc: 'Increases Intellect by 2/4/6/8/10%; in Bear/Dire Bear increases Stamina by 4/8/12/16/20%; in Cat Form increases Strength by 2/4/6/8/10%.' },
+            // Row 2 (5 pts required)
+            { id: 'naturalist', name: 'Naturalist', tier: 1, max: 5, desc: 'Reduces Healing Touch and Wild Growth cast time by 0.1–0.5 sec and increases all damage dealt by 2/4/6/8/10%.' },
+            { id: 'reflection', name: 'Reflection', tier: 1, max: 3, desc: 'Allows 17/33/50% of Mana regeneration to continue while casting.' },
+            { id: 'natural-shapeshifter', name: 'Natural Shapeshifter', tier: 1, max: 3, desc: 'Reduces the mana cost of all shapeshifting by 10/20/30%.' },
+            // Row 3 (10 pts required)
+            { id: 'subtlety', name: 'Subtlety', tier: 2, max: 3, desc: 'Reduces threat generated by Nature and Arcane spells by 10/20/30%.' },
+            { id: 'gift-of-nature', name: 'Gift of Nature', tier: 2, max: 5, desc: 'Increases the effect of all healing spells by 2/4/6/8/10%.' },
+            { id: 'bloom', name: 'Bloom', tier: 2, max: 1, desc: 'When Rejuvenation or Regrowth expires naturally, heals for 100% of Spirit (50% if dispelled).' },
+            // Row 4 (15 pts required)
+            { id: 'tranquil-spirit', name: 'Tranquil Spirit', tier: 3, max: 5, desc: 'Reduces Mana cost of Healing Touch and Tranquility by 2/4/6/8/10%.' },
+            { id: 'imp-rejuvenation', name: 'Improved Rejuvenation', tier: 3, max: 3, desc: 'Increases Rejuvenation healing by 5/10/15%.' },
+            { id: 'swiftmend', name: 'Swiftmend', tier: 3, max: 1, desc: 'Instantly heals a target with Rejuvenation or Regrowth for the full periodic duration.' },
+            // Row 5 (20 pts required)
+            { id: 'natures-swiftness', name: "Nature's Swiftness", tier: 4, max: 1, requires: { id: 'naturalist', rank: 5 }, desc: 'Your next Nature spell becomes an instant cast.' },
+            { id: 'living-spirit', name: 'Living Spirit', tier: 4, max: 3, desc: 'Increases your Spirit by 5/10/15%.' },
+            { id: 'imp-tranquility', name: 'Improved Tranquility', tier: 4, max: 2, desc: 'Reduces Tranquility threat by 50/100% and cooldown by 30/60%.' },
+            // Row 6 (25 pts required)
+            { id: 'imp-regrowth', name: 'Improved Regrowth', tier: 5, max: 5, requires: { id: 'imp-rejuvenation', rank: 3 }, desc: 'Increases Regrowth critical effect chance by 10/20/30/40/50%.' },
+            // Row 7 (30 pts required)
+            { id: 'wild-growth', name: 'Wild Growth', tier: 6, max: 1, requires: { id: 'living-spirit', rank: 3 }, desc: 'Heals the target and their party within 43.5 yards over 7 sec (front-loaded HoT).' }
           ]
         }
+      ];
+
+      const SOLO_LEVELING_PRESET = {
+        // 0 Balance / 41 Feral / 10 Restoration (51 points — Level 60 Cat Leveling / DPS)
+        ferocity: 5,
+        'feral-swiftness': 2,
+        'feral-instinct': 3,
+        'brutal-impact': 2,
+        'shredding-attacks': 3,
+        'savage-fury': 2,
+        'feral-charge': 1,
+        'sharpened-claws': 2,
+        'predatory-strikes': 3,
+        lacerate: 1,
+        'predatory-discipline': 1,
+        'blood-frenzy': 2,
+        'leader-of-the-pack': 1,
+        'natural-instinct': 2,
+        'rend-and-tear': 5,
+        'shifting-power': 1,
+        'heart-of-the-wild': 5,
+        naturalist: 5
+      };
+
+      const FERAL_TANK_PRESET = {
+        // 0 Balance / 41 Feral / 10 Restoration (51 points — Level 60 Bear Tanking)
+        ferocity: 5,
+        furor: 5,
+        'feral-instinct': 3,
+        'thick-hide': 3,
+        'savage-fury': 2,
+        'feral-charge': 1,
+        'sharpened-claws': 2,
+        'predatory-strikes': 3,
+        lacerate: 1,
+        'blood-frenzy': 2,
+        'leader-of-the-pack': 1,
+        'natural-instinct': 2,
+        'rend-and-tear': 5,
+        'natural-reaction': 5,
+        'primal-bite': 1,
+        'heart-of-the-wild': 5,
+        naturalist: 5
+      };
+
+      const LEVELING_ROADMAP = [
+        { range: 'Lv 10–14', name: 'Ferocity', tree: 'Feral', pts: '5/5' },
+        { range: 'Lv 15–16', name: 'Feral Swiftness', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 17–19', name: 'Feral Instinct', tree: 'Feral', pts: '3/3' },
+        { range: 'Lv 20–21', name: 'Brutal Impact', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 22–24', name: 'Shredding Attacks', tree: 'Feral', pts: '3/3' },
+        { range: 'Lv 25–26', name: 'Savage Fury', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 27', name: 'Feral Charge', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 28–29', name: 'Sharpened Claws', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 30–32', name: 'Predatory Strikes', tree: 'Feral', pts: '3/3' },
+        { range: 'Lv 33', name: 'Lacerate', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 34', name: 'Predatory Discipline', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 35–36', name: 'Blood Frenzy', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 37', name: 'Leader of the Pack', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 38–39', name: 'Natural Instinct', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 40–44', name: 'Rend and Tear', tree: 'Feral', pts: '5/5' },
+        { range: 'Lv 45', name: 'Shifting Power', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 46–50', name: 'Heart of the Wild', tree: 'Resto', pts: '5/5' },
+        { range: 'Lv 51–55', name: 'Naturalist', tree: 'Resto', pts: '5/5' }
+      ];
+
+      const TANKING_ROADMAP = [
+        { range: 'Lv 10–14', name: 'Ferocity', tree: 'Feral', pts: '5/5' },
+        { range: 'Lv 15–19', name: 'Furor', tree: 'Feral', pts: '5/5' },
+        { range: 'Lv 20–22', name: 'Feral Instinct', tree: 'Feral', pts: '3/3' },
+        { range: 'Lv 23–25', name: 'Thick Hide', tree: 'Feral', pts: '3/3' },
+        { range: 'Lv 26–27', name: 'Savage Fury', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 28', name: 'Feral Charge', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 29–30', name: 'Sharpened Claws', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 31–33', name: 'Predatory Strikes', tree: 'Feral', pts: '3/3' },
+        { range: 'Lv 34', name: 'Lacerate', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 35–36', name: 'Blood Frenzy', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 37', name: 'Leader of the Pack', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 38–39', name: 'Natural Instinct', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 40–44', name: 'Rend and Tear', tree: 'Feral', pts: '5/5' },
+        { range: 'Lv 45–49', name: 'Natural Reaction', tree: 'Feral', pts: '5/5' },
+        { range: 'Lv 50', name: 'Primal Bite', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 51–55', name: 'Heart of the Wild', tree: 'Resto', pts: '5/5' },
+        { range: 'Lv 56–60', name: 'Naturalist', tree: 'Resto', pts: '5/5' }
       ];
 
       const SOLO_LEVELING_PRESET = {
@@ -891,29 +1022,12 @@
 
       function renderTalentsSummary() {
         const available = getAvailableTalentPoints();
-        const spent = getTotalSpentPoints();
-        const remaining = available - spent;
-        const bPts = getTreePoints(TALENT_TREES[0]);
-        const fPts = getTreePoints(TALENT_TREES[1]);
-        const rPts = getTreePoints(TALENT_TREES[2]);
-
-        const navBadge = document.getElementById('nav-talent-badge');
-        if (navBadge) navBadge.textContent = `${spent} / ${available}`;
-
-        const specEl = document.getElementById('talent-spec-readout');
-        if (specEl) specEl.textContent = `${bPts} / ${fPts} / ${rPts}`;
-
-        const spentEl = document.getElementById('talent-points-spent');
-        if (spentEl) {
-          spentEl.textContent = `${spent} / ${available}`;
-          spentEl.className = `text-lg font-bold leading-tight ${remaining < 0 ? 'text-red-400' : 'text-druid-400'}`;
+      function findTalentById(id) {
+        for (const tree of TALENT_TREES) {
+          const found = tree.talents.find((t) => t.id === id);
+          if (found) return found;
         }
-
-        const remEl = document.getElementById('talent-points-remaining');
-        if (remEl) {
-          remEl.textContent = remaining;
-          remEl.className = `text-lg font-bold leading-tight ${remaining < 0 ? 'text-red-400' : remaining === 0 ? 'text-emerald-300' : 'text-gold-400'}`;
-        }
+        return null;
       }
 
       function adjustTalent(tree, talent, delta) {
@@ -927,6 +1041,14 @@
           if (treePts < talent.tier * 5) {
             showToast(`Need ${talent.tier * 5} pts in ${tree.name} to unlock Tier ${talent.tier + 1}`);
             return;
+          }
+          if (talent.requires) {
+            const reqRank = Number(state.talents[talent.requires.id]) || 0;
+            if (reqRank < talent.requires.rank) {
+              const reqTalent = findTalentById(talent.requires.id);
+              showToast(`Requires ${reqTalent ? reqTalent.name : talent.requires.id} (${talent.requires.rank}/${reqTalent ? reqTalent.max : talent.requires.rank})`);
+              return;
+            }
           }
           if (spent >= available) {
             showToast(`No talent points remaining (Level ${state.level})`);
@@ -943,6 +1065,15 @@
           });
           if (violatesHigherTier) {
             showToast(`Remove higher-tier talents in ${tree.name} first`);
+            return;
+          }
+          // Ensure removing doesn't violate direct prerequisite of another talent
+          const violatesPrereq = tree.talents.some((other) => {
+            const otherPts = Number(state.talents[other.id]) || 0;
+            return otherPts > 0 && other.requires && other.requires.id === talent.id && (current - 1) < other.requires.rank;
+          });
+          if (violatesPrereq) {
+            showToast(`Remove dependent talents in ${tree.name} first`);
             return;
           }
           state.talents[talent.id] = current - 1;
@@ -1005,9 +1136,12 @@
               tiers[tierKey].forEach((talent) => {
                 const rank = Number(state.talents[talent.id]) || 0;
                 const maxed = rank >= talent.max;
+                const reqTalent = talent.requires ? findTalentById(talent.requires.id) : null;
+                const reqMet = !talent.requires || (Number(state.talents[talent.requires.id]) || 0) >= talent.requires.rank;
+                const canClick = unlocked && reqMet;
                 const node = document.createElement('div');
                 node.className = `talent-node rounded-xl p-3 border select-none cursor-pointer ${
-                  !unlocked
+                  !canClick
                     ? 'talent-locked bg-obsidian/40 border-slate-800'
                     : maxed
                     ? 'bg-emerald-950/45 border-gold-500/60 shadow-inner'
@@ -1015,7 +1149,9 @@
                     ? 'bg-slatecard/95 border-druid-500/50'
                     : 'bg-obsidian/70 border-slate-700/80 hover:border-slate-500'
                 }`;
-                node.title = talent.desc;
+                node.title = talent.requires && !reqMet && reqTalent
+                  ? `Requires ${reqTalent.name} ${talent.requires.rank}/${reqTalent.max} — ${talent.desc}`
+                  : talent.desc;
 
                 node.innerHTML = `
                   <div class="flex items-start justify-between gap-2">
@@ -1023,6 +1159,7 @@
                       <div class="text-sm font-semibold ${maxed ? 'text-gold-400' : rank > 0 ? 'text-druid-300' : 'text-slate-200'}">
                         ${escapeHtml(talent.name)}
                       </div>
+                      ${talent.requires && reqTalent ? `<div class="text-[10px] font-medium ${reqMet ? 'text-emerald-400/80' : 'text-amber-400/90'} mt-0.5">Req: ${escapeHtml(reqTalent.name)} (${talent.requires.rank}/${reqTalent.max})</div>` : ''}
                       <p class="text-[11px] text-slate-400 leading-snug mt-0.5">${escapeHtml(talent.desc)}</p>
                     </div>
                     <div class="flex flex-col items-end gap-1.5 shrink-0">
