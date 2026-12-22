@@ -173,13 +173,13 @@
               <span class="font-semibold text-druid-400">Feral Druid</span>
             </p>
             <p class="text-xs text-slate-400">
-              Goal: Level 40 Mount &amp; Spells • Auto-saved locally in browser
+              Goal: Level 40 Mount &amp; Spells • Auto-saved in this browser • <span id="last-backup">No backup yet</span>
             </p>
           </div>
         </div>
 
         <!-- Level & XP Controls + Reset -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 lg:w-[440px]">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 lg:w-[460px]">
           <div class="flex-1 bg-obsidian/70 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
             <div class="flex items-center justify-between text-xs font-medium">
               <label for="level-slider" class="text-slate-300">Character Level</label>
@@ -210,13 +210,30 @@
             </div>
           </div>
 
-          <button id="btn-reset-open" type="button"
-            class="px-4 py-2.5 sm:py-3 rounded-xl bg-horde-900/70 hover:bg-horde-600/80 border border-horde-500/40 text-red-200 hover:text-white text-xs font-semibold uppercase tracking-wider transition flex items-center justify-center gap-2 shrink-0 cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-            </svg>
-            Reset Defaults
-          </button>
+          <div class="flex flex-row sm:flex-col gap-2 shrink-0 flex-wrap">
+            <button id="btn-backup" type="button"
+              class="flex-1 px-4 py-2 rounded-xl bg-slatecard hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold uppercase tracking-wider transition flex items-center justify-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3M12 4v11m0 0l-4-4m4 4l4-4"/>
+              </svg>
+              Backup
+            </button>
+            <button id="btn-restore" type="button"
+              class="flex-1 px-4 py-2 rounded-xl bg-slatecard hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold uppercase tracking-wider transition flex items-center justify-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3M12 15V4m0 0L8 8m4-4l4 4"/>
+              </svg>
+              Restore
+            </button>
+            <input id="restore-file" type="file" accept=".json,application/json" class="hidden" aria-label="Choose a backup file" />
+            <button id="btn-reset-open" type="button"
+              class="px-4 py-2 rounded-xl bg-horde-900/70 hover:bg-horde-600/80 border border-horde-500/40 text-red-200 hover:text-white text-xs font-semibold uppercase tracking-wider transition flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+              Reset Defaults
+            </button>
+          </div>
         </div>
       </div>
     </header>
@@ -256,54 +273,10 @@
     </nav>
 
     <!-- MAIN DASHBOARD GRID -->
-    <main id="view-dashboard" class="max-w-3xl mx-auto">
-
-      <!-- 3. PROFESSIONS & SELF-FARM CRAFTING TRACKER -->
-      <!-- Leatherworking Panel -->
-      <section class="wow-card rounded-2xl p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/60 pb-3.5">
-          <div>
-            <h2 class="font-fantasy text-lg sm:text-xl font-bold text-amber-300">Leatherworking</h2>
-            <p class="text-xs text-slate-400">Self-farm skinning profits &amp; crafting</p>
-          </div>
-          <div class="flex items-center gap-2 bg-obsidian/70 px-3 py-1.5 rounded-xl border border-slate-700">
-            <span class="text-xs text-slate-400">Skill</span>
-            <input id="lw-skill" type="number" min="0" max="300" value="0"
-              class="w-14 text-center text-sm font-bold bg-slatecard border border-slate-600 rounded text-amber-300 focus:outline-none focus:border-gold-400" />
-            <span class="text-xs text-slate-500">/ 300</span>
-          </div>
-        </div>
-
-        <!-- Pause Skill-ups Toggle -->
-        <label class="flex items-center justify-between gap-3 bg-horde-900/25 border border-horde-500/30 rounded-xl p-3 cursor-pointer">
-          <div class="space-y-0.5">
-            <div class="text-sm font-semibold text-red-200">Pause skill-ups for mount gold</div>
-            <div class="text-[11px] text-slate-400">Prioritize vendoring / selling hides &amp; leather until 100g is reached</div>
-          </div>
-          <div class="relative inline-flex items-center">
-            <input id="lw-pause-toggle" type="checkbox" class="sr-only peer" />
-            <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gold-500"></div>
-          </div>
-        </label>
-
-        <!-- Leatherworking Profit Checklist -->
-        <div class="space-y-2">
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Profit Items Checklist</div>
-          <ul id="lw-checklist" class="space-y-2">
-            <!-- Dynamically rendered -->
-          </ul>
-        </div>
-
-        <!-- Blueprint Checkbox Highlight -->
-        <label class="flex items-center gap-3 bg-amber-950/30 border border-gold-500/30 rounded-xl p-3 cursor-pointer hover:bg-amber-950/40 transition">
-          <input id="lw-blueprint" type="checkbox" class="w-4 h-4 accent-gold-500 rounded cursor-pointer" />
-          <div class="flex-1">
-            <div class="text-sm font-semibold text-gold-400">Blueprint: Tanning Rack obtained</div>
-            <div class="text-[11px] text-slate-400">Required to craft Tanning Racks for self-farm income</div>
-          </div>
-        </label>
-      </section>
-
+    <main id="view-dashboard">
+      <div id="dashboard-cards" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Rendered dynamically by renderDashboard() -->
+      </div>
     </main>
 
     <!-- MOUNT & SPELLS FUND VIEW -->
@@ -533,7 +506,7 @@
               </span>
             </div>
             <p class="text-xs text-slate-400">
-              Track Primary &amp; Secondary skills, tier caps (Apprentice → Artisan), and farming notes. <span class="text-amber-300 font-medium">Leatherworking</span> syncs automatically with your Dashboard card.
+              Track Primary &amp; Secondary skills, tier caps (Apprentice → Artisan), and farming notes. <span class="text-amber-300 font-medium">Leatherworking</span> syncs automatically with the panel below.
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -552,6 +525,51 @@
           </div>
         </div>
       </div>
+
+      <!-- Leatherworking Panel -->
+      <section class="wow-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/60 pb-3.5">
+          <div>
+            <h2 class="font-fantasy text-lg sm:text-xl font-bold text-amber-300">Leatherworking</h2>
+            <p class="text-xs text-slate-400">Self-farm skinning profits &amp; crafting</p>
+          </div>
+          <div class="flex items-center gap-2 bg-obsidian/70 px-3 py-1.5 rounded-xl border border-slate-700">
+            <span class="text-xs text-slate-400">Skill</span>
+            <input id="lw-skill" type="number" min="0" max="300" value="0"
+              class="w-14 text-center text-sm font-bold bg-slatecard border border-slate-600 rounded text-amber-300 focus:outline-none focus:border-gold-400" />
+            <span class="text-xs text-slate-500">/ 300</span>
+          </div>
+        </div>
+
+        <!-- Pause Skill-ups Toggle -->
+        <label class="flex items-center justify-between gap-3 bg-horde-900/25 border border-horde-500/30 rounded-xl p-3 cursor-pointer">
+          <div class="space-y-0.5">
+            <div class="text-sm font-semibold text-red-200">Pause skill-ups for mount gold</div>
+            <div class="text-[11px] text-slate-400">Prioritize vendoring / selling hides &amp; leather until 100g is reached</div>
+          </div>
+          <div class="relative inline-flex items-center">
+            <input id="lw-pause-toggle" type="checkbox" class="sr-only peer" />
+            <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gold-500"></div>
+          </div>
+        </label>
+
+        <!-- Leatherworking Profit Checklist -->
+        <div class="space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Profit Items Checklist</div>
+          <ul id="lw-checklist" class="space-y-2">
+            <!-- Dynamically rendered -->
+          </ul>
+        </div>
+
+        <!-- Blueprint Checkbox Highlight -->
+        <label class="flex items-center gap-3 bg-amber-950/30 border border-gold-500/30 rounded-xl p-3 cursor-pointer hover:bg-amber-950/40 transition">
+          <input id="lw-blueprint" type="checkbox" class="w-4 h-4 accent-gold-500 rounded cursor-pointer" />
+          <div class="flex-1">
+            <div class="text-sm font-semibold text-gold-400">Blueprint: Tanning Rack obtained</div>
+            <div class="text-[11px] text-slate-400">Required to craft Tanning Racks for self-farm income</div>
+          </div>
+        </label>
+      </section>
 
       <!-- Primary Professions Grid -->
       <div class="space-y-3">
@@ -706,6 +724,25 @@
     </div>
   </div>
 
+  <!-- Restore Confirmation Modal -->
+  <div id="restore-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="wow-card rounded-2xl max-w-sm w-full p-6 space-y-4" role="dialog" aria-modal="true" aria-labelledby="restore-title">
+      <h3 id="restore-title" class="font-fantasy text-lg font-bold text-gold-400">Restore This Backup?</h3>
+      <p id="restore-summary" class="text-sm text-slate-200 font-semibold"></p>
+      <p class="text-sm text-slate-300">This replaces the progress currently saved in this browser.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btn-restore-cancel" type="button"
+          class="px-4 py-2 text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">
+          Cancel
+        </button>
+        <button id="btn-restore-confirm" type="button"
+          class="px-4 py-2 text-sm font-bold rounded-lg bg-gold-500 hover:bg-gold-400 text-obsidian cursor-pointer">
+          Restore
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden">
     <div class="bg-slatecard border border-gold-500/50 text-gold-300 px-4 py-2.5 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2 toast-enter">
@@ -727,6 +764,9 @@
         lwSkill: 0,
         lwPauseSkillups: false,
         lwBlueprint: false,
+        build: 'solo',
+        trainedLevel: 0,
+        lastBackupAt: 0,
         lwItems: [
           { id: 'heavy-leather', label: 'Heavy Leather stacks (10 or 20)', checked: false },
           { id: 'thick-leather', label: 'Thick Leather stacks (10 or 20)', checked: false },
@@ -988,51 +1028,133 @@
         { range: 'Lv 56–60', name: 'Heart of the Wild', tree: 'Resto', pts: '5/5' }
       ];
 
+      const BUILDS = {
+        solo: { name: 'Cat Leveling / DPS', preset: SOLO_LEVELING_PRESET },
+        tank: { name: 'Feral Tanking / Bear', preset: FERAL_TANK_PRESET },
+        alt: { name: 'Standard Alternative', preset: STANDARD_ALT_PRESET }
+      };
+
+      // What opens at each level. A trailing number is the rank; no number means a new ability.
+      // (quest) and (tome) entries don't come from the trainer.
+      const TRAINING = {
+        4: ["Moonfire", "Rejuvenation"],
+        6: ["Thorns", "Wrath 2"],
+        8: ["Entangling Roots", "Healing Touch 2"],
+        10: ["Bear Form (quest)", "Growl (quest)", "Maul (quest)", "Demoralizing Roar", "Nature's Grasp", "Teleport: Moonglade", "Mark of the Wild 2", "Moonfire 2", "Rejuvenation 2"],
+        12: ["Enrage", "Regrowth", "Revive"],
+        14: ["Bash", "Cure Poison (quest)", "Healing Touch 3", "Thorns 2", "Wrath 3"],
+        16: ["Aquatic Form (quest)", "Swipe", "Moonfire 3", "Rejuvenation 3"],
+        18: ["Faerie Fire", "Hibernate", "Entangling Roots 2", "Maul 2", "Nature's Grasp 2", "Regrowth 2"],
+        20: ["Cat Form (quest)", "Claw (quest)", "Prowl (quest)", "Rip (quest)", "Shred", "Omen of Clarity", "Rebirth", "Starfire", "Demoralizing Roar 2", "Healing Touch 4", "Mark of the Wild 3"],
+        22: ["Soothe Animal", "Moonfire 4", "Rejuvenation 4", "Wrath 4"],
+        24: ["Ferocious Bite", "Rake", "Remove Curse", "Regrowth 3", "Revive 2", "Swipe 2", "Thorns 3"],
+        26: ["Dash", "Abolish Poison", "Healing Touch 5", "Maul 3", "Starfire 2"],
+        28: ["Challenging Roar", "Cower", "Claw 2", "Entangling Roots 3", "Moonfire 5", "Nature's Grasp 3", "Rejuvenation 5", "Rip 2"],
+        30: ["Travel Form", "Tranquility", "Bash 2", "Faerie Fire 2", "Insect Swarm 2", "Mark of the Wild 4", "Rebirth 2", "Regrowth 4", "Shred 2", "Wrath 5"],
+        32: ["Poised", "Ravage", "Track Humanoids", "Demoralizing Roar 3", "Ferocious Bite 2", "Healing Touch 6"],
+        34: ["Lacerate 2", "Maul 4", "Moonfire 6", "Rake 2", "Rejuvenation 6", "Starfire 3", "Swipe 3", "Thorns 4"],
+        36: ["Frenzied Regeneration", "Pounce", "Regrowth 5", "Revive 3", "Rip 3"],
+        38: ["Claw 3", "Entangling Roots 4", "Healing Touch 7", "Hibernate 2", "Nature's Grasp 4", "Shred 3", "Soothe Animal 2", "Wrath 6"],
+        40: ["Dire Bear Form", "Feline Grace", "Hurricane", "Innervate", "Cower 2", "Ferocious Bite 3", "Insect Swarm 3", "Mark of the Wild 5", "Moonfire 7", "Prowl 2", "Rebirth 3", "Rejuvenation 7", "Tranquility 2"],
+        42: ["Demoralizing Roar 4", "Faerie Fire 3", "Lacerate 3", "Maul 5", "Ravage 2", "Regrowth 6", "Starfire 4"],
+        44: ["Barkskin", "Healing Touch 8", "Rake 3", "Rip 4", "Swipe 4", "Thorns 5"],
+        46: ["Bash 3", "Dash 2", "Moonfire 8", "Pounce 2", "Rejuvenation 8", "Shred 4", "Wrath 7"],
+        48: ["Claw 4", "Entangling Roots 5", "Ferocious Bite 4", "Nature's Grasp 5", "Regrowth 7", "Revive 4"],
+        50: ["Gift of the Wild (tome)", "Healing Touch 9", "Hurricane 2", "Insect Swarm 4", "Lacerate 4", "Mark of the Wild 6", "Maul 6", "Primal Bite 2", "Ravage 3", "Rebirth 4", "Starfire 5", "Tranquility 3", "Wild Growth 2"],
+        52: ["Cower 3", "Demoralizing Roar 5", "Moonfire 9", "Rejuvenation 9", "Rip 5"],
+        54: ["Faerie Fire 4", "Rake 4", "Regrowth 8", "Shred 5", "Soothe Animal 3", "Swipe 5", "Thorns 6", "Wrath 8"],
+        56: ["Ferocious Bite 5", "Healing Touch 10", "Pounce 3"],
+        58: ["Claw 5", "Entangling Roots 6", "Hibernate 3", "Lacerate 5", "Maul 7", "Moonfire 10", "Nature's Grasp 6", "Ravage 4", "Rejuvenation 10", "Starfire 6"],
+        60: ["Ferocious Bite 6 (tome)", "Gift of the Wild 2 (tome)", "Healing Touch 11 (tome)", "Hurricane 3", "Insect Swarm 5", "Mark of the Wild 7", "Primal Bite 3", "Prowl 3", "Rebirth 5", "Regrowth 9", "Rejuvenation 11 (tome)", "Revive 5", "Rip 6", "Starfire 7 (tome)", "Tranquility 4", "Wild Growth 3"]
+      };
+
+      // Trainers only sell higher ranks of these once the talent is learned
+      const TALENT_SPELLS = {
+        'Insect Swarm': 'insect-swarm',
+        Lacerate: 'lacerate',
+        'Primal Bite': 'primal-bite',
+        'Wild Growth': 'wild-growth'
+      };
+
       let state = loadState();
       let activeTab = 'dashboard';
-      let activeRoadmap = 'solo';
+      let activeRoadmap = state.build === 'solo' ? 'solo' : 'tank';
       let toastTimer = null;
+      let dashboardHtml = '';
 
       function clone(obj) {
         return JSON.parse(JSON.stringify(obj));
       }
 
+      function toNumber(val, min, max, fallback) {
+        const num = typeof val === 'number' || typeof val === 'string' ? Number(val) : NaN;
+        return val !== '' && Number.isFinite(num) ? Math.min(max, Math.max(min, num)) : fallback;
+      }
+
+      // Rebuilds a clean state from anything saved or imported: unknown fields are dropped,
+      // numbers are kept in range, and labels always come from the current defaults.
+      function normalizeState(input) {
+        const src = input && typeof input === 'object' ? input : {};
+        const out = clone(DEFAULT_STATE);
+        const byId = (list) => new Map((Array.isArray(list) ? list : []).filter((x) => x && x.id).map((x) => [x.id, x]));
+
+        out.level = Math.round(toNumber(src.level, 1, 60, out.level));
+        out.xpPercent = toNumber(src.xpPercent, 0, 100, out.xpPercent);
+        out.currentGold = toNumber(src.currentGold, 0, 1e6, out.currentGold);
+        out.targetGold = toNumber(src.targetGold, 1, 1e6, out.targetGold);
+        out.avgSessionGold = toNumber(src.avgSessionGold, 0.5, 1e6, out.avgSessionGold);
+        out.lwSkill = Math.round(toNumber(src.lwSkill, 0, 300, out.lwSkill));
+        out.lwPauseSkillups = !!src.lwPauseSkillups;
+        out.lwBlueprint = !!src.lwBlueprint;
+        out.build = Object.hasOwn(BUILDS, src.build) ? src.build : out.build;
+        out.trainedLevel = Math.round(toNumber(src.trainedLevel, 0, 60, 0));
+        out.lastBackupAt = toNumber(src.lastBackupAt, 0, 8.64e15, 0);
+
+        ['lwItems', 'questRoute'].forEach((key) => {
+          const saved = byId(src[key]);
+          out[key].forEach((item) => (item.checked = !!saved.get(item.id)?.checked));
+        });
+
+        ['primary', 'secondary'].forEach((group) => {
+          const saved = byId(src.professions?.[group]);
+          out.professions[group].forEach((prof) => {
+            const old = saved.get(prof.id);
+            if (!old) return;
+            prof.active = !!old.active;
+            prof.skill = Math.round(toNumber(old.skill, 0, 300, 0));
+            prof.maxCap = [75, 150, 225, 300].includes(Number(old.maxCap)) ? Number(old.maxCap) : 75;
+            prof.note = typeof old.note === 'string' ? old.note.slice(0, 500) : '';
+          });
+        });
+
+        TALENT_TREES.forEach((tree) => tree.talents.forEach((talent) => {
+          const rank = Math.round(toNumber(src.talents?.[talent.id], 0, talent.max, 0));
+          if (rank > 0) out.talents[talent.id] = rank;
+        }));
+        return out;
+      }
+
       function loadState() {
+        let raw = null;
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return clone(DEFAULT_STATE);
-          const parsed = JSON.parse(raw);
-          const merged = Object.assign(clone(DEFAULT_STATE), parsed);
-          if (!merged.professions || !merged.professions.primary || !merged.professions.secondary) {
-            merged.professions = clone(DEFAULT_STATE.professions);
-          }
-          delete merged.goldLog; // removed feature; drops entries saved by older versions
-          if (!Array.isArray(merged.lwItems)) {
-            merged.lwItems = clone(DEFAULT_STATE.lwItems);
-          }
-          if (!merged.talents || typeof merged.talents !== 'object') {
-            merged.talents = {};
-          }
-          if (!merged.questRoute || merged.questRoute.length < DEFAULT_STATE.questRoute.length) {
-            const oldChecked = new Map((merged.questRoute || []).map((z) => [z.id, !!z.checked]));
-            merged.questRoute = clone(DEFAULT_STATE.questRoute).map((z) => ({
-              ...z,
-              checked: oldChecked.has(z.id) ? oldChecked.get(z.id) : false
-            }));
-          }
-          return merged;
+          raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? normalizeState(JSON.parse(raw)) : clone(DEFAULT_STATE);
         } catch (err) {
           console.error('Failed to load state:', err);
+          // Keep the unreadable copy so it isn't lost on the next save
+          try { if (raw) localStorage.setItem(STORAGE_KEY + '_unreadable', raw); } catch (e) { /* storage unavailable */ }
           return clone(DEFAULT_STATE);
         }
       }
 
       function saveState(msg) {
+        renderDashboard();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           if (msg) showToast(msg);
         } catch (err) {
           console.error('Failed to save state:', err);
+          showToast('Could not save in this browser. Use Backup to keep your progress');
         }
       }
 
@@ -1311,14 +1433,17 @@
           roadmapEl.innerHTML = '';
           steps.forEach((step) => {
             const box = document.createElement('div');
-            box.className = 'bg-obsidian/65 border border-slate-800 rounded-xl p-3 space-y-1';
+            const [from, to = from] = step.range.match(/\d+/g).map(Number);
+            const isNow = state.level >= from && state.level <= to;
+            box.className = `bg-obsidian/65 border rounded-xl p-3 space-y-1 ${isNow ? 'border-gold-500' : 'border-slate-800'} ${to < state.level ? 'opacity-60' : ''}`;
+            if (isNow) box.setAttribute('aria-current', 'step');
             box.innerHTML = `
               <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider">
                 <span class="text-gold-400">${escapeHtml(step.range)}</span>
                 <span class="text-slate-500">${escapeHtml(step.tree)}</span>
               </div>
               <div class="text-xs font-semibold text-slate-100">${escapeHtml(step.name)}</div>
-              <div class="text-[11px] font-bold text-druid-400">${escapeHtml(step.pts)}</div>
+              <div class="text-[11px] font-bold text-druid-400">${escapeHtml(step.pts)}${isNow ? ' <span class="text-gold-400">• You are here</span>' : ''}</div>
             `;
             roadmapEl.appendChild(box);
           });
@@ -1436,13 +1561,15 @@
         let completed = 0;
         state.questRoute.forEach((zone) => {
           if (zone.checked) completed++;
+          const [minLevel, maxLevel] = getZoneRange(zone);
+          const isCurrent = !zone.checked && state.level >= minLevel && state.level <= maxLevel;
           const li = document.createElement('li');
           li.innerHTML = `
-            <label class="flex items-start gap-3 bg-obsidian/60 hover:bg-slatecard border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer transition">
+            <label class="flex items-start gap-3 bg-obsidian/60 hover:bg-slatecard border ${isCurrent ? 'border-gold-500' : 'border-slate-800'} rounded-xl px-3.5 py-2.5 cursor-pointer transition">
               <input type="checkbox" data-route-id="${zone.id}" ${zone.checked ? 'checked' : ''}
                 class="mt-0.5 w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0" />
               <div>
-                <div class="text-sm font-semibold ${zone.checked ? 'line-through text-slate-500' : 'text-slate-100'}">${escapeHtml(zone.label)}</div>
+                <div class="text-sm font-semibold ${zone.checked ? 'line-through text-slate-500' : 'text-slate-100'}">${escapeHtml(zone.label)}${isCurrent ? ' <span class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded bg-gold-500 text-obsidian">Your level</span>' : ''}</div>
                 <div class="text-[11px] text-slate-400">${escapeHtml(zone.note)}</div>
               </div>
             </label>
@@ -1745,8 +1872,150 @@
         });
       }
 
+      function getZoneRange(zone) {
+        const match = /Lv (\d+)–(\d+)/.exec(zone.label);
+        return match ? [Number(match[1]), Number(match[2])] : [1, 60];
+      }
+
+      // Unfinished zones that fit the current level, newest first; otherwise the next one up
+      function getSuggestedZones() {
+        const open = state.questRoute.filter((z) => !z.checked);
+        const fits = open.filter((z) => {
+          const [min, max] = getZoneRange(z);
+          return state.level >= min && state.level <= max;
+        });
+        if (fits.length) return fits.sort((a, b) => getZoneRange(b)[0] - getZoneRange(a)[0]);
+        const ahead = open.find((z) => getZoneRange(z)[0] > state.level);
+        return ahead ? [ahead] : [];
+      }
+
+      function getNextTalent() {
+        for (const [id, pts] of Object.entries(BUILDS[state.build].preset)) {
+          const rank = Number(state.talents[id]) || 0;
+          if (rank >= pts) continue;
+          const tree = TALENT_TREES.find((t) => t.talents.some((x) => x.id === id));
+          const talent = tree.talents.find((x) => x.id === id);
+          const reqMet = !talent.requires || (Number(state.talents[talent.requires.id]) || 0) >= talent.requires.rank;
+          if (reqMet && getTreePoints(tree) >= talent.tier * 5) return { talent, rank: rank + 1 };
+        }
+        return null;
+      }
+
+      function getTraining(level) {
+        return (TRAINING[level] || []).filter((entry) => {
+          const spell = entry.replace(/ \d+( \(\w+\))?$/, '');
+          return !TALENT_SPELLS[spell] || state.talents[TALENT_SPELLS[spell]];
+        });
+      }
+
+      function getTrainingStatus() {
+        const levels = Object.keys(TRAINING).map(Number).filter((l) => getTraining(l).length);
+        const reached = levels.filter((l) => l <= state.level);
+        // Until a visit is recorded, assume only the latest batch is still to do
+        const due = state.trainedLevel > 0 ? reached.filter((l) => l > state.trainedLevel) : reached.slice(-1);
+        return { due, next: levels.find((l) => l > state.level) };
+      }
+
+      function formatTraining(entries) {
+        return entries.map((entry) => {
+          const match = /^(.*?)(?: (\d+))?(?: \((\w+)\))?$/.exec(entry);
+          const [, name, rank, source] = match;
+          return `<li class="px-2 py-1 rounded-md border text-[11px] font-medium ${
+            rank ? 'bg-obsidian/60 border-slate-700 text-slate-300' : 'bg-emerald-950/80 border-druid-500/40 text-druid-300'
+          }">${escapeHtml(name)}${rank ? ` <span class="text-slate-400">rank ${rank}</span>` : ' <span class="font-bold">new</span>'}${source ? ` <span class="text-gold-300">${source}</span>` : ''}</li>`;
+        }).join('');
+      }
+
+      function dashCard(title, accent, body, tab, linkText) {
+        return `
+          <section class="wow-card rounded-2xl p-5 flex flex-col gap-3">
+            <h2 class="font-fantasy text-lg font-bold ${accent}">${title}</h2>
+            <div class="flex-1 space-y-3">${body}</div>
+            ${tab ? `<button type="button" data-dash="open-${tab}" class="self-start text-xs font-semibold text-gold-300 hover:text-gold-400 underline underline-offset-4 cursor-pointer">${linkText}</button>` : ''}
+          </section>`;
+      }
+
+      function renderDashboard() {
+        const el = document.getElementById('dashboard-cards');
+        const btn = (action, label) => `<button type="button" data-dash="${action}" class="px-3 py-1.5 rounded-lg bg-druid-600/80 hover:bg-druid-500 border border-druid-400/50 text-white text-xs font-bold transition cursor-pointer">${label}</button>`;
+        const big = (text) => `<p class="text-base font-semibold text-slate-100">${text}</p>`;
+        const small = (text) => `<p class="text-xs text-slate-400 leading-relaxed">${text}</p>`;
+
+        // Talents
+        const unspent = getAvailableTalentPoints() - getTotalSpentPoints();
+        const next = getNextTalent();
+        const nextText = next ? `${escapeHtml(next.talent.name)} (${next.rank}/${next.talent.max})` : '';
+        let talents;
+        if (state.level < 10) {
+          talents = big('First talent point at level 10') + (next ? small(`Start with ${nextText}`) : '');
+        } else if (unspent < 0) {
+          talents = big(`${-unspent} more points spent than level ${state.level} allows`) + small('Remove some points or apply a build again.');
+        } else if (!next) {
+          talents = big('Build complete') + (unspent > 0 ? small(`${unspent} points left to spend as you like.`) : '');
+        } else if (unspent > 0) {
+          talents = big(`${unspent} point${unspent === 1 ? '' : 's'} to spend: ${nextText}`) + small(escapeHtml(next.talent.desc)) + btn('spend-talent', `Add ${escapeHtml(next.talent.name)}`);
+        } else {
+          talents = big(state.level < 60 ? `At level ${state.level + 1}: ${nextText}` : 'All points spent') + (state.level < 60 ? small(escapeHtml(next.talent.desc)) : '');
+        }
+        talents += small(`Following: ${BUILDS[state.build].name}`);
+
+        // Questing
+        const zones = getSuggestedZones();
+        const quest = zones.length
+          ? big(escapeHtml(zones[0].label)) + small(escapeHtml(zones[0].note)) +
+            (getZoneRange(zones[0])[0] > state.level ? small(`Opens at level ${getZoneRange(zones[0])[0]}.`) : btn('finish-zone', 'Mark zone done')) +
+            (zones.length > 1 ? small(`Also fits your level: ${zones.slice(1).map((z) => escapeHtml(z.label)).join(', ')}`) : '')
+          : big('Nothing left on the route for your level');
+
+        // Mount fund
+        const left = Math.max(0, state.targetGold - state.currentGold);
+        const pct = Math.min(100, (state.currentGold / state.targetGold) * 100);
+        const loops = Math.ceil(left / state.avgSessionGold);
+        const fund = big(left === 0 ? 'Mount fund complete!' : `${formatGold(left)} to go`) + `
+          <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-amber-600 to-gold-400" style="width: ${pct}%;"></div></div>` +
+          small(`${formatGold(state.currentGold)} of ${formatGold(state.targetGold)}${left ? ` • about ${loops} farming session${loops === 1 ? '' : 's'}` : ''}${state.level < 40 ? ` • ${40 - state.level} level${state.level === 39 ? '' : 's'} until you can ride` : ''}`) +
+          `<div class="flex gap-2">${btn('gold-1', '+1g')}${btn('gold-5', '+5g')}${btn('gold-10', '+10g')}</div>`;
+
+        // Trainer
+        const { due, next: nextVisit } = getTrainingStatus();
+        const listOf = (l) => `<ul class="flex flex-wrap gap-1.5">${formatTraining(getTraining(l))}</ul>`;
+        const training = (due.length
+          ? big('Ready to learn now') + due.map((l) => (due.length > 1 ? small(`Level ${l}`) : '') + listOf(l)).join('') + btn('trained', 'Mark all as learned')
+          : big('You are up to date')) +
+          (nextVisit ? small(`Next at level ${nextVisit}`) + listOf(nextVisit) : '');
+
+        // Professions
+        const active = [...state.professions.primary, ...state.professions.secondary].filter((p) => p.active);
+        const profs = active.length
+          ? `<ul class="grid grid-cols-1 md:grid-cols-2 gap-2">${active.map((p) => `
+              <li class="bg-obsidian/60 border border-slate-800 rounded-lg px-3 py-2">
+                <div class="flex justify-between gap-2 text-sm font-semibold"><span class="text-slate-100">${escapeHtml(p.name)}</span><span class="text-druid-400">${p.skill} / ${p.maxCap}</span></div>
+                <div class="text-[11px] text-slate-400">Next: ${escapeHtml(getNextSkillUpText(p))}</div>
+              </li>`).join('')}</ul>`
+          : small('Tick the professions you have learned to see your next skill-ups here.');
+
+        const html =
+          dashCard('Talents', 'text-druid-400', talents, 'talents', 'Open talent build') +
+          dashCard('Where to quest', 'text-druid-400', quest, 'questing', 'Open questing route') +
+          dashCard('Trainer', 'text-sky-300', training) +
+          dashCard('Mount fund', 'text-gold-400', fund, 'gold', 'Open mount &amp; spells') +
+          `<div class="md:col-span-2">${dashCard('Active professions', 'text-amber-300', profs, 'professions', 'Open professions')}</div>`;
+        // Redraw only on a real change: replacing a button mid-click would lose the click
+        if (html !== dashboardHtml) {
+          const focused = el.contains(document.activeElement) ? document.activeElement.dataset.dash : null;
+          el.innerHTML = html;
+          dashboardHtml = html;
+          if (focused) el.querySelector(`[data-dash="${focused}"]`)?.focus();
+        }
+
+        document.getElementById('last-backup').textContent = state.lastBackupAt
+          ? `Last backup ${new Date(state.lastBackupAt).toLocaleDateString()}`
+          : 'No backup yet';
+      }
+
       function renderAll() {
         try {
+          renderDashboard();
           renderHeader();
           renderGold();
           renderLeatherworking();
@@ -1771,6 +2040,7 @@
 
       // Talent Presets
       document.getElementById('btn-preset-solo').addEventListener('click', () => {
+        state.build = 'solo';
         state.talents = fillPreset(SOLO_LEVELING_PRESET);
         activeRoadmap = 'solo';
         updateRoadmapTabs();
@@ -1778,6 +2048,7 @@
         renderTalents();
       });
       document.getElementById('btn-preset-tank').addEventListener('click', () => {
+        state.build = 'tank';
         state.talents = fillPreset(FERAL_TANK_PRESET);
         activeRoadmap = 'tank';
         updateRoadmapTabs();
@@ -1785,6 +2056,7 @@
         renderTalents();
       });
       document.getElementById('btn-preset-alt').addEventListener('click', () => {
+        state.build = 'alt';
         state.talents = fillPreset(STANDARD_ALT_PRESET);
         activeRoadmap = 'tank';
         updateRoadmapTabs();
@@ -1821,18 +2093,20 @@
       });
 
       // Level & XP
-      document.getElementById('level-slider').addEventListener('input', (e) => {
-        state.level = Number(e.target.value);
-        saveState();
+      function setLevel(val, msg) {
+        state.level = Math.round(toNumber(val, 1, 60, state.level));
+        saveState(msg);
         renderHeader();
+        renderQuestRoute();
+        renderTalents();
+      }
+      document.getElementById('level-slider').addEventListener('input', (e) => setLevel(e.target.value));
+      document.getElementById('level-input').addEventListener('input', (e) => {
+        if (e.target.value !== '') setLevel(e.target.value);
       });
-      document.getElementById('level-input').addEventListener('change', (e) => {
-        state.level = Number(e.target.value);
-        saveState('Level updated');
-        renderHeader();
-      });
+      document.getElementById('level-input').addEventListener('change', (e) => setLevel(e.target.value, 'Level updated'));
       document.getElementById('xp-input').addEventListener('change', (e) => {
-        state.xpPercent = Number(e.target.value);
+        state.xpPercent = toNumber(e.target.value, 0, 100, state.xpPercent);
         saveState('XP updated');
         renderHeader();
       });
@@ -1889,6 +2163,90 @@
         renderQuestRoute();
       });
 
+      // Dashboard buttons
+      document.getElementById('dashboard-cards').addEventListener('click', (e) => {
+        const action = e.target.closest('[data-dash]')?.dataset.dash;
+        if (!action) return;
+        if (action.startsWith('open-')) {
+          switchTab(action.slice(5));
+        } else if (action.startsWith('gold-')) {
+          const delta = Number(action.slice(5));
+          state.currentGold = Number((state.currentGold + delta).toFixed(2));
+          saveState(`+${delta}g added`);
+          renderGold();
+        } else if (action === 'spend-talent') {
+          const next = getNextTalent();
+          if (!next || getTotalSpentPoints() >= getAvailableTalentPoints()) return;
+          state.talents[next.talent.id] = next.rank;
+          saveState(`${next.talent.name} ${next.rank}/${next.talent.max}`);
+          renderTalents();
+        } else if (action === 'finish-zone') {
+          const zone = getSuggestedZones()[0];
+          if (!zone) return;
+          zone.checked = true;
+          saveState('Zone completed');
+          renderQuestRoute();
+        } else if (action === 'trained') {
+          state.trainedLevel = state.level;
+          saveState('Training up to date');
+        }
+      });
+
+      // Backup & restore
+      const BACKUP_APP = 'wow-forever-tracker';
+      document.getElementById('btn-backup').addEventListener('click', () => {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        state.lastBackupAt = now.getTime();
+        const file = { app: BACKUP_APP, version: 1, savedAt: now.toISOString(), data: state };
+        const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `wow-forever-backup-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        saveState('Backup file downloaded');
+      });
+
+      const restoreModal = document.getElementById('restore-modal');
+      const restoreInput = document.getElementById('restore-file');
+      let pendingRestore = null;
+      function toggleRestoreModal(open) {
+        restoreModal.classList.toggle('hidden', !open);
+        restoreModal.classList.toggle('flex', open);
+        if (!open) pendingRestore = null;
+      }
+      document.getElementById('btn-restore').addEventListener('click', () => restoreInput.click());
+      restoreInput.addEventListener('change', async () => {
+        const file = restoreInput.files[0];
+        restoreInput.value = ''; // lets the same file be picked again
+        if (!file) return;
+        try {
+          const backup = JSON.parse(await file.text());
+          if (backup?.app !== BACKUP_APP || !backup.data || typeof backup.data !== 'object') throw new Error('Not a tracker backup');
+          pendingRestore = normalizeState(backup.data);
+          const saved = new Date(backup.savedAt);
+          const when = Number.isNaN(saved.getTime()) ? '' : `, saved ${saved.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`;
+          document.getElementById('restore-summary').textContent = `Level ${pendingRestore.level}, ${formatGold(pendingRestore.currentGold)}${when}`;
+          toggleRestoreModal(true);
+          document.getElementById('btn-restore-cancel').focus();
+        } catch (err) {
+          showToast("That file isn't a tracker backup");
+        }
+      });
+      document.getElementById('btn-restore-cancel').addEventListener('click', () => toggleRestoreModal(false));
+      document.getElementById('btn-restore-confirm').addEventListener('click', () => {
+        if (!pendingRestore) return;
+        state = pendingRestore;
+        activeRoadmap = state.build === 'solo' ? 'solo' : 'tank';
+        toggleRestoreModal(false);
+        updateRoadmapTabs();
+        saveState('Backup restored');
+        renderAll();
+      });
+
       // Reset Defaults Modal
       const resetModal = document.getElementById('reset-modal');
       document.getElementById('btn-reset-open').addEventListener('click', () => {
@@ -1901,6 +2259,8 @@
       });
       document.getElementById('btn-reset-confirm').addEventListener('click', () => {
         state = clone(DEFAULT_STATE);
+        activeRoadmap = 'solo';
+        updateRoadmapTabs();
         saveState('Reset to defaults');
         renderAll();
         resetModal.classList.add('hidden');
@@ -1908,6 +2268,7 @@
       });
 
       // Initialize
+      updateRoadmapTabs();
       renderAll();
     })();
   </script>
