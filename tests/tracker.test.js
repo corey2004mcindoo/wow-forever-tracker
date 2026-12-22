@@ -410,3 +410,97 @@ test('the leather panel only shows for leatherworkers', async () => {
   await page.click('[data-prof-active="leatherworking"]');
   assert.ok(await page.isVisible('#lw-panel'));
 });
+
+// Made-up addon save files, in the layout the game writes
+const worn = (level) => `["equipped"] = { { ["itemLink"] = "|cnIQ1:|Hitem:35::::::::${level}:1484:::::::::|h[Bent \\"Old\\" Staff]|h|r", }, {}, nil, }, -- [1]`;
+const syndicatorChar = (name, cls, race, faction, copper, level) => `["${name}-PvE"] = {
+  ["details"] = { ["character"] = "${name}", ["className"] = "${cls}", ["race"] = "${race}", ["faction"] = "${faction}", },
+  ["money"] = ${copper}, ${worn(level)}
+},`;
+const SYNDICATOR = `\nSYNDICATOR_CONFIG = nil\nSYNDICATOR_DATA = {\n["Characters"] = {
+${syndicatorChar('Moo Testhoof', 'DRUID', 'Tauren', 'Horde', 212784, 40)}
+${syndicatorChar('Grim Testbone', 'PALADIN', 'Scourge', 'Horde', 22494, 16)}
+${syndicatorChar('Fern Testleaf', 'HUNTER', 'NightElf', 'Alliance', 11576, 14)}
+${syndicatorChar('Gale Testwind', 'WARRIOR', 'Skyborne', 'Alliance', 0, 8)}
+},\n}\n`;
+const MASTERCRAFT = `MastercraftDB = { ["chars"] = { ["Player-1"] = {
+  ["name"] = "Moo", ["surname"] = "Testhoof", ["classFile"] = "DRUID", ["race"] = "Tauren", ["faction"] = "Horde",
+  ["level"] = 40, ["xp"] = 25, ["xpMax"] = 100, ["money"] = 212784,
+  ["professions"] = { { ["name"] = "Leatherworking", ["skill"] = 208, ["max"] = 300, }, { ["name"] = "First Aid", ["skill"] = 48, ["max"] = 75, }, },
+}, }, ["__proto__"] = { ["polluted"] = true, }, }`;
+const CRAFTING = `CraftingAndFarmingForeverDB = { ["chars"] = {
+  ["Player-1"] = { ["name"] = "Moo Testhoof", ["skill"] = { [165] = { ["level"] = 175, ["max"] = 225, }, [393] = { ["level"] = 272, ["max"] = 300, }, }, },
+  ["Player-2"] = { ["name"] = "Grim Testbone", ["skill"] = { [186] = { ["level"] = 66, ["max"] = 150, }, }, },
+}, }`;
+const lua = (name, text) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(text) });
+const GAME_FILES = [lua('Syndicator.lua', SYNDICATOR), lua('Mastercraft.lua', MASTERCRAFT), lua('CraftingAndFarmingForever.lua', CRAFTING), lua('Auctionator.lua', 'not read')];
+const pick = async (files) => {
+  await page.click('#btn-import');
+  await page.setInputFiles('#import-file', files);
+};
+const learned = (c) => Object.fromEntries([...c.professions.primary, ...c.professions.secondary].filter((p) => p.active).map((p) => [p.id, [p.skill, p.maxCap]]));
+
+test('importing from the game updates and adds characters', async () => {
+  await load({ name: 'Moo', level: 39, currentGold: 46, targetGold: 90, trainedLevel: 38, talents: { ferocity: 5 }, questRoute: [{ id: 'mulgore-durotar', checked: true }],
+    professions: { primary: [{ id: 'skinning', active: true, skill: 200, maxCap: 225, note: 'keep' }], secondary: [{ id: 'campcraft', active: true, skill: 5, maxCap: 75 }] } });
+  await pick(GAME_FILES);
+  await page.waitForSelector('#import-review:not(.hidden)');
+  assert.match(await page.innerText('#import-when'), /Found 4 characters/);
+  assert.match(await page.innerText('#import-changes-0'), /Level 39 → 40 • Gold 46 → 21.28 • Leatherworking 208 • Skinning no longer known • First Aid 48/);
+  assert.equal((await saved()).level, 39, 'nothing changes before confirming');
+  await page.click('#btn-import-confirm');
+
+  const all = (await roster()).characters;
+  assert.deepEqual(all.map((c) => [c.name, c.class, c.race, c.level, c.currentGold, c.xpPercent]), [
+    ['Moo Testhoof', 'druid', 'tauren', 40, 21.28, 25],
+    ['Grim Testbone', 'paladin', 'undead', 16, 2.25, 0],
+    ['Fern Testleaf', 'hunter', 'night-elf', 14, 1.16, 0],
+    ['Gale Testwind', 'warrior', 'skyborne-alliance', 8, 0, 0]
+  ]);
+  const [moo, grim] = all;
+  assert.deepEqual(learned(moo), { leatherworking: [208, 300], 'first-aid': [48, 75], campcraft: [5, 75] });
+  assert.equal(moo.lwSkill, 208);
+  assert.deepEqual([moo.id, moo.targetGold, moo.trainedLevel, moo.talents, moo.questRoute[0].checked], ['c1', 90, 38, { ferocity: 5 }, true]);
+  assert.equal(moo.professions.primary.find((p) => p.id === 'skinning').note, 'keep');
+  assert.deepEqual(learned(grim), { mining: [66, 150] });
+
+  await pick(GAME_FILES);
+  await page.waitForSelector('#import-review:not(.hidden)');
+  for (const i of [0, 1, 2, 3]) assert.equal(await page.innerText(`#import-changes-${i}`), 'No changes');
+  await page.click('#btn-import-confirm');
+  assert.equal((await roster()).characters.length, 4, 'importing again adds nobody twice');
+});
+
+test('import choices can be changed before confirming', async () => {
+  await load({ name: 'Other', level: 20 });
+  await pick(GAME_FILES);
+  await page.waitForSelector('#import-review:not(.hidden)');
+  assert.equal(await page.inputValue('[data-import-target="0"]'), '', 'a different name is added as new');
+  await page.selectOption('[data-import-target="0"]', 'c1');
+  for (const i of [1, 2, 3]) await page.uncheck(`[data-import-use="${i}"]`);
+  await page.click('#btn-import-confirm');
+  assert.deepEqual((await roster()).characters.map((c) => [c.id, c.name, c.level]), [['c1', 'Moo Testhoof', 40]]);
+});
+
+test('an import never puts two characters into one', async () => {
+  await load({ name: 'Moo Testhoof', level: 39 });
+  const twin = SYNDICATOR.replace('["Characters"] = {', `["Characters"] = {\n${syndicatorChar('Second Testhoof', 'DRUID', 'Tauren', 'Horde', 1, 5)}`);
+  await pick([lua('Syndicator.lua', twin)]);
+  await page.waitForSelector('#import-review:not(.hidden)');
+  await page.selectOption('[data-import-target="4"]', 'c1');
+  await page.click('#btn-import-confirm');
+  assert.match(await page.innerText('#import-error'), /Two characters would update Moo Testhoof/);
+  assert.equal((await saved()).level, 39);
+});
+
+test('wrong or damaged game files are refused', async () => {
+  await load({ level: 12 });
+  await pick([lua('Questie.lua', 'QuestieConfig = {}')]);
+  await page.waitForSelector('#import-error:not(.hidden)');
+  assert.match(await page.innerText('#import-error'), /No characters found/);
+  await page.setInputFiles('#import-file', [lua('Syndicator.lua', SYNDICATOR.slice(0, 400))]);
+  await page.waitForFunction(() => /Could not read Syndicator.lua/.test(document.getElementById('import-error').textContent));
+  await page.setInputFiles('#import-file', [lua('Syndicator.lua', 'SYNDICATOR_DATA = alert(1)')]);
+  await page.waitForFunction(() => /Could not read Syndicator.lua/.test(document.getElementById('import-error').textContent));
+  assert.equal((await saved()).level, 12);
+});

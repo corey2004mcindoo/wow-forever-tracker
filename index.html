@@ -190,6 +190,8 @@
                 class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slatecard hover:bg-slate-700 border border-slate-600 text-slate-200 transition cursor-pointer">Edit</button>
               <button id="btn-character-new" type="button"
                 class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-druid-600/80 hover:bg-druid-500 border border-druid-400/50 text-white transition cursor-pointer">+ New character</button>
+              <button id="btn-import" type="button"
+                class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slatecard hover:bg-slate-700 border border-gold-500/50 text-gold-300 transition cursor-pointer">Import from game</button>
             </div>
             <p class="text-xs text-slate-400">
               Goal: Level 40 Mount &amp; Spells • Auto-saved in this browser • <span id="last-backup">No backup yet</span>
@@ -664,6 +666,44 @@
           class="px-4 py-2 text-sm font-bold rounded-lg bg-gold-500 hover:bg-gold-400 text-obsidian cursor-pointer">
           Restore
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import From Game Modal -->
+  <div id="import-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="wow-card rounded-2xl max-w-xl w-full p-6 space-y-4 overflow-y-auto" style="max-height: 90vh" role="dialog" aria-modal="true" aria-labelledby="import-title">
+      <h3 id="import-title" class="font-fantasy text-lg font-bold text-gold-400">Import From Game</h3>
+
+      <div id="import-pick" class="space-y-3 text-sm text-slate-300">
+        <p>Reads level, gold and professions from files your addons save on this computer. You need <strong class="text-slate-100">Syndicator</strong> or <strong class="text-slate-100">Mastercraft</strong> installed. The files are read in your browser and are not uploaded.</p>
+        <ol class="list-decimal pl-5 space-y-2">
+          <li>Log out of your character, or type <code class="text-gold-300">/reload</code> in chat. The game only saves then.</li>
+          <li>Press Choose files and go to this folder, then open your account folder and <strong class="text-slate-100">SavedVariables</strong>:
+            <span class="mt-1 flex flex-wrap items-center gap-2">
+              <code id="import-path" class="text-xs text-gold-300 break-all">C:\Program Files (x86)\World of Warcraft\_forever_\WTF\Account</code>
+              <button id="btn-import-copy" type="button" class="px-2 py-0.5 text-xs font-semibold rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 cursor-pointer">Copy</button>
+            </span>
+          </li>
+          <li>Press Ctrl+A to select everything, then Open. Only the files it needs are read.</li>
+        </ol>
+        <input id="import-file" type="file" accept=".lua" multiple class="hidden" aria-label="Choose addon save files" />
+      </div>
+
+      <div id="import-review" class="hidden space-y-3">
+        <p id="import-when" class="text-sm text-slate-300"></p>
+        <div id="import-list" class="space-y-2 overflow-y-auto pr-1" style="max-height: 50vh"></div>
+        <p class="text-xs text-slate-400">Talents, learned spells, finished zones, notes and gold goals stay as they are.</p>
+      </div>
+
+      <p id="import-error" role="alert" class="hidden text-sm font-semibold text-red-300"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btn-import-cancel" type="button"
+          class="px-4 py-2 text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Cancel</button>
+        <button id="btn-import-choose" type="button"
+          class="px-4 py-2 text-sm font-bold rounded-lg bg-gold-500 hover:bg-gold-400 text-obsidian cursor-pointer">Choose files</button>
+        <button id="btn-import-confirm" type="button"
+          class="hidden px-4 py-2 text-sm font-bold rounded-lg bg-gold-500 hover:bg-gold-400 text-obsidian cursor-pointer">Import</button>
       </div>
     </div>
   </div>
@@ -1996,6 +2036,7 @@
         toggleModal('character-modal', false);
         toggleModal('reset-modal', false);
         toggleRestoreModal(false);
+        toggleModal('import-modal', false);
       });
 
       // Level & XP
@@ -2162,6 +2203,322 @@
         switchCharacter(roster.activeId);
         toggleRestoreModal(false);
         saveState('Backup restored');
+        renderAll();
+      });
+
+      // Import from the files WoW addons save (SavedVariables)
+      const IMPORT_FILES = ['syndicator.lua', 'mastercraft.lua', 'craftingandfarmingforever.lua', 'mastercrafterforever.lua'];
+      const SKILL_LINES = {
+        129: 'first-aid', 164: 'blacksmithing', 165: 'leatherworking', 171: 'alchemy', 182: 'herbalism', 185: 'cooking',
+        186: 'mining', 197: 'tailoring', 202: 'engineering', 333: 'enchanting', 356: 'fishing', 393: 'skinning'
+      };
+      const MAX_CHARACTERS = 50;
+
+      // Reads the plain data in a SavedVariables file: name = "text" | number | true | false | nil | { ... }
+      function parseSavedVariables(text) {
+        const token = /\s*(?:--[^\n]*\s*)*(?:"([^"\\]*(?:\\[\s\S][^"\\]*)*)"|(-?(?:0x[\da-f]+|\d+(?:\.\d*)?(?:e[-+]?\d+)?))|([a-z_]\w*)|([{}[\]=,;]))/iy;
+        const ESCAPES = { n: '\n', t: '\t', r: '\r' };
+        let tok;
+        const next = () => {
+          const m = token.exec(text);
+          if (!m) throw new Error('Unexpected text in save file');
+          if (m[1] !== undefined) {
+            tok = { value: m[1].includes('\\') ? m[1].replace(/\\(\d{1,3}|[\s\S])/g, (_, c) => ESCAPES[c] ?? (/\d/.test(c) ? String.fromCharCode(Number(c)) : c)) : m[1] };
+          } else if (m[2] !== undefined) tok = { value: Number(m[2]) };
+          else if (m[3] !== undefined) tok = { word: m[3], value: { true: true, false: false }[m[3]] };
+          else tok = { sign: m[4] };
+        };
+        const expect = (sign) => { next(); if (tok.sign !== sign) throw new Error(`Expected ${sign} in save file`); };
+        const readValue = (depth) => {
+          if (tok.sign !== '{') {
+            if (tok.sign) throw new Error('Expected a value in save file');
+            return tok.value;
+          }
+          if (depth > 60) throw new Error('Save file is nested too deeply');
+          const table = Object.create(null);
+          let index = 1;
+          next();
+          while (tok.sign !== '}') {
+            if (tok.sign === '[') {
+              next();
+              const key = String(tok.value);
+              expect(']');
+              expect('=');
+              next();
+              table[key] = readValue(depth + 1);
+            } else if (tok.word && tok.value === undefined && tok.word !== 'nil') {
+              const key = tok.word;
+              expect('=');
+              next();
+              table[key] = readValue(depth + 1);
+            } else table[index++] = readValue(depth + 1);
+            next();
+            if (tok.sign === ',' || tok.sign === ';') next();
+            else if (tok.sign !== '}') throw new Error('Save file is cut off');
+          }
+          return table;
+        };
+        const out = Object.create(null);
+        const end = text.trimEnd().length;
+        while (token.lastIndex < end) {
+          next();
+          const name = tok.word;
+          if (!name) throw new Error('Unexpected text in save file');
+          expect('=');
+          next();
+          out[name] = readValue(0);
+        }
+        return out;
+      }
+
+      const letters = (text) => String(text ?? '').toLowerCase().replace(/[^a-z]/g, '');
+      const values = (table) => (table && typeof table === 'object' ? Object.values(table) : []).filter((v) => v && typeof v === 'object');
+
+      function raceFromGame(name, faction) {
+        const wanted = letters(name).replace('scourge', 'undead').replace('windshaper', '');
+        return Object.keys(RACES).find((id) => RACES[id].faction === letters(faction) &&
+          letters(id).replace(RACES[id].faction, '') === (wanted.includes('skyborne') ? 'skyborne' : wanted));
+      }
+
+      // Joins what each addon knows about a character. A field that no addon saved is left out.
+      function readGameCharacters(saves) {
+        const found = new Map();
+        const get = (name) => {
+          const key = String(name ?? '').trim();
+          if (!key) return {};
+          if (!found.has(key.toLowerCase())) found.set(key.toLowerCase(), { name: key.slice(0, 24), professions: {} });
+          return found.get(key.toLowerCase());
+        };
+        const profIds = [...DEFAULT_PROGRESS.professions.primary, ...DEFAULT_PROGRESS.professions.secondary].map((p) => p.id);
+        const identify = (c, cls, race, faction) => {
+          c.class ??= Object.keys(CLASSES).find((id) => id === letters(cls));
+          c.race ??= raceFromGame(race, faction);
+        };
+        const addSkill = (c, id, skill, max) => {
+          if (!profIds.includes(id) || !Number.isFinite(skill)) return;
+          if (!c.professions[id] || c.professions[id].skill < skill) c.professions[id] = { skill, maxCap: max };
+        };
+        const sees = (c, level) => { if (level >= 1 && level <= 60) c.level = Math.max(c.level ?? 1, level); };
+
+        values(saves.SYNDICATOR_DATA?.Characters).forEach((ch) => {
+          const info = ch.details || {};
+          const c = get(info.character);
+          identify(c, info.className, info.race, info.faction);
+          if (Number.isFinite(ch.money)) c.gold = ch.money / 10000;
+          // Links to worn items carry the level of the character who wears them
+          values(ch.equipped).forEach((item) => {
+            const link = /item:(?:[^:|]*:){8}(\d+)/.exec(item.itemLink ?? '');
+            if (link) sees(c, Number(link[1]));
+          });
+        });
+        values(saves.MastercraftDB?.chars).forEach((ch) => {
+          const c = get([ch.name, ch.surname].filter(Boolean).join(' '));
+          identify(c, ch.classFile, ch.race, ch.faction);
+          sees(c, ch.level);
+          if (Number.isFinite(ch.money)) c.gold ??= ch.money / 10000;
+          if (ch.xpMax > 0 && ch.level === c.level) c.xp = Math.round((1000 * ch.xp) / ch.xpMax) / 10;
+          const skills = values(ch.professions);
+          skills.forEach((p) => addSkill(c, profIds.find((id) => letters(id) === letters(p.name)), p.skill, p.max));
+          c.allProfessions = skills.length > 0;
+        });
+        // These two can be older or incomplete, so they only fill in characters Mastercraft doesn't know
+        values(saves.CraftingAndFarmingForeverDB?.chars).forEach((ch) => {
+          const c = get(ch.name);
+          if (!c.allProfessions) Object.entries(ch.skill || {}).forEach(([line, p]) => addSkill(c, SKILL_LINES[line], p?.level, p?.max));
+        });
+        values(saves.MasterCrafterForeverDB?.chars).forEach((ch) => {
+          const c = get(ch.name);
+          sees(c, ch.level);
+          if (!c.allProfessions) Object.entries(ch.prof || {}).forEach(([line, p]) => addSkill(c, SKILL_LINES[line], p?.rank, p?.max));
+        });
+
+        return [...found.values()]
+          .filter((c) => c.class && c.race && c.level && RACES[c.race].classes.includes(c.class))
+          .sort((a, b) => b.level - a.level || a.name.localeCompare(b.name));
+      }
+
+      // Picks which tracked character each imported one belongs to; the list lets the user change it
+      function matchCharacters(found) {
+        const free = new Set(roster.characters);
+        const match = new Map();
+        const tryMatch = (test) => found.forEach((c) => {
+          if (match.has(c)) return;
+          const hits = [...free].filter((t) => t.class === c.class && test(t, c));
+          if (hits.length !== 1) return;
+          match.set(c, hits[0]);
+          free.delete(hits[0]);
+        });
+        const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+        const untouched = (t) => t.level === 1 && !t.currentGold && !Object.keys(t.talents).length;
+        tryMatch((t, c) => same(t.name, c.name));
+        tryMatch((t, c) => t.name && t.race === c.race && same(t.name, c.name.split(' ')[0]));
+        tryMatch((t, c) => !t.name && t.race === c.race);
+        tryMatch((t) => !t.name && untouched(t));
+        return match;
+      }
+
+      // A copy of the tracked character with the game's values filled in
+      function mergeCharacter(target, c) {
+        const merged = target ? clone(target) : newCharacter(c);
+        merged.name = c.name;
+        if (merged.race !== c.race) {
+          merged.questRoute = buildRoute(c.race, merged.questRoute.filter((z) => z.checked).map((z) => z.id));
+          merged.race = c.race;
+        }
+        // XP saved for an old level means nothing at a new one
+        merged.xpPercent = c.xp ?? (merged.level === c.level ? merged.xpPercent : 0);
+        merged.level = c.level;
+        if (c.gold !== undefined) merged.currentGold = Math.round(c.gold * 100) / 100;
+        [...merged.professions.primary, ...merged.professions.secondary].forEach((prof) => {
+          const game = c.professions[prof.id];
+          if (!game) {
+            // The game has no Campcraft skill to compare with
+            if (c.allProfessions && prof.id !== 'campcraft') prof.active = false;
+            return;
+          }
+          if (!c.allProfessions && prof.active && prof.skill >= game.skill) return;
+          prof.active = true;
+          prof.skill = game.skill;
+          prof.maxCap = game.maxCap;
+        });
+        const lw = merged.professions.primary.find((p) => p.id === 'leatherworking');
+        if (lw.active) merged.lwSkill = lw.skill;
+        return normalizeState(merged);
+      }
+
+      function describeChanges(before, after) {
+        const profs = (c) => [...c.professions.primary, ...c.professions.secondary];
+        const change = (label, a, b) => (before && a === b ? '' : `${label} ${before ? `${a} → ` : ''}${b}`);
+        const parts = [
+          change('Level', before?.level, after.level),
+          change('Gold', before?.currentGold, after.currentGold),
+          before && before.race !== after.race ? `Race ${RACES[before.race].name} → ${RACES[after.race].name}` : '',
+          ...profs(after).map((p, i) => {
+            const old = before && profs(before)[i];
+            if (!p.active) return old?.active ? `${p.name} no longer known` : '';
+            return old?.active ? (old.skill === p.skill ? '' : `${p.name} ${old.skill} → ${p.skill}`) : `${p.name} ${p.skill}`;
+          })
+        ].filter(Boolean);
+        return parts.join(' • ') || (before.xpPercent !== after.xpPercent || before.name !== after.name ? 'Name or XP only' : 'No changes');
+      }
+
+      const importInput = document.getElementById('import-file');
+      const importList = document.getElementById('import-list');
+      let importRows = [];
+
+      function importError(msg) {
+        const el = document.getElementById('import-error');
+        el.textContent = msg;
+        el.classList.toggle('hidden', !msg);
+      }
+
+      function showImportStep(review) {
+        document.getElementById('import-pick').classList.toggle('hidden', review);
+        document.getElementById('btn-import-choose').classList.toggle('hidden', review);
+        document.getElementById('import-review').classList.toggle('hidden', !review);
+        document.getElementById('btn-import-confirm').classList.toggle('hidden', !review);
+        importError('');
+      }
+
+      function renderImportRow(i) {
+        const { found, target, use } = importRows[i];
+        const changes = document.getElementById(`import-changes-${i}`);
+        changes.textContent = describeChanges(target, mergeCharacter(target, found));
+        changes.classList.toggle('opacity-50', !use);
+      }
+
+      function renderImportList() {
+        importList.innerHTML = importRows.map(({ found, target, use }, i) => `
+          <div class="rounded-xl border border-slate-700 bg-obsidian/60 p-3 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="flex items-center gap-2 text-sm font-semibold text-slate-100 cursor-pointer">
+                <input type="checkbox" data-import-use="${i}" ${use ? 'checked' : ''} class="w-4 h-4 cursor-pointer" />
+                <span>${escapeHtml(found.name)} <span class="font-normal" style="color:${CLASSES[found.class].color}">${escapeHtml(describe(found))}</span></span>
+              </label>
+              <select data-import-target="${i}" aria-label="What to do with ${escapeHtml(found.name)}"
+                class="max-w-full text-xs bg-slatecard border border-slate-600 rounded-md px-2 py-1 text-slate-100 cursor-pointer">
+                <option value="">Add as new</option>
+                ${roster.characters.filter((c) => c.class === found.class).map((c) => `<option value="${escapeHtml(c.id)}" ${c === target ? 'selected' : ''}>Update ${escapeHtml(characterName(c))} (${c.level})</option>`).join('')}
+              </select>
+            </div>
+            <p id="import-changes-${i}" class="text-xs text-slate-300"></p>
+          </div>`).join('');
+        importRows.forEach((_, i) => renderImportRow(i));
+      }
+
+      document.getElementById('btn-import').addEventListener('click', () => {
+        showImportStep(false);
+        toggleModal('import-modal', true);
+        document.getElementById('btn-import-choose').focus();
+      });
+      document.getElementById('btn-import-cancel').addEventListener('click', () => toggleModal('import-modal', false));
+      document.getElementById('btn-import-choose').addEventListener('click', () => importInput.click());
+      document.getElementById('btn-import-copy').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(document.getElementById('import-path').textContent);
+          showToast('Folder copied. Paste it in the file window');
+        } catch (err) {
+          showToast('Could not copy. Select the text instead');
+        }
+      });
+
+      importInput.addEventListener('change', async () => {
+        const picked = [...importInput.files];
+        importInput.value = ''; // lets the same files be picked again
+        if (!picked.length) return;
+        const files = picked.filter((f) => IMPORT_FILES.includes(f.name.toLowerCase()));
+        const saves = {};
+        const unreadable = [];
+        for (const file of files) {
+          try {
+            Object.assign(saves, parseSavedVariables(await file.text()));
+          } catch (err) {
+            unreadable.push(file.name);
+          }
+        }
+        const found = readGameCharacters(saves);
+        if (!found.length) {
+          importError(unreadable.length
+            ? `Could not read ${unreadable.join(', ')}. Log out in the game and try again.`
+            : 'No characters found. Look for Syndicator.lua or Mastercraft.lua in the SavedVariables folder of your account, not of a character.');
+          return;
+        }
+        const match = matchCharacters(found);
+        importRows = found.map((c) => ({ found: c, target: match.get(c) || null, use: true }));
+        const when = new Date(Math.max(...files.map((f) => f.lastModified)));
+        document.getElementById('import-when').textContent =
+          `Found ${found.length} character${found.length === 1 ? '' : 's'}, saved by the game ${when.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}.` +
+          (unreadable.length ? ` Could not read ${unreadable.join(', ')}, so some details may be missing.` : '');
+        renderImportList();
+        showImportStep(true);
+        importList.scrollTop = 0;
+        document.getElementById('btn-import-confirm').focus();
+      });
+
+      importList.addEventListener('change', (e) => {
+        const { importUse, importTarget } = e.target.dataset;
+        if (importUse !== undefined) importRows[importUse].use = e.target.checked;
+        if (importTarget !== undefined) importRows[importTarget].target = roster.characters.find((c) => c.id === e.target.value) || null;
+        importError('');
+        renderImportRow(importUse ?? importTarget);
+      });
+
+      document.getElementById('btn-import-confirm').addEventListener('click', () => {
+        const rows = importRows.filter((r) => r.use);
+        const updates = rows.filter((r) => r.target);
+        const added = rows.length - updates.length;
+        if (!rows.length) return importError('Tick at least one character.');
+        const twice = updates.find((r, i) => updates.findIndex((o) => o.target === r.target) !== i);
+        if (twice) return importError(`Two characters would update ${characterName(twice.target)}. Change one of them.`);
+        if (roster.characters.length + added > MAX_CHARACTERS) return importError(`The tracker holds ${MAX_CHARACTERS} characters. Untick some first.`);
+        rows.forEach(({ found, target }) => {
+          const merged = mergeCharacter(target, found);
+          if (target) roster.characters[roster.characters.indexOf(target)] = merged;
+          else roster.characters.push(merged);
+        });
+        switchCharacter(roster.activeId);
+        toggleModal('import-modal', false);
+        saveState([updates.length && `${updates.length} updated`, added && `${added} added`].filter(Boolean).join(', '));
         renderAll();
       });
 
