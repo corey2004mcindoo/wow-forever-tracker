@@ -233,6 +233,13 @@
         class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-gold-500 text-obsidian shadow">
         Dashboard &amp; Farming
       </button>
+      <button id="tab-professions" type="button" data-tab="professions"
+        class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-amber-500/60 hover:text-amber-300 flex items-center gap-2">
+        <span>All Professions</span>
+        <span id="nav-prof-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-obsidian/80 text-amber-300 border border-amber-500/30">
+          2 Active
+        </span>
+      </button>
       <button id="tab-talents" type="button" data-tab="talents"
         class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-druid-500/60 hover:text-druid-300 flex items-center gap-2">
         <span>Talent Build</span>
@@ -348,31 +355,45 @@
         </div>
       </section>
 
-      <!-- 4. DESOLACE FARMING LOOP CHECKLIST & QUICK REF (Right column) -->
+      <!-- 4. QUESTING SUGGESTION ROUTE & QUICK REF (Right column) -->
       <section class="lg:col-span-5 flex flex-col gap-6">
-        <!-- Shadowprey Loop Checklist -->
+        <!-- Questing Suggestion Route -->
         <div class="wow-card wow-card-druid rounded-2xl p-5 sm:p-6 space-y-4">
           <div class="flex items-center justify-between border-b border-slate-700/60 pb-3">
             <div>
-              <h2 class="font-fantasy text-lg font-bold text-druid-400">Desolace Farming Loop</h2>
-              <p class="text-xs text-slate-400">Shadowprey Village circuit &amp; skinning targets</p>
+              <h2 class="font-fantasy text-lg font-bold text-druid-400">Questing Suggestion Route</h2>
+              <p class="text-xs text-slate-400">Recommended Horde leveling zones (Lv 1–60)</p>
             </div>
-            <button id="btn-reset-loop" type="button"
+            <button id="btn-reset-route" type="button"
               class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 transition cursor-pointer">
-              Reset Loop
+              Reset Route
             </button>
           </div>
 
-          <ul id="loop-checklist" class="space-y-2.5">
+          <ul id="quest-route-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
             <!-- Dynamically rendered -->
           </ul>
 
           <div class="pt-1 flex items-center justify-between text-xs text-slate-400">
-            <span>Loop Progress</span>
-            <span id="loop-progress-text" class="font-semibold text-druid-400">0 / 5 cleared</span>
+            <span>Route Progress</span>
+            <span id="route-progress-text" class="font-semibold text-druid-400">0 / 13 completed</span>
+          </div>
+            <button id="btn-reset-route" type="button"
+              class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 transition cursor-pointer">
+              Reset Route
+            </button>
+          </div>
+
+          <ul id="quest-route-list" class="space-y-2.5">
+            <!-- Dynamically rendered -->
+          </ul>
+
+          <div class="pt-1 flex items-center justify-between text-xs text-slate-400">
+            <span>Route Progress</span>
+            <span id="route-progress-text" class="font-semibold text-druid-400">0 / 7 completed</span>
           </div>
           <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
-            <div id="loop-progress-bar" class="h-full bg-gradient-to-r from-emerald-600 to-druid-400 transition-all duration-300" style="width: 0%;"></div>
+            <div id="route-progress-bar" class="h-full bg-gradient-to-r from-emerald-600 to-druid-400 transition-all duration-300" style="width: 0%;"></div>
           </div>
         </div>
 
@@ -484,6 +505,62 @@
       </section>
 
     </main>
+
+    <!-- ALL PROFESSIONS VIEW -->
+    <section id="view-professions" class="hidden space-y-6">
+      <!-- Professions Summary Header -->
+      <div class="wow-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 class="font-fantasy text-xl sm:text-2xl font-bold text-gold-400">All Professions Tracker</h2>
+              <span id="active-primary-badge" class="px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-950/90 text-druid-400 border border-druid-500/40 tracking-wide">
+                2 Active Primary
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">
+              Track Primary &amp; Secondary skills, tier caps (Apprentice → Artisan), and farming notes. <span class="text-amber-300 font-medium">Leatherworking</span> syncs automatically with your Dashboard card.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-obsidian/70 border border-slate-700 text-slate-300">
+              Apprentice: <strong class="text-gold-400">75</strong>
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-obsidian/70 border border-slate-700 text-slate-300">
+              Journeyman: <strong class="text-gold-400">150</strong>
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-obsidian/70 border border-slate-700 text-slate-300">
+              Expert: <strong class="text-gold-400">225</strong>
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-obsidian/70 border border-slate-700 text-slate-300">
+              Artisan: <strong class="text-gold-400">300</strong>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Professions Grid -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="font-fantasy text-lg font-bold text-amber-300">Primary Professions (9)</h3>
+          <span class="text-xs text-slate-400">Standard Classic limit: 2 Active Primary</span>
+        </div>
+        <div id="primary-professions-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Secondary Professions Grid -->
+      <div class="space-y-3 pt-2">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="font-fantasy text-lg font-bold text-druid-400">Secondary Professions (4)</h3>
+          <span class="text-xs text-slate-400">All secondary skills can be learned together</span>
+        </div>
+        <div id="secondary-professions-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
 
     <!-- TALENT BUILD VIEW -->
     <section id="view-talents" class="hidden space-y-6">
@@ -665,13 +742,40 @@
           { id: 'thread', label: 'Fine Thread', current: 0, target: 8, step: 1 },
           { id: 'bags', label: 'Red Woolen Bags Crafted', current: 0, target: 8, step: 1 }
         ],
-        loopTargets: [
-          { id: 'kodos', label: 'Kodos', note: 'High leather yield, central/west plains', checked: false },
-          { id: 'thunder-lizards', label: 'Thunder Lizards', note: 'Good vendor drops & Heavy Leather', checked: false },
-          { id: 'dread-flyers', label: 'Dread Flyers', note: 'Light meat/feathers, easy Cat burst', checked: false },
-          { id: 'basilisks', label: 'Basilisks', note: 'Watch stun/petrify, solid grey loot', checked: false },
-          { id: 'scorpids', label: 'Scorpids (outside Thunder Axe Fortress)', note: 'Quick respawns near fortress perimeter', checked: false }
+        questRoute: [
+          { id: 'mulgore-durotar', label: 'Mulgore / Durotar (Lv 1–12)', note: 'Starting zone hubs (Bloodhoof Village / Razor Hill) & Druid Bear Form quest at Lv 10', checked: false },
+          { id: 'barrens-early', label: 'The Barrens — North (Lv 12–20)', note: 'Crossroads hubs, Wailing Caverns prep & Cat Form at Lv 20', checked: false },
+          { id: 'barrens-stonetalon', label: 'Southern Barrens & Stonetalon Mts (Lv 20–25)', note: 'Camp Taurajo, Sun Rock Retreat & high-density beast quests', checked: false },
+          { id: 'ashenvale-hillsbrad', label: 'Ashenvale / Hillsbrad Foothills (Lv 24–28)', note: 'Splintertree Post, Tarren Mill & early PvP/group hubs', checked: false },
+          { id: 'thousand-needles', label: 'Thousand Needles & Shimmering Flats (Lv 26–32)', note: 'Freewind Post & Mirage Raceway fast grind loops', checked: false },
+          { id: 'stv-early', label: 'Stranglethorn Vale (Lv 30–35)', note: 'Grom\'gol Base Camp & Nesingwary beast mastery quests', checked: false },
+          { id: 'desolace', label: 'Desolace (Lv 33–38)', note: 'Shadowprey Village hub, Centaur clans & Kodo/Basilisk quests', checked: false },
+          { id: 'arathi-badlands', label: 'Arathi Highlands / Badlands (Lv 37–42)', note: 'Hammerfall, Kargath quests & rock elementals for mount gold', checked: false },
+          { id: 'stv-late', label: 'Stranglethorn Vale Part 2 (Lv 38–44)', note: 'Finish southern Grom\'gol & Booty Bay chains', checked: false },
+          { id: 'tanaris', label: 'Tanaris (Lv 44–50)', note: 'Gadgetzan hubs, Wastewander bandits & Zul\'Farrak prep', checked: false },
+          { id: 'ungoro', label: 'Un\'Goro Crater (Lv 50–55)', note: 'Marshal\'s Refuge & high-XP dinosaur kill loops', checked: false },
+          { id: 'felwood-winterspring', label: 'Felwood / Winterspring (Lv 53–58)', note: 'Bloodvenom Post, Timbermaw rep & Everlook quest hubs', checked: false },
+          { id: 'wpl-epl', label: 'Western & Eastern Plaguelands (Lv 55–60)', note: 'Bulwark, Light\'s Hope Chapel & dungeon quest chains', checked: false }
         ],
+        professions: {
+          primary: [
+            { id: 'alchemy', name: 'Alchemy', active: false, skill: 0, maxCap: 75, note: '' },
+            { id: 'blacksmithing', name: 'Blacksmithing', active: false, skill: 0, maxCap: 75, note: '' },
+            { id: 'enchanting', name: 'Enchanting', active: false, skill: 0, maxCap: 75, note: '' },
+            { id: 'engineering', name: 'Engineering', active: false, skill: 0, maxCap: 75, note: '' },
+            { id: 'herbalism', name: 'Herbalism', active: false, skill: 0, maxCap: 75, note: '' },
+            { id: 'leatherworking', name: 'Leatherworking', active: true, skill: 165, maxCap: 225, note: 'Pause skill-ups for mount gold' },
+            { id: 'mining', name: 'Mining', active: false, skill: 0, maxCap: 75, note: '' },
+            { id: 'skinning', name: 'Skinning', active: true, skill: 185, maxCap: 225, note: 'Self-farm Desolace beasts' },
+            { id: 'tailoring', name: 'Tailoring', active: false, skill: 105, maxCap: 150, note: 'Tracked for Red Woolen Bag project' }
+          ],
+          secondary: [
+            { id: 'cooking', name: 'Cooking', active: true, skill: 120, maxCap: 150, note: 'Use beast meat drops' },
+            { id: 'first-aid', name: 'First Aid', active: true, skill: 150, maxCap: 225, note: 'Bandages between pulls' },
+            { id: 'fishing', name: 'Fishing', active: false, skill: 45, maxCap: 75, note: 'Shadowprey Village docks' },
+            { id: 'campcraft', name: 'Campcraft / Survival', active: false, skill: 0, maxCap: 75, note: 'WoW Forever camp & tanning rack utility' }
+          ]
+        },
         talents: {}
       };
 
@@ -890,168 +994,6 @@
         { range: 'Lv 56–60', name: 'Heart of the Wild', tree: 'Resto', pts: '5/5' }
       ];
 
-      const SOLO_LEVELING_PRESET = {
-        // 0 Balance / 41 Feral / 10 Restoration (51 points — Level 60 Cat Leveling / DPS)
-        ferocity: 5,
-        'feral-swiftness': 2,
-        'feral-instinct': 3,
-        'brutal-impact': 2,
-        'shredding-attacks': 3,
-        'savage-fury': 2,
-        'feral-charge': 1,
-        'sharpened-claws': 2,
-        'predatory-strikes': 3,
-        lacerate: 1,
-        'predatory-discipline': 1,
-        'blood-frenzy': 2,
-        'leader-of-the-pack': 1,
-        'natural-instinct': 2,
-        'rend-and-tear': 5,
-        'shifting-power': 1,
-        'heart-of-the-wild': 5,
-        naturalist: 5
-      };
-
-      const FERAL_TANK_PRESET = {
-        // 0 Balance / 41 Feral / 10 Restoration (51 points — Level 60 Bear Tanking)
-        ferocity: 5,
-        furor: 5,
-        'feral-instinct': 3,
-        'thick-hide': 3,
-        'savage-fury': 2,
-        'feral-charge': 1,
-        'sharpened-claws': 2,
-        'predatory-strikes': 3,
-        lacerate: 1,
-        'blood-frenzy': 2,
-        'leader-of-the-pack': 1,
-        'natural-instinct': 2,
-        'rend-and-tear': 5,
-        'natural-reaction': 5,
-        'primal-bite': 1,
-        'heart-of-the-wild': 5,
-        naturalist: 5
-      };
-
-      const LEVELING_ROADMAP = [
-        { range: 'Lv 10–14', name: 'Ferocity', tree: 'Feral', pts: '5/5' },
-        { range: 'Lv 15–16', name: 'Feral Swiftness', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 17–19', name: 'Feral Instinct', tree: 'Feral', pts: '3/3' },
-        { range: 'Lv 20–21', name: 'Brutal Impact', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 22–24', name: 'Shredding Attacks', tree: 'Feral', pts: '3/3' },
-        { range: 'Lv 25–26', name: 'Savage Fury', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 27', name: 'Feral Charge', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 28–29', name: 'Sharpened Claws', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 30–32', name: 'Predatory Strikes', tree: 'Feral', pts: '3/3' },
-        { range: 'Lv 33', name: 'Lacerate', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 34', name: 'Predatory Discipline', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 35–36', name: 'Blood Frenzy', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 37', name: 'Leader of the Pack', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 38–39', name: 'Natural Instinct', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 40–44', name: 'Rend and Tear', tree: 'Feral', pts: '5/5' },
-        { range: 'Lv 45', name: 'Shifting Power', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 46–50', name: 'Heart of the Wild', tree: 'Resto', pts: '5/5' },
-        { range: 'Lv 51–55', name: 'Naturalist', tree: 'Resto', pts: '5/5' }
-      ];
-
-      const TANKING_ROADMAP = [
-        { range: 'Lv 10–14', name: 'Ferocity', tree: 'Feral', pts: '5/5' },
-        { range: 'Lv 15–19', name: 'Furor', tree: 'Feral', pts: '5/5' },
-        { range: 'Lv 20–22', name: 'Feral Instinct', tree: 'Feral', pts: '3/3' },
-        { range: 'Lv 23–25', name: 'Thick Hide', tree: 'Feral', pts: '3/3' },
-        { range: 'Lv 26–27', name: 'Savage Fury', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 28', name: 'Feral Charge', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 29–30', name: 'Sharpened Claws', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 31–33', name: 'Predatory Strikes', tree: 'Feral', pts: '3/3' },
-        { range: 'Lv 34', name: 'Lacerate', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 35–36', name: 'Blood Frenzy', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 37', name: 'Leader of the Pack', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 38–39', name: 'Natural Instinct', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 40–44', name: 'Rend and Tear', tree: 'Feral', pts: '5/5' },
-        { range: 'Lv 45–49', name: 'Natural Reaction', tree: 'Feral', pts: '5/5' },
-        { range: 'Lv 50', name: 'Primal Bite', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 51–55', name: 'Heart of the Wild', tree: 'Resto', pts: '5/5' },
-        { range: 'Lv 56–60', name: 'Naturalist', tree: 'Resto', pts: '5/5' }
-      ];
-
-      const SOLO_LEVELING_PRESET = {
-        // 14 Balance / 32 Feral / 5 Restoration (51 points — Level 60)
-        'imp-wrath': 5,
-        'natures-grasp': 1,
-        'imp-entangling-roots': 2,
-        'natural-weapons': 5,
-        'omen-of-clarity': 1,
-        ferocity: 5,
-        'feral-instinct': 5,
-        'feline-swiftness': 2,
-        'sharpened-claws': 3,
-        'predatory-strikes': 3,
-        'blood-frenzy': 2,
-        'faerie-fire-feral': 1,
-        'savage-fury': 2,
-        'heart-of-the-wild': 5,
-        'leader-of-the-pack': 1,
-        'feral-charge': 1,
-        'thick-hide': 2,
-        furor: 5
-      };
-
-      const FERAL_TANK_PRESET = {
-        // 11 Balance / 35 Feral / 5 Restoration (51 points — Level 60 Bear Tank)
-        'imp-wrath': 5,
-        'natural-weapons': 5,
-        'omen-of-clarity': 1,
-        ferocity: 5,
-        'feral-instinct': 5,
-        'thick-hide': 5,
-        'feral-charge': 1,
-        'sharpened-claws': 3,
-        'predatory-strikes': 3,
-        'primal-fury': 2,
-        'savage-fury': 2,
-        'faerie-fire-feral': 1,
-        'heart-of-the-wild': 5,
-        'leader-of-the-pack': 1,
-        'brutal-impact': 2,
-        furor: 5
-      };
-
-      const LEVELING_ROADMAP = [
-        { range: 'Lv 10–14', name: 'Ferocity', tree: 'Feral', pts: '5/5' },
-        { range: 'Lv 15–19', name: 'Feral Instinct', tree: 'Feral', pts: '5/5' },
-        { range: 'Lv 20–21', name: 'Feline Swiftness', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 22–24', name: 'Sharpened Claws', tree: 'Feral', pts: '3/3' },
-        { range: 'Lv 25–27', name: 'Predatory Strikes', tree: 'Feral', pts: '3/3' },
-        { range: 'Lv 28–29', name: 'Blood Frenzy', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 30', name: 'Faerie Fire (Feral)', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 31–32', name: 'Savage Fury', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 33–37', name: 'Heart of the Wild', tree: 'Feral', pts: '5/5' },
-        { range: 'Lv 38–40', name: 'Leader of the Pack + Charge/Thick Hide', tree: 'Feral', pts: '3 pts' },
-        { range: 'Lv 41–45', name: 'Furor (Powershift)', tree: 'Resto', pts: '5/5' },
-        { range: 'Lv 46–50', name: 'Improved Wrath / Roots', tree: 'Balance', pts: '5 pts' },
-        { range: 'Lv 51–55', name: 'Natural Weapons', tree: 'Balance', pts: '5/5' },
-        { range: 'Lv 56', name: 'Omen of Clarity', tree: 'Balance', pts: '1/1' },
-        { range: 'Lv 57–60', name: 'Finish Balance Utility', tree: 'Balance', pts: '3 pts' }
-      ];
-
-      const TANKING_ROADMAP = [
-        { range: 'Lv 10–14', name: 'Ferocity', tree: 'Feral', pts: '5/5' },
-        { range: 'Lv 15–19', name: 'Furor', tree: 'Resto', pts: '5/5' },
-        { range: 'Lv 20–24', name: 'Feral Instinct', tree: 'Feral', pts: '5/5' },
-        { range: 'Lv 25–29', name: 'Thick Hide', tree: 'Feral', pts: '5/5' },
-        { range: 'Lv 30', name: 'Feral Charge', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 31–33', name: 'Sharpened Claws', tree: 'Feral', pts: '3/3' },
-        { range: 'Lv 34–35', name: 'Primal Fury', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 36', name: 'Faerie Fire (Feral)', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 37–39', name: 'Predatory Strikes', tree: 'Feral', pts: '3/3' },
-        { range: 'Lv 40–44', name: 'Heart of the Wild', tree: 'Feral', pts: '5/5' },
-        { range: 'Lv 45', name: 'Leader of the Pack', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 46–49', name: 'Savage Fury & Brutal Impact', tree: 'Feral', pts: '4 pts' },
-        { range: 'Lv 50–54', name: 'Improved Wrath (Req. Tier)', tree: 'Balance', pts: '5/5' },
-        { range: 'Lv 55–59', name: 'Natural Weapons', tree: 'Balance', pts: '5/5' },
-        { range: 'Lv 60', name: 'Omen of Clarity', tree: 'Balance', pts: '1/1' }
-      ];
-
       let state = loadState();
       let activeTab = 'dashboard';
       let activeRoadmap = 'solo';
@@ -1066,7 +1008,16 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return clone(DEFAULT_STATE);
           const parsed = JSON.parse(raw);
-          return Object.assign(clone(DEFAULT_STATE), parsed);
+          const merged = Object.assign(clone(DEFAULT_STATE), parsed);
+          if (!merged.professions || !merged.professions.primary || !merged.professions.secondary) {
+          if (!merged.questRoute || merged.questRoute.length < DEFAULT_STATE.questRoute.length) {
+            const oldChecked = new Map((merged.questRoute || []).map((z) => [z.id, !!z.checked]));
+            merged.questRoute = clone(DEFAULT_STATE.questRoute).map((z) => ({
+              ...z,
+              checked: oldChecked.has(z.id) ? oldChecked.get(z.id) : false
+            }));
+          }
+          return merged;
         } catch (err) {
           console.error('Failed to load state:', err);
           return clone(DEFAULT_STATE);
@@ -1141,6 +1092,21 @@
 
       function renderTalentsSummary() {
         const available = getAvailableTalentPoints();
+        const spent = getTotalSpentPoints();
+        const remaining = Math.max(0, available - spent);
+        const counts = TALENT_TREES.map((t) => getTreePoints(t));
+
+        const spentEl = document.getElementById('talent-points-spent');
+        const remEl = document.getElementById('talent-points-remaining');
+        const specEl = document.getElementById('talent-spec-readout');
+        const navBadge = document.getElementById('nav-talent-badge');
+
+        if (spentEl) spentEl.textContent = `${spent} / ${available}`;
+        if (remEl) remEl.textContent = remaining;
+        if (specEl) specEl.textContent = counts.join(' / ');
+        if (navBadge) navBadge.textContent = `${spent} / ${available}`;
+      }
+
       function findTalentById(id) {
         for (const tree of TALENT_TREES) {
           const found = tree.talents.find((t) => t.id === id);
@@ -1349,21 +1315,31 @@
       function switchTab(tab) {
         activeTab = tab;
         const dashView = document.getElementById('view-dashboard');
+        const profView = document.getElementById('view-professions');
         const talentView = document.getElementById('view-talents');
         const dashBtn = document.getElementById('tab-dashboard');
+        const profBtn = document.getElementById('tab-professions');
         const talentBtn = document.getElementById('tab-talents');
 
+        dashView.classList.add('hidden');
+        profView.classList.add('hidden');
+        talentView.classList.add('hidden');
+
+        dashBtn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-gold-500/50 hover:text-gold-300';
+        profBtn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-amber-500/60 hover:text-amber-300 flex items-center gap-2';
+        talentBtn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-druid-500/60 hover:text-druid-300 flex items-center gap-2';
+
         if (tab === 'talents') {
-          dashView.classList.add('hidden');
           talentView.classList.remove('hidden');
           talentBtn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-gold-500 text-obsidian shadow flex items-center gap-2';
-          dashBtn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-gold-500/50 hover:text-gold-300';
           renderTalents();
+        } else if (tab === 'professions') {
+          profView.classList.remove('hidden');
+          profBtn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-gold-500 text-obsidian shadow flex items-center gap-2';
+          renderAllProfessions();
         } else {
-          talentView.classList.add('hidden');
           dashView.classList.remove('hidden');
           dashBtn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-gold-500 text-obsidian shadow';
-          talentBtn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-druid-500/60 hover:text-druid-300 flex items-center gap-2';
         }
       }
 
@@ -1513,41 +1489,41 @@
           });
         });
       }
-
-      function renderLoop() {
-        const list = document.getElementById('loop-checklist');
+      function renderQuestRoute() {
+        const list = document.getElementById('quest-route-list');
+        if (!list) return;
         list.innerHTML = '';
 
-        let cleared = 0;
-        state.loopTargets.forEach((mob) => {
-          if (mob.checked) cleared++;
+        let completed = 0;
+        state.questRoute.forEach((zone) => {
+          if (zone.checked) completed++;
           const li = document.createElement('li');
           li.innerHTML = `
             <label class="flex items-start gap-3 bg-obsidian/60 hover:bg-slatecard border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer transition">
-              <input type="checkbox" data-mob-id="${mob.id}" ${mob.checked ? 'checked' : ''}
+              <input type="checkbox" data-route-id="${zone.id}" ${zone.checked ? 'checked' : ''}
                 class="mt-0.5 w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0" />
               <div>
-                <div class="text-sm font-semibold ${mob.checked ? 'line-through text-slate-500' : 'text-slate-100'}">${escapeHtml(mob.label)}</div>
-                <div class="text-[11px] text-slate-400">${escapeHtml(mob.note)}</div>
+                <div class="text-sm font-semibold ${zone.checked ? 'line-through text-slate-500' : 'text-slate-100'}">${escapeHtml(zone.label)}</div>
+                <div class="text-[11px] text-slate-400">${escapeHtml(zone.note)}</div>
               </div>
             </label>
           `;
           list.appendChild(li);
         });
 
-        const total = state.loopTargets.length;
-        const pct = total ? (cleared / total) * 100 : 0;
-        document.getElementById('loop-progress-text').textContent = `${cleared} / ${total} cleared`;
-        document.getElementById('loop-progress-bar').style.width = `${pct}%`;
+        const total = state.questRoute.length;
+        const pct = total ? (completed / total) * 100 : 0;
+        document.getElementById('route-progress-text').textContent = `${completed} / ${total} completed`;
+        document.getElementById('route-progress-bar').style.width = `${pct}%`;
 
-        list.querySelectorAll('[data-mob-id]').forEach((cb) => {
+        list.querySelectorAll('[data-route-id]').forEach((cb) => {
           cb.addEventListener('change', () => {
-            const id = cb.getAttribute('data-mob-id');
-            const mob = state.loopTargets.find((m) => m.id === id);
-            if (mob) {
-              mob.checked = cb.checked;
+            const id = cb.getAttribute('data-route-id');
+            const zone = state.questRoute.find((z) => z.id === id);
+            if (zone) {
+              zone.checked = cb.checked;
               saveState();
-              renderLoop();
+              renderQuestRoute();
             }
           });
         });
@@ -1561,12 +1537,162 @@
           .replace(/"/g, '&quot;');
       }
 
+      function getTierLabel(maxCap) {
+        if (maxCap >= 300) return 'Artisan';
+        if (maxCap >= 225) return 'Expert';
+        if (maxCap >= 150) return 'Journeyman';
+        return 'Apprentice';
+      }
+
+      function createProfessionCard(prof, group) {
+        const pct = prof.maxCap > 0 ? Math.min(100, (prof.skill / prof.maxCap) * 100) : 0;
+        const card = document.createElement('div');
+        card.className = `wow-card rounded-2xl p-4 space-y-3 border transition ${
+          prof.active ? 'border-gold-500/40 bg-slatecard' : 'border-slate-800 opacity-80'
+        }`;
+
+        const syncTag = prof.id === 'leatherworking'
+          ? '<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-amber-950/90 text-amber-300 border border-amber-500/30">Synced</span>'
+          : prof.id === 'tailoring'
+          ? '<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-red-950/90 text-red-300 border border-red-500/30">Bag Project</span>'
+          : '';
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <label class="flex items-center gap-2 cursor-pointer min-w-0">
+              <input type="checkbox" data-prof-active="${prof.id}" data-prof-group="${group}" ${prof.active ? 'checked' : ''}
+                class="w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0" />
+              <span class="font-semibold text-sm truncate ${prof.active ? 'text-slate-100' : 'text-slate-400'}">
+                ${escapeHtml(prof.name)}
+              </span>
+              ${syncTag}
+            </label>
+            <select data-prof-cap="${prof.id}" data-prof-group="${group}"
+              class="text-[11px] font-semibold bg-obsidian/80 border border-slate-700 rounded-lg px-2 py-1 text-gold-300 focus:outline-none focus:border-gold-400 cursor-pointer">
+              <option value="75" ${prof.maxCap == 75 ? 'selected' : ''}>Apprentice (75)</option>
+              <option value="150" ${prof.maxCap == 150 ? 'selected' : ''}>Journeyman (150)</option>
+              <option value="225" ${prof.maxCap == 225 ? 'selected' : ''}>Expert (225)</option>
+              <option value="300" ${prof.maxCap == 300 ? 'selected' : ''}>Artisan (300)</option>
+            </select>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <input type="number" min="0" max="300" value="${prof.skill}"
+                data-prof-skill="${prof.id}" data-prof-group="${group}"
+                class="w-16 text-center text-sm font-bold bg-obsidian/80 border border-slate-700 rounded-lg py-1 text-druid-400 focus:outline-none focus:border-gold-400" />
+              <span class="text-xs text-slate-400">/ ${prof.maxCap}</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" data-prof-delta="-1" data-prof-id="${prof.id}" data-prof-group="${group}"
+                class="px-2 py-1 text-xs font-bold rounded-md bg-slate-800 hover:bg-horde-900 border border-slate-700 text-slate-200 cursor-pointer">−1</button>
+              <button type="button" data-prof-delta="1" data-prof-id="${prof.id}" data-prof-group="${group}"
+                class="px-2 py-1 text-xs font-bold rounded-md bg-slate-800 hover:bg-emerald-900 border border-slate-700 text-emerald-300 cursor-pointer">+1</button>
+              <button type="button" data-prof-delta="5" data-prof-id="${prof.id}" data-prof-group="${group}"
+                class="px-2 py-1 text-xs font-bold rounded-md bg-slate-800 hover:bg-emerald-900 border border-slate-700 text-emerald-300 cursor-pointer">+5</button>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[10px] text-slate-400">
+              <span>${getTierLabel(prof.maxCap)} Progress</span>
+              <span class="font-semibold ${pct >= 100 ? 'text-gold-400' : 'text-druid-400'}">${Math.round(pct)}%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300 ${pct >= 100 ? 'bg-gold-400' : 'bg-gradient-to-r from-emerald-600 to-druid-400'}" style="width: ${pct}%;"></div>
+            </div>
+          </div>
+
+          <input type="text" value="${escapeHtml(prof.note || '')}" placeholder="Notes (e.g., farm location, recipe goal)..."
+            data-prof-note="${prof.id}" data-prof-group="${group}"
+            class="w-full px-2.5 py-1.5 text-[11px] bg-obsidian/60 border border-slate-800 rounded-lg text-slate-300 placeholder-slate-600 focus:outline-none focus:border-gold-400/70" />
+        `;
+
+        card.querySelector('[data-prof-active]').addEventListener('change', (e) => {
+          prof.active = e.target.checked;
+          saveState(`${prof.name} ${prof.active ? 'marked active' : 'inactive'}`);
+          renderAllProfessions();
+        });
+
+        card.querySelector('[data-prof-cap]').addEventListener('change', (e) => {
+          prof.maxCap = Number(e.target.value) || 75;
+          saveState(`${prof.name} cap set to ${prof.maxCap}`);
+          renderAllProfessions();
+        });
+
+        card.querySelector('[data-prof-skill]').addEventListener('change', (e) => {
+          const val = Math.min(300, Math.max(0, Number(e.target.value) || 0));
+          prof.skill = val;
+          if (prof.id === 'leatherworking') {
+            state.lwSkill = val;
+            renderLeatherworking();
+          }
+          saveState(`${prof.name} skill updated`);
+          renderAllProfessions();
+        });
+
+        card.querySelectorAll('[data-prof-delta]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const delta = Number(btn.getAttribute('data-prof-delta'));
+            const next = Math.min(300, Math.max(0, (Number(prof.skill) || 0) + delta));
+            prof.skill = next;
+            if (prof.id === 'leatherworking') {
+              state.lwSkill = next;
+              renderLeatherworking();
+            }
+            saveState();
+            renderAllProfessions();
+          });
+        });
+
+        card.querySelector('[data-prof-note]').addEventListener('change', (e) => {
+          prof.note = e.target.value.trim();
+          saveState(`${prof.name} note saved`);
+        });
+
+        return card;
+      }
+
+      function renderAllProfessions() {
+        const primaryGrid = document.getElementById('primary-professions-grid');
+        const secondaryGrid = document.getElementById('secondary-professions-grid');
+        if (!primaryGrid || !secondaryGrid) return;
+
+        const lw = state.professions.primary.find((p) => p.id === 'leatherworking');
+        if (lw) lw.skill = Number(state.lwSkill) || 0;
+
+        const activePrimaryCount = state.professions.primary.filter((p) => p.active).length;
+        const badgeText = `${activePrimaryCount} Active Primary`;
+        const headerBadge = document.getElementById('active-primary-badge');
+        if (headerBadge) {
+          headerBadge.textContent = badgeText;
+          headerBadge.className = activePrimaryCount > 2
+            ? 'px-3 py-0.5 rounded-full text-xs font-bold bg-horde-900/90 text-red-300 border border-horde-500/40 tracking-wide'
+            : 'px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-950/90 text-druid-400 border border-druid-500/40 tracking-wide';
+        }
+        const navBadge = document.getElementById('nav-prof-badge');
+        if (navBadge) {
+          navBadge.textContent = `${activePrimaryCount} Active`;
+        }
+
+        primaryGrid.innerHTML = '';
+        state.professions.primary.forEach((prof) => {
+          primaryGrid.appendChild(createProfessionCard(prof, 'primary'));
+        });
+
+        secondaryGrid.innerHTML = '';
+        state.professions.secondary.forEach((prof) => {
+          secondaryGrid.appendChild(createProfessionCard(prof, 'secondary'));
+        });
+      }
+
       function renderAll() {
         renderHeader();
         renderGold();
         renderLeatherworking();
         renderTailoring();
-        renderLoop();
+        renderQuestRoute();
+        renderAllProfessions();
         renderTalents();
       }
 
@@ -1574,6 +1700,7 @@
 
       // Tab navigation
       document.getElementById('tab-dashboard').addEventListener('click', () => switchTab('dashboard'));
+      document.getElementById('tab-professions').addEventListener('click', () => switchTab('professions'));
       document.getElementById('tab-talents').addEventListener('click', () => switchTab('talents'));
 
       // Talent Presets
@@ -1699,9 +1826,13 @@
 
       // Leatherworking
       document.getElementById('lw-skill').addEventListener('change', (e) => {
-        state.lwSkill = Math.min(300, Math.max(1, Number(e.target.value) || 165));
+        const val = Math.min(300, Math.max(1, Number(e.target.value) || 165));
+        state.lwSkill = val;
+        const lwProf = state.professions?.primary?.find((p) => p.id === 'leatherworking');
+        if (lwProf) lwProf.skill = val;
         saveState('LW skill updated');
         renderLeatherworking();
+        renderAllProfessions();
       });
       document.getElementById('lw-pause-toggle').addEventListener('change', (e) => {
         state.lwPauseSkillups = e.target.checked;
@@ -1712,11 +1843,11 @@
         saveState(e.target.checked ? 'Tanning Rack blueprint checked!' : 'Blueprint unchecked');
       });
 
-      // Reset Loop
-      document.getElementById('btn-reset-loop').addEventListener('click', () => {
-        state.loopTargets.forEach((m) => (m.checked = false));
-        saveState('Desolace loop reset');
-        renderLoop();
+      // Reset Quest Route
+      document.getElementById('btn-reset-route').addEventListener('click', () => {
+        state.questRoute.forEach((z) => (z.checked = false));
+        saveState('Questing route reset');
+        renderQuestRoute();
       });
 
       // Reset Defaults Modal
