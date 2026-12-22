@@ -90,6 +90,9 @@ test('class data is complete and every build is legal at every step', async () =
     const find = (id) => all.find((x) => x.id === id);
     assert.equal(trees.length, 3, cls);
     assert.equal(new Set(all.map((x) => x.id)).size, all.length, `${cls}: duplicate talent id`);
+    const spots = all.map((x) => `${x.tree} ${x.tier} ${x.col}`);
+    assert.equal(new Set(spots).size, spots.length, `${cls}: two talents in one spot`);
+    all.forEach((x) => assert.ok(x.col >= 1 && x.col <= 4, `${cls}: ${x.id} column`));
     all.forEach((x) => {
       assert.ok(x.name && x.desc && x.max > 0 && x.tier >= 0 && x.tier <= 6, `${cls}: ${x.id}`);
       assert.doesNotMatch(x.desc, /[{}]|undefined/, `${cls}: ${x.id}`);
@@ -170,6 +173,45 @@ test('all builds of all classes apply and show their roadmap', async () => {
   }
 });
 
+test('talent trees use the in-game grid and show requirements', async () => {
+  await load({ level: 60, talents: { ferocity: 5 } });
+  await page.click('#tab-talents');
+  const box = (id) => page.locator(`[data-talent="${id}"]`).boundingBox();
+  const [ferocity, furor, lotp, bite] = await Promise.all(['ferocity', 'furor', 'leader-of-the-pack', 'primal-bite'].map(box));
+  assert.equal(ferocity.y, furor.y);
+  assert.ok(ferocity.x < furor.x);
+  assert.ok(bite.y > lotp.y);
+  assert.ok(await page.locator('[data-line="primal-bite"]').count(), 'a line links Primal Bite to Leader of the Pack');
+  const info = '[data-tree="feral"] [data-talent-info]';
+  await page.hover('[data-talent="shifting-power"]');
+  assert.match(await page.innerText(info), /Needs 30 points in Feral Combat and Predatory Discipline 1\/1/);
+
+  await page.focus('[data-talent="furor"]');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  assert.equal((await saved()).talents.furor, 2, 'the keyboard can add points');
+  await page.click('[data-minus-talent="furor"]');
+  assert.equal((await saved()).talents.furor, 1);
+});
+
+test('on a touch screen the first tap reads and the second adds', async () => {
+  const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  const phone = await context.newPage();
+  await phone.route('**/*', (route) => FILES[route.request().url()] ? route.fulfill(FILES[route.request().url()]) : route.abort());
+  await phone.goto(URL);
+  await phone.fill('#level-input', '20');
+  await phone.tap('#tab-talents');
+  const points = () => phone.innerText('#talent-points-spent');
+  await phone.tap('[data-talent="ferocity"]');
+  assert.equal(await points(), '0 / 11');
+  assert.match(await phone.innerText('[data-tree="feral"]'), /Reduces the cost of Maul/);
+  await phone.tap('[data-talent="ferocity"]');
+  assert.equal(await points(), '1 / 11');
+  await phone.tap('[data-talent="furor"]');
+  assert.equal(await points(), '1 / 11');
+  await context.close();
+});
+
 test('characters keep separate progress', async () => {
   await load({ name: 'Moo', level: 35, currentGold: 46 });
   await create({ name: '<b>Bolt</b>', faction: 'alliance', cls: 'mage', race: 'gnome' });
@@ -231,8 +273,9 @@ test('presets never overspend', async () => {
 test('a talent supporting a higher tier cannot be removed', async () => {
   await load({ level: 60, talents: { ferocity: 5, 'feral-swiftness': 2, 'feral-instinct': 3, 'savage-fury': 1 } });
   await page.click('#tab-talents');
-  await page.click('[data-minus-talent="ferocity"]');
+  await page.click('[data-talent="ferocity"]', { button: 'right' });
   assert.equal((await saved())?.talents.ferocity, 5);
+  await page.hover('[data-talent="savage-fury"]');
   await page.click('[data-minus-talent="savage-fury"]');
   assert.equal((await saved()).talents['savage-fury'], undefined);
 });

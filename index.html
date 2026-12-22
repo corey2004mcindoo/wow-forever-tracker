@@ -123,16 +123,31 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Talent Node styling */
-    .talent-node {
-      transition: all 0.15s ease;
+    /* Talent trees: the same 4 by 7 grid as in the game */
+    .talent-grid {
+      --row: 88px;
+      position: relative;
+      height: calc(var(--row) * 7 - 14px);
     }
-    .talent-node:hover:not(.talent-locked) {
-      transform: translateY(-1px);
+    .talent-grid svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .talent-node {
+      position: absolute;
+      top: calc((var(--tier)) * var(--row));
+      left: calc((var(--col) - 1) * 25% + 4px);
+      width: calc(25% - 8px);
+      height: calc(var(--row) - 14px);
+      hyphens: auto;
+      overflow-wrap: anywhere;
+      touch-action: manipulation;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
     .talent-locked {
-      opacity: 0.45;
-      filter: grayscale(0.75);
+      color: #64748b;
     }
   </style>
 </head>
@@ -519,7 +534,7 @@
               </span>
             </div>
             <p class="text-xs text-slate-400">
-              Left-click to add a point • Right-click (or <span class="text-slate-200 font-semibold">−</span> button) to remove • 5 points per tree unlocks the next tier
+              Click a talent to add a point and right-click to remove one. On a phone, tap once to read it and again to add a point.
             </p>
             <p id="talent-baseline" class="text-[11px] text-emerald-300/90 pt-0.5"></p>
           </div>
@@ -551,7 +566,7 @@
       </div>
 
       <!-- Three Side-by-Side Talent Tree Cards -->
-      <div id="talent-trees-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div id="talent-trees-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         <!-- Rendered dynamically by renderTalents() -->
       </div>
 
@@ -662,7 +677,7 @@
   </div>
 
   <!-- Change ?v= whenever the data file changes, so browsers fetch the new copy (npm test prints the value) -->
-  <script src="data/wow-data.js?v=6ff0b742f2"></script>
+  <script src="data/wow-data.js?v=7aa5409bd9"></script>
   <script>
     (function () {
       const STORAGE_KEY = 'wow_forever_tracker_v3';
@@ -1067,6 +1082,75 @@
         });
       }
 
+      // Talent shown in the text box above each tree
+      const shownTalent = {};
+
+      function isUnlocked(tree, talent) {
+        return getTreePoints(tree) >= talent.tier * 5 && isReqMet(talent);
+      }
+
+      function talentTile(tree, talent) {
+        const rank = Number(state.talents[talent.id]) || 0;
+        const open = isUnlocked(tree, talent);
+        const style = !open && !rank
+          ? 'talent-locked bg-obsidian border-slate-800'
+          : rank >= talent.max
+          ? 'bg-emerald-950 border-gold-500 text-gold-400'
+          : rank > 0
+          ? 'bg-emerald-950 border-druid-500 text-druid-300'
+          : 'bg-slatecard border-slate-600 text-slate-100 hover:border-gold-500';
+        return `
+          <button type="button" data-talent="${talent.id}" style="--tier: ${talent.tier}; --col: ${talent.col}"
+            aria-label="${escapeHtml(talent.name)}, ${rank} of ${talent.max}${open ? '' : ', locked'}"
+            class="talent-node rounded-lg border-2 px-1 flex flex-col items-center justify-between py-1 select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 ${style}">
+            <span class="flex-1 flex items-center text-center text-[10px] leading-[12px] font-semibold">${escapeHtml(talent.name)}</span>
+            <span class="text-[11px] leading-none font-bold">${rank}/${talent.max}</span>
+          </button>`;
+      }
+
+      // Lines from a talent to the ones that need it, as in the game
+      function talentLines(tree) {
+        const row = 88;
+        const tile = row - 14;
+        const x = (talent) => talent.col * 25 - 12.5;
+        const lines = tree.talents.filter((t) => t.req).map((talent) => {
+          const from = findTalentById(talent.req);
+          const top = talent.tier * row;
+          const path = from.tier === talent.tier
+            ? `M${x(from)} ${top + tile / 2} H${x(talent)}`
+            : `M${x(from)} ${from.tier * row + tile} V${top - 7} H${x(talent)} V${top}`;
+          return `<path d="${path}" data-line="${talent.id}" fill="none" vector-effect="non-scaling-stroke" stroke-width="3" stroke="${isReqMet(talent) ? '#d4a017' : '#475569'}" />`;
+        });
+        return `<svg viewBox="0 0 100 ${row * 7 - 14}" preserveAspectRatio="none" aria-hidden="true">${lines.join('')}</svg>`;
+      }
+
+      function talentInfo(tree) {
+        const talent = tree.talents.find((t) => t.id === shownTalent[tree.id]);
+        if (!talent) return '<p class="text-xs text-slate-400">Point at a talent, or tap it, to see what it does.</p>';
+        const rank = Number(state.talents[talent.id]) || 0;
+        const needs = [];
+        if (getTreePoints(tree) < talent.tier * 5) needs.push(`${talent.tier * 5} points in ${tree.name}`);
+        if (!isReqMet(talent)) {
+          const req = findTalentById(talent.req);
+          needs.push(`${req.name} ${req.max}/${req.max}`);
+        }
+        const button = (kind, label, name) => `<button type="button" data-${kind}-talent="${talent.id}" aria-label="${name}" class="w-8 h-7 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-sm font-bold cursor-pointer">${label}</button>`;
+        return `
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-sm font-semibold text-slate-100">${escapeHtml(talent.name)} <span class="text-druid-400">${rank}/${talent.max}</span></p>
+            <div class="flex gap-1.5 shrink-0">${button('minus', '−', 'Remove a point')}${button('plus', '+', 'Add a point')}</div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed mt-1">${escapeHtml(talent.desc)}</p>
+          ${needs.length ? `<p class="text-[11px] font-semibold text-red-300 mt-1">Needs ${escapeHtml(needs.join(' and '))}</p>` : ''}`;
+      }
+
+      function showTalent(id) {
+        const tree = getTrees().find((t) => t.talents.some((x) => x.id === id));
+        if (shownTalent[tree.id] === id) return;
+        shownTalent[tree.id] = id;
+        document.querySelector(`[data-tree="${tree.id}"] [data-talent-info]`).innerHTML = talentInfo(tree);
+      }
+
       function renderTalents() {
         renderTalentsSummary();
 
@@ -1089,120 +1173,23 @@
             }">${escapeHtml(build.name)}</button>`).join('');
 
         const grid = document.getElementById('talent-trees-grid');
-        if (!grid) return;
-        grid.innerHTML = '';
-
-        getTrees().forEach((tree, index) => {
+        const focused = document.activeElement?.closest?.('#talent-trees-grid [data-talent]')?.dataset.talent;
+        grid.innerHTML = getTrees().map((tree, index) => {
           const look = TREE_LOOKS[index];
-          const treePts = getTreePoints(tree);
-          const card = document.createElement('div');
-          card.className = `wow-card rounded-2xl p-4 sm:p-5 space-y-4 border ${look.border}`;
-
-          const header = document.createElement('div');
-          header.className = 'flex items-center justify-between border-b border-slate-700/60 pb-3';
-          header.innerHTML = `
-            <h3 class="font-fantasy text-lg font-bold ${look.accent}">${escapeHtml(tree.name)}</h3>
-            <span class="px-2.5 py-0.5 text-xs font-bold rounded-full border ${look.badge}">
-              ${treePts} pts
-            </span>
-          `;
-          card.appendChild(header);
-
-          // Group by tier
-          const tiers = {};
-          tree.talents.forEach((t) => {
-            if (!tiers[t.tier]) tiers[t.tier] = [];
-            tiers[t.tier].push(t);
-          });
-
-          Object.keys(tiers)
-            .sort((a, b) => Number(a) - Number(b))
-            .forEach((tierKey) => {
-              const tierNum = Number(tierKey);
-              const reqPts = tierNum * 5;
-              const unlocked = treePts >= reqPts;
-
-              const tierBlock = document.createElement('div');
-              tierBlock.className = 'space-y-2';
-
-              const tierLabel = document.createElement('div');
-              tierLabel.className = 'flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-500 font-semibold px-0.5';
-              tierLabel.innerHTML = `
-                <span>Tier ${tierNum + 1}</span>
-                <span class="${unlocked ? 'text-emerald-400/80' : 'text-slate-500'}">
-                  ${unlocked ? 'Unlocked' : `Req. ${reqPts} pts`}
-                </span>
-              `;
-              tierBlock.appendChild(tierLabel);
-
-              tiers[tierKey].forEach((talent) => {
-                const rank = Number(state.talents[talent.id]) || 0;
-                const maxed = rank >= talent.max;
-                const reqTalent = talent.req ? findTalentById(talent.req) : null;
-                const reqMet = isReqMet(talent);
-                const canClick = unlocked && reqMet;
-                const node = document.createElement('div');
-                node.className = `talent-node rounded-xl p-3 border select-none cursor-pointer ${
-                  !canClick
-                    ? 'talent-locked bg-obsidian/40 border-slate-800'
-                    : maxed
-                    ? 'bg-emerald-950/45 border-gold-500/60 shadow-inner'
-                    : rank > 0
-                    ? 'bg-slatecard/95 border-druid-500/50'
-                    : 'bg-obsidian/70 border-slate-700/80 hover:border-slate-500'
-                }`;
-                node.title = reqTalent && !reqMet
-                  ? `Requires ${reqTalent.name} ${reqTalent.max}/${reqTalent.max}: ${talent.desc}`
-                  : talent.desc;
-
-                node.innerHTML = `
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0">
-                      <div class="text-sm font-semibold ${maxed ? 'text-gold-400' : rank > 0 ? 'text-druid-300' : 'text-slate-200'}">
-                        ${escapeHtml(talent.name)}
-                      </div>
-                      ${reqTalent ? `<div class="text-[10px] font-medium ${reqMet ? 'text-emerald-400/80' : 'text-amber-400/90'} mt-0.5">Req: ${escapeHtml(reqTalent.name)} (${reqTalent.max}/${reqTalent.max})</div>` : ''}
-                      <p class="text-[11px] text-slate-400 leading-snug mt-0.5">${escapeHtml(talent.desc)}</p>
-                    </div>
-                    <div class="flex flex-col items-end gap-1.5 shrink-0">
-                      <span class="px-2 py-0.5 text-[11px] font-bold rounded-md border ${
-                        maxed
-                          ? 'bg-gold-500/20 text-gold-400 border-gold-500/50'
-                          : rank > 0
-                          ? 'bg-druid-500/20 text-druid-300 border-druid-500/40'
-                          : 'bg-slate-900 text-slate-400 border-slate-700'
-                      }">
-                        ${rank}/${talent.max}
-                      </span>
-                      <button type="button" data-minus-talent="${talent.id}" title="Remove 1 point"
-                        class="w-6 h-5 flex items-center justify-center rounded bg-slate-800 hover:bg-horde-900 text-slate-300 text-xs font-bold border border-slate-700 transition cursor-pointer">
-                        −
-                      </button>
-                    </div>
-                  </div>
-                `;
-
-                node.addEventListener('click', (e) => {
-                  if (e.target.closest('[data-minus-talent]')) return;
-                  adjustTalent(tree, talent, 1);
-                });
-                node.addEventListener('contextmenu', (e) => {
-                  e.preventDefault();
-                  adjustTalent(tree, talent, -1);
-                });
-                node.querySelector('[data-minus-talent]').addEventListener('click', (e) => {
-                  e.stopPropagation();
-                  adjustTalent(tree, talent, -1);
-                });
-
-                tierBlock.appendChild(node);
-              });
-
-              card.appendChild(tierBlock);
-            });
-
-          grid.appendChild(card);
-        });
+          return `
+            <section class="wow-card rounded-2xl p-4 space-y-3 border ${look.border}" data-tree="${tree.id}">
+              <div class="flex items-center justify-between border-b border-slate-700/60 pb-3">
+                <h3 class="font-fantasy text-lg font-bold ${look.accent}">${escapeHtml(tree.name)}</h3>
+                <span class="px-2.5 py-0.5 text-xs font-bold rounded-full border ${look.badge}">${getTreePoints(tree)} pts</span>
+              </div>
+              <div data-talent-info class="min-h-[132px] bg-obsidian/60 border border-slate-800 rounded-xl p-3" aria-live="polite">${talentInfo(tree)}</div>
+              <div class="talent-grid">
+                ${talentLines(tree)}
+                ${tree.talents.map((talent) => talentTile(tree, talent)).join('')}
+              </div>
+            </section>`;
+        }).join('');
+        if (focused) grid.querySelector(`[data-talent="${focused}"]`)?.focus();
 
         // Roadmap
         const roadmapEl = document.getElementById('talent-roadmap-list');
@@ -1869,6 +1856,44 @@
         state.talents = {};
         saveState('All talents cleared');
         renderTalents();
+      });
+
+      // Talent trees
+      const treesEl = document.getElementById('talent-trees-grid');
+      let lastPointer = 'mouse';
+      let wasShown = false; // was this talent already on display when it was pressed?
+      const change = (id, delta) => {
+        const tree = getTrees().find((t) => t.talents.some((x) => x.id === id));
+        adjustTalent(tree, tree.talents.find((x) => x.id === id), delta);
+      };
+      treesEl.addEventListener('pointerdown', (e) => {
+        lastPointer = e.pointerType;
+        const id = e.target.closest('[data-talent]')?.dataset.talent;
+        wasShown = !!id && Object.values(shownTalent).includes(id);
+      });
+      treesEl.addEventListener('pointerover', (e) => {
+        const tile = e.target.closest('[data-talent]');
+        if (tile && e.pointerType === 'mouse') showTalent(tile.dataset.talent);
+      });
+      treesEl.addEventListener('focusin', (e) => {
+        const tile = e.target.closest('[data-talent]');
+        if (tile) showTalent(tile.dataset.talent);
+      });
+      treesEl.addEventListener('click', (e) => {
+        const { minusTalent, plusTalent, talent } = e.target.closest('button')?.dataset || {};
+        if (minusTalent) return change(minusTalent, -1);
+        if (plusTalent) return change(plusTalent, 1);
+        if (!talent) return;
+        // On a touch screen the first tap only shows the description (e.detail is 0 for the keyboard)
+        const readOnly = e.detail > 0 && lastPointer === 'touch' && !wasShown;
+        showTalent(talent);
+        if (!readOnly) change(talent, 1);
+      });
+      treesEl.addEventListener('contextmenu', (e) => {
+        const tile = e.target.closest('[data-talent]');
+        if (!tile) return;
+        e.preventDefault();
+        if (lastPointer !== 'touch') change(tile.dataset.talent, -1);
       });
 
       document.getElementById('roadmap-tabs').addEventListener('click', (e) => {
