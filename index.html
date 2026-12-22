@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WoW Forever Progress Tracker — Horde Feral Druid</title>
+  <title>WoW Forever Progress Tracker</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Cinzel for Fantasy Headers, Inter for clean UI -->
@@ -151,10 +151,7 @@
         <div class="flex items-start sm:items-center gap-4">
           <!-- Horde / Druid Emblem Avatar -->
           <div class="relative shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-horde-900 via-slatecard to-emerald-950 border-2 border-gold-500/50 flex items-center justify-center shadow-lg">
-            <!-- Claw / Paw SVG -->
-            <svg class="w-10 h-10 sm:w-12 sm:h-12 text-druid-400 drop-shadow" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 10c-2.2 0-4.2 1.6-4.8 3.8-.5 1.8.4 3.7 2.1 4.4.9.4 1.8.8 2.7.8s1.8-.4 2.7-.8c1.7-.7 2.6-2.6 2.1-4.4C16.2 11.6 14.2 10 12 10zm-5.5-1.5c1.1 0 2-1.1 2-2.5S7.6 3.5 6.5 3.5 4.5 4.6 4.5 6s.9 2.5 2 2.5zm11 0c1.1 0 2-1.1 2-2.5s-.9-2.5-2-2.5-2 1.1-2 2.5.9 2.5 2 2.5zM9.8 6.5c1 0 1.8-1 1.8-2.2S10.8 2 9.8 2 8 3 8 4.3s.8 2.2 1.8 2.2zm4.4 0c1 0 1.8-1 1.8-2.2S15.2 2 14.2 2s-1.8 1-1.8 2.3.8 2.2 1.8 2.2z"/>
-            </svg>
+            <span id="badge-class" class="font-fantasy text-3xl sm:text-4xl font-extrabold" aria-hidden="true"></span>
             <span id="badge-level" class="absolute -bottom-2 -right-2 px-2 py-0.5 text-xs font-bold bg-gold-500 text-obsidian rounded-full border border-obsidian shadow">
               Lvl 1
             </span>
@@ -165,18 +162,20 @@
               <h1 class="font-fantasy text-2xl sm:text-3xl font-extrabold tracking-wide text-gold-400">
                 WoW Forever Tracker
               </h1>
-              <span class="px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider rounded-full bg-horde-900/80 text-red-300 border border-horde-500/40">
-                Horde
-              </span>
+              <span id="faction-badge"></span>
             </div>
             <p class="text-sm sm:text-base text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <label for="race-select" class="sr-only">Race</label>
-              <select id="race-select"
-                class="text-sm font-semibold bg-slatecard border border-slate-600 rounded-lg px-2 py-1 text-slate-100 focus:outline-none focus:border-gold-400 cursor-pointer">
-                <!-- Options rendered from RACES -->
-              </select>
-              <span class="font-semibold text-druid-400">Feral Druid</span>
+              <span id="character-title" class="font-semibold"></span>
             </p>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="character-select" class="sr-only">Character</label>
+              <select id="character-select"
+                class="max-w-[220px] text-sm font-semibold bg-slatecard border border-slate-600 rounded-lg px-2 py-1 text-slate-100 focus:outline-none focus:border-gold-400 cursor-pointer"></select>
+              <button id="btn-character-edit" type="button"
+                class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slatecard hover:bg-slate-700 border border-slate-600 text-slate-200 transition cursor-pointer">Edit</button>
+              <button id="btn-character-new" type="button"
+                class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-druid-600/80 hover:bg-druid-500 border border-druid-400/50 text-white transition cursor-pointer">+ New character</button>
+            </div>
             <p class="text-xs text-slate-400">
               Goal: Level 40 Mount &amp; Spells • Auto-saved in this browser • <span id="last-backup">No backup yet</span>
             </p>
@@ -236,7 +235,7 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
               </svg>
-              Reset Defaults
+              Reset Character
             </button>
           </div>
         </div>
@@ -370,7 +369,7 @@
         <div class="flex items-center justify-between border-b border-slate-700/60 pb-3">
           <div>
             <h2 class="font-fantasy text-xl font-bold text-druid-400">Questing Suggestion Route</h2>
-            <p class="text-xs text-slate-400">Recommended Horde leveling zones (Lv 1–60)</p>
+            <p id="route-subtitle" class="text-xs text-slate-400"></p>
           </div>
           <button id="btn-reset-route" type="button"
             class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 transition cursor-pointer">
@@ -395,106 +394,11 @@
     <!-- DRUID ROTATIONS VIEW -->
     <section id="view-rotations" class="hidden space-y-6">
       <div class="wow-card rounded-2xl p-5 sm:p-6">
-        <h2 class="font-fantasy text-xl sm:text-2xl font-bold text-gold-400">Druid Form Rotations</h2>
-        <p class="text-xs text-slate-400 mt-1">Core ability priorities and stat tips for every Druid form in WoW Forever</p>
+        <h2 id="rotations-title" class="font-fantasy text-xl sm:text-2xl font-bold text-gold-400"></h2>
+        <p class="text-xs text-slate-400 mt-1">Ability order and stat tips. Skip anything you haven't learned yet.</p>
       </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Cat Form -->
-        <div class="wow-card wow-card-druid rounded-2xl p-5 space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-700/60 pb-2.5">
-            <h3 class="font-fantasy text-lg font-bold text-druid-400">Cat Form (Feral DPS)</h3>
-            <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-950 text-druid-300 border border-druid-500/30">Melee DPS</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-            <span class="px-2 py-1 rounded bg-slate-800 text-slate-200 border border-slate-700">Faerie Fire</span>
-            <span class="text-slate-500">→</span>
-            <span class="px-2 py-1 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-500/30">Rake</span>
-            <span class="text-slate-500">→</span>
-            <span class="px-2 py-1 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-500/30">Shred / Claw</span>
-            <span class="text-slate-500">→</span>
-            <span class="px-2 py-1 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-500/30">Rip</span>
-            <span class="text-slate-500">→</span>
-            <span class="px-2 py-1 rounded bg-amber-950/90 text-amber-300 border border-amber-500/30">Ferocious Bite</span>
-          </div>
-          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside leading-relaxed">
-            <li>Use <span class="text-gold-400 font-semibold">Shifting Power</span> (8s CD) on cooldown to convert mana into Energy.</li>
-            <li>Keep <span class="text-emerald-300 font-semibold">Rake</span> and <span class="text-emerald-300 font-semibold">Rip</span> up to maximize <span class="text-slate-100">Rend and Tear</span> bleed bonus.</li>
-            <li>Shift out for Regrowth / Rejuvenation when low; <span class="text-slate-100 font-medium">Furor</span> regenerates Energy out of Cat Form.</li>
-          </ul>
-          <p class="text-[11px] text-slate-400 pt-1"><strong class="text-gold-400">Stats:</strong> Strength &amp; Agility → Hit / Crit → Attack Power</p>
-        </div>
-
-        <!-- Bear / Dire Bear Form -->
-        <div class="wow-card rounded-2xl p-5 space-y-3 border-amber-500/30">
-          <div class="flex items-center justify-between border-b border-slate-700/60 pb-2.5">
-            <h3 class="font-fantasy text-lg font-bold text-amber-300">Bear / Dire Bear Form (Tank)</h3>
-            <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-950 text-amber-300 border border-amber-500/30">Tank</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-            <span class="px-2 py-1 rounded bg-slate-800 text-slate-200 border border-slate-700">Faerie Fire</span>
-            <span class="text-slate-500">→</span>
-            <span class="px-2 py-1 rounded bg-amber-950/90 text-amber-300 border border-amber-500/30">Primal Bite</span>
-            <span class="text-slate-500">→</span>
-            <span class="px-2 py-1 rounded bg-amber-950/90 text-amber-300 border border-amber-500/30">Lacerate (5x)</span>
-            <span class="text-slate-500">→</span>
-            <span class="px-2 py-1 rounded bg-red-950/90 text-red-300 border border-red-500/30">Maul</span>
-            <span class="text-slate-500">+</span>
-            <span class="px-2 py-1 rounded bg-red-950/90 text-red-300 border border-red-500/30">Swipe</span>
-          </div>
-          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside leading-relaxed">
-            <li><span class="text-gold-400 font-semibold">Primal Bite</span> (6s CD, 2.1× threat) is your top single-target snap-threat button.</li>
-            <li>Maintain <span class="text-amber-300 font-semibold">Demoralizing Roar</span> on groups and stack <span class="text-amber-300 font-semibold">Lacerate</span> on bosses.</li>
-            <li>Use <span class="text-slate-100 font-medium">Feral Charge</span> and <span class="text-slate-100 font-medium">Bash</span> for interrupts; <span class="text-slate-100 font-medium">Natural Reaction</span> feeds Rage on dodge.</li>
-          </ul>
-          <p class="text-[11px] text-slate-400 pt-1"><strong class="text-gold-400">Stats:</strong> Stamina &amp; Armor → Agility (Dodge/Crit) → Strength &amp; Hit</p>
-        </div>
-
-        <!-- Balance / Moonkin Form -->
-        <div class="wow-card rounded-2xl p-5 space-y-3 border-sky-500/30">
-          <div class="flex items-center justify-between border-b border-slate-700/60 pb-2.5">
-            <h3 class="font-fantasy text-lg font-bold text-sky-300">Moonkin / Caster Form (Balance)</h3>
-            <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-sky-950 text-sky-300 border border-sky-500/30">Ranged DPS</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-            <span class="px-2 py-1 rounded bg-sky-950/90 text-sky-300 border border-sky-500/30">Faerie Fire</span>
-            <span class="text-slate-500">→</span>
-            <span class="px-2 py-1 rounded bg-sky-950/90 text-sky-300 border border-sky-500/30">Moonfire</span>
-            <span class="text-slate-500">→</span>
-            <span class="px-2 py-1 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-500/30">Insect Swarm</span>
-            <span class="text-slate-500">→</span>
-            <span class="px-2 py-1 rounded bg-amber-950/90 text-amber-300 border border-amber-500/30">Wrath / Starfire</span>
-          </div>
-          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside leading-relaxed">
-            <li>Cast <span class="text-sky-300 font-semibold">Wrath</span> to build <span class="text-gold-400 font-semibold">Eclipse</span> charges, then spend them on faster <span class="text-sky-300 font-semibold">Starfire</span> casts.</li>
-            <li>Keep <span class="text-sky-300 font-semibold">Moonfire</span> and <span class="text-emerald-300 font-semibold">Insect Swarm</span> rolling for periodic damage bonuses.</li>
-            <li>Save <span class="text-slate-100 font-medium">Innervate</span> for long fights (benefits yourself as well if you have <span class="text-slate-100">Dreamstate</span>).</li>
-          </ul>
-          <p class="text-[11px] text-slate-400 pt-1"><strong class="text-gold-400">Stats:</strong> Spell Hit → Spell Power &amp; Crit → Intellect / Spirit</p>
-        </div>
-
-        <!-- Restoration / Healing -->
-        <div class="wow-card rounded-2xl p-5 space-y-3 border-emerald-500/30">
-          <div class="flex items-center justify-between border-b border-slate-700/60 pb-2.5">
-            <h3 class="font-fantasy text-lg font-bold text-emerald-300">Restoration (Healing)</h3>
-            <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/30">Healer</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-            <span class="px-2 py-1 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-500/30">Rejuvenation</span>
-            <span class="text-slate-500">→</span>
-            <span class="px-2 py-1 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-500/30">Regrowth</span>
-            <span class="text-slate-500">→</span>
-            <span class="px-2 py-1 rounded bg-sky-950/90 text-sky-300 border border-sky-500/30">Wild Growth</span>
-            <span class="text-slate-500">→</span>
-            <span class="px-2 py-1 rounded bg-amber-950/90 text-amber-300 border border-amber-500/30">Swiftmend</span>
-          </div>
-          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside leading-relaxed">
-            <li>Let <span class="text-emerald-300 font-semibold">Rejuvenation</span> and <span class="text-emerald-300 font-semibold">Regrowth</span> expire naturally when possible to trigger <span class="text-gold-400 font-semibold">Bloom</span>.</li>
-            <li>Use <span class="text-sky-300 font-semibold">Wild Growth</span> (6s CD) on party-wide damage spikes.</li>
-            <li>Pair <span class="text-slate-100 font-medium">Nature's Swiftness</span> + <span class="text-slate-100 font-medium">Healing Touch</span> for instant emergency saves.</li>
-          </ul>
-          <p class="text-[11px] text-slate-400 pt-1"><strong class="text-gold-400">Stats:</strong> Healing Power → Spirit / MP5 → Intellect</p>
-        </div>
+      <div id="rotations-list" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Rendered dynamically -->
       </div>
     </section>
 
@@ -532,7 +436,7 @@
       </div>
 
       <!-- Leatherworking Panel -->
-      <section class="wow-card rounded-2xl p-5 space-y-4">
+      <section id="lw-panel" class="wow-card rounded-2xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/60 pb-3.5">
           <div>
             <h2 class="font-fantasy text-lg sm:text-xl font-bold text-amber-300">Leatherworking</h2>
@@ -606,9 +510,9 @@
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-2.5">
-              <h2 class="font-fantasy text-xl sm:text-2xl font-bold text-gold-400">Druid Talent Build</h2>
+              <h2 id="talents-title" class="font-fantasy text-xl sm:text-2xl font-bold text-gold-400"></h2>
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-950/90 text-sky-300 border border-sky-500/40 tracking-wide">
-                WoW Forever (Live Dec 2026 • 52 Talents)
+                WoW Forever 1.60.1 (Dec 2026)
               </span>
               <span id="talent-spec-readout" class="px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-950/90 text-druid-400 border border-druid-500/40 tracking-wide">
                 0 / 0 / 0
@@ -617,9 +521,7 @@
             <p class="text-xs text-slate-400">
               Left-click to add a point • Right-click (or <span class="text-slate-200 font-semibold">−</span> button) to remove • 5 points per tree unlocks the next tier
             </p>
-            <p class="text-[11px] text-emerald-300/90 pt-0.5">
-              <span class="font-semibold text-gold-400">Baseline (No points needed):</span> Nature's Grasp (Lv 10) • Omen of Clarity (Lv 20) • Faerie Fire in Cat/Bear (6s CD)
-            </p>
+            <p id="talent-baseline" class="text-[11px] text-emerald-300/90 pt-0.5"></p>
           </div>
 
           <div class="flex flex-wrap items-center gap-3">
@@ -638,18 +540,7 @@
 
             <!-- Preset Buttons -->
             <div class="flex flex-wrap gap-2">
-              <button id="btn-preset-solo" type="button"
-                class="px-3.5 py-2 rounded-xl bg-druid-600/80 hover:bg-druid-500 text-white text-xs font-bold border border-druid-400/50 transition cursor-pointer">
-                Cat Leveling / DPS (0 / 46 / 5)
-              </button>
-              <button id="btn-preset-tank" type="button"
-                class="px-3.5 py-2 rounded-xl bg-amber-700/80 hover:bg-amber-600 text-white text-xs font-bold border border-gold-400/50 transition cursor-pointer">
-                Feral Tanking / Bear (0 / 46 / 5)
-              </button>
-              <button id="btn-preset-alt" type="button"
-                class="px-3.5 py-2 rounded-xl bg-slate-700/80 hover:bg-slate-600 text-slate-100 text-xs font-bold border border-slate-500/50 transition cursor-pointer">
-                Standard Alt (0 / 41 / 10)
-              </button>
+              <span id="build-buttons" class="contents"></span>
               <button id="btn-clear-talents" type="button"
                 class="px-3.5 py-2 rounded-xl bg-horde-900/70 hover:bg-horde-600/80 text-red-200 hover:text-white text-xs font-semibold border border-horde-500/40 transition cursor-pointer">
                 Reset Talents
@@ -669,36 +560,13 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/60 pb-3">
           <div>
             <h3 class="font-fantasy text-lg font-bold text-gold-400">Recommended Leveling Order Roadmap</h3>
-            <p class="text-xs text-slate-400">Step-by-step Lv 10–60 talent milestones for Solo Cat Form or Bear Tanking</p>
+            <p class="text-xs text-slate-400">Which talent to take at each level from 10 to 60</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="roadmap-tab-solo" type="button"
-              class="px-3 py-1.5 text-[11px] font-bold rounded-lg transition cursor-pointer bg-druid-600 text-white border border-druid-400/50">
-              Cat Form / Solo (Lv 10–60)
-            </button>
-            <button id="roadmap-tab-tank" type="button"
-              class="px-3 py-1.5 text-[11px] font-bold rounded-lg transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-gold-500/50">
-              Feral Tanking (Lv 10–60)
-            </button>
-          </div>
+          <div id="roadmap-tabs" class="flex flex-wrap items-center gap-2"></div>
         </div>
 
         <div id="talent-roadmap-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
           <!-- Rendered dynamically -->
-        </div>
-
-        <div id="tanking-notes-panel" class="hidden bg-obsidian/70 border border-amber-500/30 rounded-xl p-4 space-y-2">
-          <div class="text-xs font-bold uppercase tracking-wider text-gold-400">Bear Form Tanking Quick Reference</div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300">
-            <div>
-              <span class="font-semibold text-amber-300">Core Rotation:</span>
-              <span class="text-slate-300"> Faerie Fire (Feral) pull → Demoralizing Roar → Maul (on swing) + Swipe (AoE/rage dump) • Bash / Feral Charge for interrupts.</span>
-            </div>
-            <div>
-              <span class="font-semibold text-druid-400">Stat Priority:</span>
-              <span class="text-slate-300"> Stamina &amp; Armor (mitigation) → Agility (dodge &amp; crit for Primal Fury rage) → Strength &amp; Hit (threat).</span>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -712,9 +580,9 @@
   <!-- Reset Confirmation Modal (No native confirm/alert) -->
   <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="wow-card wow-card-horde rounded-2xl max-w-sm w-full p-6 space-y-4">
-      <h3 class="font-fantasy text-lg font-bold text-red-400">Reset All Progress?</h3>
+      <h3 class="font-fantasy text-lg font-bold text-red-400">Reset This Character?</h3>
       <p class="text-sm text-slate-300">
-        This will clear everything back to Level 1 (0% XP), 0g saved, 0 profession skills, empty checklists, and no talents.
+        <span id="reset-name" class="font-semibold text-slate-100"></span> goes back to level 1 with no gold, talents, professions or finished zones. Your other characters are not touched.
       </p>
       <div class="flex justify-end gap-2 pt-2">
         <button id="btn-reset-cancel" type="button"
@@ -729,12 +597,49 @@
     </div>
   </div>
 
+  <!-- Character Modal -->
+  <div id="character-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <form id="character-form" class="wow-card rounded-2xl max-w-sm w-full p-6 space-y-4" role="dialog" aria-modal="true" aria-labelledby="character-form-title">
+      <h3 id="character-form-title" class="font-fantasy text-lg font-bold text-gold-400"></h3>
+      <div class="space-y-1">
+        <label for="character-name" class="text-xs font-semibold text-slate-300">Name</label>
+        <input id="character-name" type="text" maxlength="24" autocomplete="off" placeholder="Optional" class="w-full px-3 py-2 text-sm bg-obsidian/80 border border-slate-700 rounded-lg text-slate-100 focus:outline-none focus:border-gold-400" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="space-y-1">
+          <label for="character-faction" class="text-xs font-semibold text-slate-300">Faction</label>
+          <select id="character-faction" class="w-full px-3 py-2 text-sm bg-obsidian/80 border border-slate-700 rounded-lg text-slate-100 focus:outline-none focus:border-gold-400">
+            <option value="horde">Horde</option>
+            <option value="alliance">Alliance</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label for="character-class" class="text-xs font-semibold text-slate-300">Class</label>
+          <select id="character-class" class="w-full px-3 py-2 text-sm bg-obsidian/80 border border-slate-700 rounded-lg text-slate-100 focus:outline-none focus:border-gold-400"></select>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="character-race" class="text-xs font-semibold text-slate-300">Race</label>
+        <select id="character-race" class="w-full px-3 py-2 text-sm bg-obsidian/80 border border-slate-700 rounded-lg text-slate-100 focus:outline-none focus:border-gold-400"></select>
+      </div>
+      <p id="character-note" class="text-xs text-amber-300 hidden">Changing class clears this character's talents and training.</p>
+      <div class="flex flex-wrap justify-end gap-2 pt-2">
+        <button id="btn-character-delete" type="button"
+          class="mr-auto px-4 py-2 text-sm font-medium rounded-lg bg-horde-900/70 hover:bg-horde-600/80 border border-horde-500/40 text-red-200 cursor-pointer">Delete</button>
+        <button id="btn-character-cancel" type="button"
+          class="px-4 py-2 text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Cancel</button>
+        <button type="submit"
+          class="px-4 py-2 text-sm font-bold rounded-lg bg-gold-500 hover:bg-gold-400 text-obsidian cursor-pointer">Save</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Restore Confirmation Modal -->
   <div id="restore-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="wow-card rounded-2xl max-w-sm w-full p-6 space-y-4" role="dialog" aria-modal="true" aria-labelledby="restore-title">
       <h3 id="restore-title" class="font-fantasy text-lg font-bold text-gold-400">Restore This Backup?</h3>
       <p id="restore-summary" class="text-sm text-slate-200 font-semibold"></p>
-      <p class="text-sm text-slate-300">This replaces the progress currently saved in this browser.</p>
+      <p id="restore-detail" class="text-sm text-slate-300"></p>
       <div class="flex justify-end gap-2 pt-2">
         <button id="btn-restore-cancel" type="button"
           class="px-4 py-2 text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">
@@ -756,12 +661,22 @@
     </div>
   </div>
 
+  <script src="data/wow-data.js"></script>
   <script>
     (function () {
-      const STORAGE_KEY = 'wow_forever_druid_tracker_v2';
+      const STORAGE_KEY = 'wow_forever_tracker_v3';
+      const DRUID_ONLY_KEY = 'wow_forever_druid_tracker_v2'; // saves from before there were characters
 
-      const DEFAULT_STATE = {
-        race: 'tauren',
+      const { classes: CLASSES, races: RACES, routes: ROUTES, talentVersion: TALENT_VERSION } = window.WOW_DATA;
+      const FACTIONS = { horde: 'Horde', alliance: 'Alliance' };
+      const START_ZONES = ['mulgore-durotar', 'start'];
+      const CITIES = {
+        horde: ['Orgrimmar', 'Undercity', 'Thunder Bluff'],
+        alliance: ['Stormwind', 'Ironforge', 'Darnassus']
+      };
+
+      // Progress a new character starts with. Class, race and route are added by newCharacter().
+      const DEFAULT_PROGRESS = {
         level: 1,
         xpPercent: 0,
         currentGold: 0,
@@ -770,9 +685,7 @@
         lwSkill: 0,
         lwPauseSkillups: false,
         lwBlueprint: false,
-        build: 'solo',
         trainedLevel: 0,
-        lastBackupAt: 0,
         lwItems: [
           { id: 'heavy-leather', label: 'Heavy Leather stacks (10 or 20)', checked: false },
           { id: 'thick-leather', label: 'Thick Leather stacks (10 or 20)', checked: false },
@@ -780,21 +693,6 @@
           { id: 'armor-kits', label: 'Heavy Armor Kits', checked: false },
           { id: 'camp-tents', label: 'Camp Tents', checked: false },
           { id: 'tanning-racks', label: 'Tanning Racks', checked: false }
-        ],
-        questRoute: [
-          { id: 'mulgore-durotar', label: 'Mulgore / Durotar (Lv 1–12)', note: 'Starting zone hubs (Bloodhoof Village / Razor Hill) & Druid Bear Form quest at Lv 10', checked: false },
-          { id: 'barrens-early', label: 'The Barrens — North (Lv 12–20)', note: 'Crossroads hubs, Wailing Caverns prep & Cat Form at Lv 20', checked: false },
-          { id: 'barrens-stonetalon', label: 'Southern Barrens & Stonetalon Mts (Lv 20–25)', note: 'Camp Taurajo, Sun Rock Retreat & high-density beast quests', checked: false },
-          { id: 'ashenvale-hillsbrad', label: 'Ashenvale / Hillsbrad Foothills (Lv 24–28)', note: 'Splintertree Post, Tarren Mill & early PvP/group hubs', checked: false },
-          { id: 'thousand-needles', label: 'Thousand Needles & Shimmering Flats (Lv 26–32)', note: 'Freewind Post & Mirage Raceway fast grind loops', checked: false },
-          { id: 'stv-early', label: 'Stranglethorn Vale (Lv 30–35)', note: 'Grom\'gol Base Camp & Nesingwary beast mastery quests', checked: false },
-          { id: 'desolace', label: 'Desolace (Lv 33–38)', note: 'Shadowprey Village hub, Centaur clans & Kodo/Basilisk quests', checked: false },
-          { id: 'arathi-badlands', label: 'Arathi Highlands / Badlands (Lv 37–42)', note: 'Hammerfall, Kargath quests & rock elementals for mount gold', checked: false },
-          { id: 'stv-late', label: 'Stranglethorn Vale Part 2 (Lv 38–44)', note: 'Finish southern Grom\'gol & Booty Bay chains', checked: false },
-          { id: 'tanaris', label: 'Tanaris (Lv 44–50)', note: 'Gadgetzan hubs, Wastewander bandits & Zul\'Farrak prep', checked: false },
-          { id: 'ungoro', label: 'Un\'Goro Crater (Lv 50–55)', note: 'Marshal\'s Refuge & high-XP dinosaur kill loops', checked: false },
-          { id: 'felwood-winterspring', label: 'Felwood / Winterspring (Lv 53–58)', note: 'Bloodvenom Post, Timbermaw rep & Everlook quest hubs', checked: false },
-          { id: 'wpl-epl', label: 'Western & Eastern Plaguelands (Lv 55–60)', note: 'Bulwark, Light\'s Hope Chapel & dungeon quest chains', checked: false }
         ],
         professions: {
           primary: [
@@ -818,311 +716,10 @@
         talents: {}
       };
 
-      const TALENT_TREES = [
-        {
-          id: 'balance',
-          name: 'Balance',
-          accent: 'text-sky-300',
-          border: 'border-sky-500/30',
-          badgeBg: 'bg-sky-950/80 text-sky-300 border-sky-500/30',
-          talents: [
-            // Row 1 (0 pts required)
-            { id: 'starlight-wrath', name: 'Starlight Wrath', tier: 0, max: 5, desc: 'Reduces the cast time of Wrath and Starfire by 0.1/0.2/0.3/0.4/0.5 sec and the Mana cost of Wrath by 10/20/30/40/50%.' },
-            { id: 'genesis', name: 'Genesis', tier: 0, max: 5, desc: 'Increases the periodic damage and healing done by your spells and abilities by 2/4/6/8/10%.' },
-            // Row 2 (5 pts required)
-            { id: 'moonglow', name: 'Moonglow', tier: 1, max: 3, desc: 'Reduces the Mana cost of your damaging spells by 8/16/25%.' },
-            { id: 'moon-and-stars', name: 'Moon and Stars', tier: 1, max: 2, desc: 'Increases Moonfire damage and critical strike chance by 5/10% and gives Starfire a 50/100% chance not to lose casting time from taking damage.' },
-            { id: 'natures-majesty', name: "Nature's Majesty", tier: 1, max: 2, desc: 'Increases your critical strike chance with spells and melee attacks by 2/4%.' },
-            { id: 'natures-reach', name: "Nature's Reach", tier: 1, max: 2, desc: 'Increases the range of your offensive Balance spells by 10/20% and improves your chance to hit by 2/4%.' },
-            // Row 3 (10 pts required)
-            { id: 'imp-entangling-roots', name: 'Improved Entangling Roots', tier: 2, max: 3, desc: 'Increases Entangling Roots damage and damage-before-break threshold.' },
-            { id: 'natures-splendor', name: "Nature's Splendor", tier: 2, max: 1, requires: { id: 'natures-majesty', rank: 2 }, desc: 'Increases the duration of Moonfire and Rejuvenation by 3 sec, Regrowth by 6 sec, and Insect Swarm by 2 sec.' },
-            // Row 4 (15 pts required)
-            { id: 'insect-swarm', name: 'Insect Swarm', tier: 3, max: 1, desc: 'Swarms the target with insects, reducing hit chance by 2% and dealing Nature damage over 12 sec.' },
-            { id: 'vengeance', name: 'Vengeance', tier: 3, max: 5, requires: { id: 'moon-and-stars', rank: 2 }, desc: 'Increases the critical strike damage bonus of Arcane and Nature spells by 20/40/60/80/100%.' },
-            { id: 'imp-starfire', name: 'Improved Starfire', tier: 3, max: 2, desc: 'Gives Starfire a chance to stun its target for 3 sec.' },
-            // Row 5 (20 pts required)
-            { id: 'overgrowth', name: 'Overgrowth', tier: 4, max: 2, desc: 'Increases the maximum number of targets you may have affected by Entangling Roots by 1/2.' },
-            { id: 'natures-grace', name: "Nature's Grace", tier: 4, max: 1, desc: 'Non-periodic spell criticals increase spellcasting speed and reduce GCD by 10% for 3 sec.' },
-            { id: 'eclipse', name: 'Eclipse', tier: 4, max: 3, desc: 'Increases Wrath crit chance by 7/14/20% and reduces the cast time of your next 2 Starfire spells (stores up to 4 charges, lasts 15 sec).' },
-            // Row 6 (25 pts required)
-            { id: 'dreamstate', name: 'Dreamstate', tier: 5, max: 5, desc: 'When you cast Innervate on a target other than yourself, you also gain 20/40/60/80/100% of the effect.' },
-            // Row 7 (30 pts required)
-            { id: 'moonkin-form', name: 'Moonkin Form', tier: 6, max: 1, desc: 'Shapeshift into Moonkin Form (+10% Arcane/Nature dmg, +100% Omen of Clarity proc chance, +360% armor from items, +3% crit aura to party/raid within 45 yds).' }
-          ]
-        },
-        {
-          id: 'feral',
-          name: 'Feral Combat',
-          accent: 'text-druid-400',
-          border: 'border-druid-500/35',
-          badgeBg: 'bg-emerald-950/80 text-druid-400 border-druid-500/30',
-          talents: [
-            // Row 1 (0 pts required)
-            { id: 'ferocity', name: 'Ferocity', tier: 0, max: 5, desc: 'Reduces the cost of Maul, Primal Bite, Swipe, Claw, and Rake by 1/2/3/4/5 Rage or Energy.' },
-            { id: 'furor', name: 'Furor', tier: 0, max: 5, desc: '20/40/60/80/100% chance to retain and regenerate Energy while out of Cat Form (lost on Bear Form shift).' },
-            // Row 2 (5 pts required)
-            { id: 'feral-swiftness', name: 'Feral Swiftness', tier: 1, max: 2, desc: 'Increases movement speed in Cat Form by 15/30% and Dodge chance by 2/4%.' },
-            { id: 'feral-instinct', name: 'Feral Instinct', tier: 1, max: 3, desc: 'Increases Swipe damage by 10/20/30% and reduces enemy detection while Prowling.' },
-            { id: 'brutal-impact', name: 'Brutal Impact', tier: 1, max: 2, desc: 'Increases Bash and Pounce stun duration by 0.5/1 sec and reduces Bash cooldown.' },
-            { id: 'thick-hide', name: 'Thick Hide', tier: 1, max: 3, desc: 'Grants bonus base Armor per level and extra base Armor per point of Defense skill above 5x level while in Bear, Cat, Dire Bear, or Moonkin Form.' },
-            // Row 3 (10 pts required)
-            { id: 'shredding-attacks', name: 'Shredding Attacks', tier: 2, max: 3, desc: 'Reduces Shred Energy cost and Lacerate Rage cost.' },
-            { id: 'savage-fury', name: 'Savage Fury', tier: 2, max: 2, desc: 'Increases Claw, Rake, Shred, Maul, and Swipe damage by 5/10%.' },
-            { id: 'feral-charge', name: 'Feral Charge', tier: 2, max: 1, desc: 'Bear/Dire Bear charge that immobilizes and interrupts spellcasting for 4 sec.' },
-            { id: 'sharpened-claws', name: 'Sharpened Claws', tier: 2, max: 2, desc: 'Increases critical strike chance in Bear, Dire Bear, and Cat Form by 3/6%.' },
-            // Row 4 (15 pts required)
-            { id: 'predatory-strikes', name: 'Predatory Strikes', tier: 3, max: 3, desc: 'Increases melee Attack Power in Cat, Bear, and Dire Bear Form by 50/100/150% of your level.' },
-            { id: 'lacerate', name: 'Lacerate', tier: 3, max: 1, requires: { id: 'savage-fury', rank: 2 }, desc: 'Teaches Lacerate: bleeds the target over 15 sec plus 20% weapon damage per stack (up to 5), high threat. Available from Lv 25; trainers sell higher ranks from Lv 34.' },
-            { id: 'predatory-discipline', name: 'Predatory Discipline', tier: 3, max: 1, desc: 'Ferocious Bite no longer converts extra Energy into damage, but still deals bonus damage based on excess Energy.' },
-            { id: 'blood-frenzy', name: 'Blood Frenzy', tier: 3, max: 2, requires: { id: 'sharpened-claws', rank: 2 }, desc: 'Adds +1 Combo Point on non-periodic Cat Form critical strikes (replaces beta Primal Fury); 50/100% chance for +5 Rage on Bear crits.' },
-            // Row 5 (20 pts required)
-            { id: 'leader-of-the-pack', name: 'Leader of the Pack', tier: 4, max: 1, desc: 'Grants 3% critical strike chance to all party/raid members within 45 yds while in Cat/Bear/Dire Bear Form (mutually exclusive with Moonkin Aura).' },
-            { id: 'natural-instinct', name: 'Natural Instinct', tier: 4, max: 2, desc: 'Increases melee ability critical strike damage bonus by 10/20% and spell healing by 12/25% of Intellect.' },
-            // Row 6 (25 pts required)
-            { id: 'rend-and-tear', name: 'Rend and Tear', tier: 5, max: 5, requires: { id: 'predatory-strikes', rank: 3 }, desc: 'Increases melee ability damage on Bleeding targets by 3/6/9/12/15%.' },
-            { id: 'natural-reaction', name: 'Natural Reaction', tier: 5, max: 5, desc: 'Bear: Increases Dodge chance by 2/4/6/8/10% and gives a 20/40/60/80/100% chance to gain 5 Rage when you dodge.' },
-            // Row 7 (30 pts required — Dual 31-pt Capstones)
-            { id: 'primal-bite', name: 'Primal Bite', tier: 6, max: 1, desc: 'Bear/Dire Bear 31-pt capstone: 20 Rage, 6s CD, 2.1x threat multiplier. Deals 100% normal damage plus bonus damage.' },
-            { id: 'shifting-power', name: 'Shifting Power', tier: 6, max: 1, desc: 'Cat 31-pt capstone: 40 Energy, 8s CD, 55% base mana. Instantly converts base mana into Energy (replaces Tiger\'s Fury).' }
-          ]
-        },
-        {
-          id: 'restoration',
-          name: 'Restoration',
-          accent: 'text-amber-300',
-          border: 'border-amber-500/30',
-          badgeBg: 'bg-amber-950/80 text-amber-300 border-amber-500/30',
-          talents: [
-            // Row 1 (0 pts required)
-            { id: 'natures-focus', name: "Nature's Focus", tier: 0, max: 5, desc: '14/28/42/56/70% chance for Arcane and Nature spells not to lose casting time when taking damage.' },
-            { id: 'heart-of-the-wild', name: 'Heart of the Wild', tier: 0, max: 5, desc: 'Increases Intellect by 2/4/6/8/10%; in Bear/Dire Bear increases Stamina by 4/8/12/16/20%; in Cat Form increases Strength by 2/4/6/8/10%.' },
-            // Row 2 (5 pts required)
-            { id: 'naturalist', name: 'Naturalist', tier: 1, max: 5, desc: 'Reduces Healing Touch and Wild Growth cast time by 0.1–0.5 sec and increases all damage dealt by 2/4/6/8/10%.' },
-            { id: 'reflection', name: 'Reflection', tier: 1, max: 3, desc: 'Allows 17/33/50% of Mana regeneration to continue while casting.' },
-            { id: 'natural-shapeshifter', name: 'Natural Shapeshifter', tier: 1, max: 3, desc: 'Reduces the mana cost of all shapeshifting by 10/20/30%.' },
-            // Row 3 (10 pts required)
-            { id: 'subtlety', name: 'Subtlety', tier: 2, max: 3, desc: 'Reduces threat generated by Nature and Arcane spells by 10/20/30%.' },
-            { id: 'gift-of-nature', name: 'Gift of Nature', tier: 2, max: 5, desc: 'Increases the effect of all healing spells by 2/4/6/8/10%.' },
-            { id: 'bloom', name: 'Bloom', tier: 2, max: 1, desc: 'When Rejuvenation or Regrowth expires naturally, heals for 100% of Spirit (50% if dispelled).' },
-            // Row 4 (15 pts required)
-            { id: 'tranquil-spirit', name: 'Tranquil Spirit', tier: 3, max: 5, desc: 'Reduces Mana cost of Healing Touch and Tranquility by 2/4/6/8/10%.' },
-            { id: 'imp-rejuvenation', name: 'Improved Rejuvenation', tier: 3, max: 3, desc: 'Increases Rejuvenation healing by 5/10/15%.' },
-            { id: 'swiftmend', name: 'Swiftmend', tier: 3, max: 1, desc: 'Instantly heals a target with Rejuvenation or Regrowth for the full periodic duration.' },
-            // Row 5 (20 pts required)
-            { id: 'natures-swiftness', name: "Nature's Swiftness", tier: 4, max: 1, requires: { id: 'naturalist', rank: 5 }, desc: 'Your next Nature spell becomes an instant cast.' },
-            { id: 'living-spirit', name: 'Living Spirit', tier: 4, max: 3, desc: 'Increases your Spirit by 5/10/15%.' },
-            { id: 'imp-tranquility', name: 'Improved Tranquility', tier: 4, max: 2, desc: 'Reduces Tranquility threat by 50/100% and cooldown by 30/60%.' },
-            // Row 6 (25 pts required)
-            { id: 'imp-regrowth', name: 'Improved Regrowth', tier: 5, max: 5, requires: { id: 'imp-rejuvenation', rank: 3 }, desc: 'Increases Regrowth critical effect chance by 10/20/30/40/50%.' },
-            // Row 7 (30 pts required)
-            { id: 'wild-growth', name: 'Wild Growth', tier: 6, max: 1, requires: { id: 'living-spirit', rank: 3 }, desc: 'Resto capstone: 3s cast, 6s CD. Heals the target and their party within 43.5 yds over 7 sec.' }
-          ]
-        }
-      ];
-
-      // Presets are filled top to bottom, so keep talents in the order they should be learned
-      const SOLO_LEVELING_PRESET = {
-        // 0 Balance / 46 Feral / 5 Restoration (51 points — Live Dec 2026 Cat Leveling / DPS)
-        ferocity: 5,
-        furor: 5,
-        'feral-swiftness': 2,
-        'feral-instinct': 3,
-        'brutal-impact': 2,
-        'shredding-attacks': 3,
-        'savage-fury': 2,
-        'feral-charge': 1,
-        'sharpened-claws': 2,
-        'predatory-strikes': 3,
-        lacerate: 1,
-        'predatory-discipline': 1,
-        'blood-frenzy': 2,
-        'leader-of-the-pack': 1,
-        'natural-instinct': 2,
-        'rend-and-tear': 5,
-        'shifting-power': 1,
-        'primal-bite': 1,
-        'natural-reaction': 4,
-        'heart-of-the-wild': 5
-      };
-
-      const FERAL_TANK_PRESET = {
-        // 0 Balance / 46 Feral / 5 Restoration (51 points — Live Dec 2026 Bear Tanking)
-        ferocity: 5,
-        furor: 5,
-        'feral-instinct': 3,
-        'thick-hide': 3,
-        'brutal-impact': 2,
-        'savage-fury': 2,
-        'feral-charge': 1,
-        'sharpened-claws': 2,
-        'predatory-strikes': 3,
-        lacerate: 1,
-        'blood-frenzy': 2,
-        'leader-of-the-pack': 1,
-        'natural-instinct': 2,
-        'rend-and-tear': 5,
-        'natural-reaction': 5,
-        'primal-bite': 1,
-        'shifting-power': 1,
-        'shredding-attacks': 2,
-        'heart-of-the-wild': 5
-      };
-
-      const STANDARD_ALT_PRESET = {
-        // 0 Balance / 41 Feral / 10 Restoration (51 points — Standard Alternative)
-        ferocity: 5,
-        furor: 5,
-        'feral-instinct': 3,
-        'thick-hide': 3,
-        'savage-fury': 2,
-        'feral-charge': 1,
-        'sharpened-claws': 2,
-        'predatory-strikes': 3,
-        lacerate: 1,
-        'blood-frenzy': 2,
-        'leader-of-the-pack': 1,
-        'natural-instinct': 2,
-        'rend-and-tear': 5,
-        'natural-reaction': 5,
-        'primal-bite': 1,
-        'heart-of-the-wild': 5,
-        naturalist: 5
-      };
-
-      const LEVELING_ROADMAP = [
-        { range: 'Lv 10–14', name: 'Ferocity', tree: 'Feral', pts: '5/5' },
-        { range: 'Lv 15–19', name: 'Furor (Energy regen)', tree: 'Feral', pts: '5/5' },
-        { range: 'Lv 20–21', name: 'Feral Swiftness', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 22–24', name: 'Feral Instinct', tree: 'Feral', pts: '3/3' },
-        { range: 'Lv 25–26', name: 'Brutal Impact', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 27–29', name: 'Shredding Attacks', tree: 'Feral', pts: '3/3' },
-        { range: 'Lv 30–31', name: 'Savage Fury', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 32', name: 'Feral Charge', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 33–34', name: 'Sharpened Claws', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 35–37', name: 'Predatory Strikes', tree: 'Feral', pts: '3/3' },
-        { range: 'Lv 38–39', name: 'Lacerate / Pred. Disc.', tree: 'Feral', pts: '2 pts' },
-        { range: 'Lv 40–41', name: 'Blood Frenzy', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 42', name: 'Leader of the Pack', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 43–44', name: 'Natural Instinct', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 45–49', name: 'Rend and Tear', tree: 'Feral', pts: '5/5' },
-        { range: 'Lv 50', name: 'Shifting Power', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 51', name: 'Primal Bite', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 52–55', name: 'Natural Reaction', tree: 'Feral', pts: '4/5' },
-        { range: 'Lv 56–60', name: 'Heart of the Wild', tree: 'Resto', pts: '5/5' }
-      ];
-
-      const TANKING_ROADMAP = [
-        { range: 'Lv 10–14', name: 'Ferocity', tree: 'Feral', pts: '5/5' },
-        { range: 'Lv 15–19', name: 'Furor', tree: 'Feral', pts: '5/5' },
-        { range: 'Lv 20–22', name: 'Feral Instinct', tree: 'Feral', pts: '3/3' },
-        { range: 'Lv 23–25', name: 'Thick Hide', tree: 'Feral', pts: '3/3' },
-        { range: 'Lv 26–27', name: 'Brutal Impact', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 28–29', name: 'Savage Fury', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 30', name: 'Feral Charge', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 31–32', name: 'Sharpened Claws', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 33–35', name: 'Predatory Strikes', tree: 'Feral', pts: '3/3' },
-        { range: 'Lv 36', name: 'Lacerate', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 37–38', name: 'Blood Frenzy', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 39', name: 'Leader of the Pack', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 40–41', name: 'Natural Instinct', tree: 'Feral', pts: '2/2' },
-        { range: 'Lv 42–46', name: 'Rend and Tear', tree: 'Feral', pts: '5/5' },
-        { range: 'Lv 47–51', name: 'Natural Reaction', tree: 'Feral', pts: '5/5' },
-        { range: 'Lv 52', name: 'Primal Bite (2.1x threat)', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 53', name: 'Shifting Power', tree: 'Feral', pts: '1/1' },
-        { range: 'Lv 54–55', name: 'Shredding Attacks', tree: 'Feral', pts: '2/3' },
-        { range: 'Lv 56–60', name: 'Heart of the Wild', tree: 'Resto', pts: '5/5' }
-      ];
-
-      // Horde races that can be druids. classQuests holds the quest steps that differ by race.
-      const RACES = {
-        tauren: {
-          name: 'Tauren',
-          startZone: {
-            label: 'Mulgore / Durotar (Lv 1–12)',
-            note: 'Starting zone hubs (Bloodhoof Village / Razor Hill) & Druid Bear Form quest at Lv 10'
-          },
-          classQuests: {
-            10: 'Bear Form and Teleport: Moonglade: ask a druid trainer for Heeding the Call, which leads to Thunder Bluff and Moonglade.',
-            20: 'Cat Form: starts in Thunder Bluff, then continues in Moonglade.'
-          },
-          racials: [
-            { name: 'War Stomp', kind: 'Active, 90 sec cooldown', desc: 'Stuns up to 5 enemies within 8 yards for 2 sec. Works in druid forms.' },
-            { name: 'Cultivation', kind: 'Active, 15 min cooldown', desc: 'Grows a copy of a nearby herb that anyone can pick, even without Herbalism.' },
-            { name: 'Plainsrunning', kind: 'Passive', desc: 'Run speed builds by 2% at a time while you keep moving, up to 60%. Stopping or taking damage lowers it.' },
-            { name: 'Endurance', kind: 'Passive', desc: 'Increases total health by 5%.' }
-          ]
-        },
-        skyborne: {
-          name: 'Skyborne (Windshaper)',
-          startZone: {
-            label: 'Zephras Isle (Lv 1–12)',
-            note: 'Start in Thendal Village, do the Bear Form quest on the island at Lv 10, then take the skyship to Mulgore'
-          },
-          classQuests: {
-            10: 'Bear Form: The Great Ursera Spirit, from Lotheluum Starbreeze in Valanaar on Zephras Isle. Teleport: Moonglade: the quest Moonglade, from Turak Runetotem in Thunder Bluff.',
-            20: 'Cat Form: the whole quest is in Moonglade.'
-          },
-          racials: [
-            { name: 'Skysight', kind: 'Active', desc: 'Increases movement speed by 15%. Used near an elemental convergence, the bonus doubles for an hour.' },
-            { name: 'Walk on Air', kind: 'Active, 90 sec cooldown', desc: 'Glide down from heights for 10 sec. Works in druid forms.' },
-            { name: 'Wind Blessed', kind: 'Passive', desc: 'Increases melee, ranged and spell haste by 2%.' },
-            { name: 'Elemental Insight', kind: 'Passive', desc: 'Increases damage against Elementals by 5%.' }
-          ]
-        }
-      };
-
-      const BUILDS = {
-        solo: { name: 'Cat Leveling / DPS', preset: SOLO_LEVELING_PRESET },
-        tank: { name: 'Feral Tanking / Bear', preset: FERAL_TANK_PRESET },
-        alt: { name: 'Standard Alternative', preset: STANDARD_ALT_PRESET }
-      };
-
-      // What opens at each level. A trailing number is the rank; no number means a new ability.
-      // (quest) and (tome) entries don't come from the trainer.
-      const TRAINING = {
-        4: ["Moonfire", "Rejuvenation"],
-        6: ["Thorns", "Wrath 2"],
-        8: ["Entangling Roots", "Healing Touch 2"],
-        10: ["Bear Form (quest)", "Growl (quest)", "Maul (quest)", "Demoralizing Roar", "Nature's Grasp", "Teleport: Moonglade (quest)", "Mark of the Wild 2", "Moonfire 2", "Rejuvenation 2"],
-        12: ["Enrage", "Regrowth", "Revive"],
-        14: ["Bash", "Cure Poison (quest)", "Healing Touch 3", "Thorns 2", "Wrath 3"],
-        16: ["Aquatic Form (quest)", "Swipe", "Moonfire 3", "Rejuvenation 3"],
-        18: ["Faerie Fire", "Hibernate", "Entangling Roots 2", "Maul 2", "Nature's Grasp 2", "Regrowth 2"],
-        20: ["Cat Form (quest)", "Claw (quest)", "Prowl (quest)", "Rip (quest)", "Shred", "Omen of Clarity", "Rebirth", "Starfire", "Demoralizing Roar 2", "Healing Touch 4", "Mark of the Wild 3"],
-        22: ["Soothe Animal", "Moonfire 4", "Rejuvenation 4", "Wrath 4"],
-        24: ["Ferocious Bite", "Rake", "Remove Curse", "Regrowth 3", "Revive 2", "Swipe 2", "Thorns 3"],
-        26: ["Dash", "Abolish Poison", "Healing Touch 5", "Maul 3", "Starfire 2"],
-        28: ["Challenging Roar", "Cower", "Claw 2", "Entangling Roots 3", "Moonfire 5", "Nature's Grasp 3", "Rejuvenation 5", "Rip 2"],
-        30: ["Travel Form", "Tranquility", "Bash 2", "Faerie Fire 2", "Insect Swarm 2", "Mark of the Wild 4", "Rebirth 2", "Regrowth 4", "Shred 2", "Wrath 5"],
-        32: ["Poised", "Ravage", "Track Humanoids", "Demoralizing Roar 3", "Ferocious Bite 2", "Healing Touch 6"],
-        34: ["Lacerate 2", "Maul 4", "Moonfire 6", "Rake 2", "Rejuvenation 6", "Starfire 3", "Swipe 3", "Thorns 4"],
-        36: ["Frenzied Regeneration", "Pounce", "Regrowth 5", "Revive 3", "Rip 3"],
-        38: ["Claw 3", "Entangling Roots 4", "Healing Touch 7", "Hibernate 2", "Nature's Grasp 4", "Shred 3", "Soothe Animal 2", "Wrath 6"],
-        40: ["Dire Bear Form", "Feline Grace", "Hurricane", "Innervate", "Cower 2", "Ferocious Bite 3", "Insect Swarm 3", "Mark of the Wild 5", "Moonfire 7", "Prowl 2", "Rebirth 3", "Rejuvenation 7", "Tranquility 2"],
-        42: ["Demoralizing Roar 4", "Faerie Fire 3", "Lacerate 3", "Maul 5", "Ravage 2", "Regrowth 6", "Starfire 4"],
-        44: ["Barkskin", "Healing Touch 8", "Rake 3", "Rip 4", "Swipe 4", "Thorns 5"],
-        46: ["Bash 3", "Dash 2", "Moonfire 8", "Pounce 2", "Rejuvenation 8", "Shred 4", "Wrath 7"],
-        48: ["Claw 4", "Entangling Roots 5", "Ferocious Bite 4", "Nature's Grasp 5", "Regrowth 7", "Revive 4"],
-        50: ["Gift of the Wild (tome)", "Healing Touch 9", "Hurricane 2", "Insect Swarm 4", "Lacerate 4", "Mark of the Wild 6", "Maul 6", "Primal Bite 2", "Ravage 3", "Rebirth 4", "Starfire 5", "Tranquility 3", "Wild Growth 2"],
-        52: ["Cower 3", "Demoralizing Roar 5", "Moonfire 9", "Rejuvenation 9", "Rip 5"],
-        54: ["Faerie Fire 4", "Rake 4", "Regrowth 8", "Shred 5", "Soothe Animal 3", "Swipe 5", "Thorns 6", "Wrath 8"],
-        56: ["Ferocious Bite 5", "Healing Touch 10", "Pounce 3"],
-        58: ["Claw 5", "Entangling Roots 6", "Hibernate 3", "Lacerate 5", "Maul 7", "Moonfire 10", "Nature's Grasp 6", "Ravage 4", "Rejuvenation 10", "Starfire 6"],
-        60: ["Ferocious Bite 6 (tome)", "Gift of the Wild 2 (tome)", "Healing Touch 11 (tome)", "Hurricane 3", "Insect Swarm 5", "Mark of the Wild 7", "Primal Bite 3", "Prowl 3", "Rebirth 5", "Regrowth 9", "Rejuvenation 11 (tome)", "Revive 5", "Rip 6", "Starfire 7 (tome)", "Tranquility 4", "Wild Growth 3"]
-      };
-
-      // Trainers only sell higher ranks of these once the talent is learned
-      const TALENT_SPELLS = {
-        'Insect Swarm': 'insect-swarm',
-        Lacerate: 'lacerate',
-        'Primal Bite': 'primal-bite',
-        'Wild Growth': 'wild-growth'
-      };
-
-      let state = loadState();
+      let roster = loadRoster();
+      let state = roster.characters.find((c) => c.id === roster.activeId);
       let activeTab = 'dashboard';
-      let activeRoadmap = state.build === 'solo' ? 'solo' : 'tank';
+      let activeRoadmap = state.build;
       let toastTimer = null;
       let dashboardHtml = '';
 
@@ -1139,10 +736,14 @@
       // numbers are kept in range, and labels always come from the current defaults.
       function normalizeState(input) {
         const src = input && typeof input === 'object' ? input : {};
-        const out = clone(DEFAULT_STATE);
+        const cls = typeof src.class === 'string' && Object.hasOwn(CLASSES, src.class) ? src.class : 'druid';
+        const race = typeof src.race === 'string' && Object.hasOwn(RACES, src.race) && RACES[src.race].classes.includes(cls)
+          ? src.race
+          : racesFor(cls, 'horde')[0];
+        const out = newCharacter({ name: typeof src.name === 'string' ? src.name : '', class: cls, race });
+        if (typeof src.id === 'string' && /^[\w-]{1,40}$/.test(src.id)) out.id = src.id;
         const byId = (list) => new Map((Array.isArray(list) ? list : []).filter((x) => x && x.id).map((x) => [x.id, x]));
 
-        out.race = Object.hasOwn(RACES, src.race) ? src.race : out.race;
         out.level = Math.round(toNumber(src.level, 1, 60, out.level));
         out.xpPercent = toNumber(src.xpPercent, 0, 100, out.xpPercent);
         out.currentGold = toNumber(src.currentGold, 0, 1e6, out.currentGold);
@@ -1151,9 +752,8 @@
         out.lwSkill = Math.round(toNumber(src.lwSkill, 0, 300, out.lwSkill));
         out.lwPauseSkillups = !!src.lwPauseSkillups;
         out.lwBlueprint = !!src.lwBlueprint;
-        out.build = Object.hasOwn(BUILDS, src.build) ? src.build : out.build;
         out.trainedLevel = Math.round(toNumber(src.trainedLevel, 0, 60, 0));
-        out.lastBackupAt = toNumber(src.lastBackupAt, 0, 8.64e15, 0);
+        if (CLASSES[cls].builds.some((b) => b.id === src.build)) out.build = src.build;
 
         ['lwItems', 'questRoute'].forEach((key) => {
           const saved = byId(src[key]);
@@ -1172,36 +772,88 @@
           });
         });
 
-        TALENT_TREES.forEach((tree) => tree.talents.forEach((talent) => {
-          const rank = Math.round(toNumber(src.talents?.[talent.id], 0, talent.max, 0));
-          if (rank > 0) out.talents[talent.id] = rank;
-        }));
-        applyRace(out);
+        // Points picked for an older version of the trees may not be possible any more
+        if ((src.talentVersion ?? 1) === TALENT_VERSION) {
+          CLASSES[cls].trees.forEach((tree) => tree.talents.forEach((talent) => {
+            const rank = Math.round(toNumber(src.talents?.[talent.id], 0, talent.max, 0));
+            if (rank > 0) out.talents[talent.id] = rank;
+          }));
+        }
         return out;
       }
 
-      // The first stop on the route depends on where the race starts
-      function applyRace(target) {
-        Object.assign(target.questRoute.find((z) => z.id === 'mulgore-durotar'), RACES[target.race].startZone);
+      function racesFor(cls, faction) {
+        return Object.keys(RACES).filter((id) => RACES[id].classes.includes(cls) && RACES[id].faction === faction);
       }
 
-      function loadState() {
+      function newCharacter({ name, class: cls, race }) {
+        return {
+          ...clone(DEFAULT_PROGRESS),
+          id: `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+          name: name.trim().slice(0, 24),
+          class: cls,
+          race,
+          build: CLASSES[cls].builds[0].id,
+          talentVersion: TALENT_VERSION,
+          questRoute: buildRoute(race)
+        };
+      }
+
+      // The first stops depend on where the race starts; the rest is shared by the faction
+      function buildRoute(race, done = []) {
+        return ROUTES[RACES[race].faction].map((zone) => ({
+          ...zone,
+          ...(START_ZONES.includes(zone.id) ? RACES[race].startZone : {}),
+          ...(zone.id === 'second' ? RACES[race].secondZone : {}),
+          checked: done.includes(zone.id)
+        }));
+      }
+
+      function describe(character) {
+        return `${RACES[character.race].name} ${CLASSES[character.class].name}`;
+      }
+
+      function characterName(character) {
+        return character.name || CLASSES[character.class].name;
+      }
+
+      function normalizeRoster(input) {
+        const characters = (Array.isArray(input?.characters) ? input.characters : []).slice(0, 50).map(normalizeState);
+        if (!characters.length) characters.push(normalizeState({}));
+        const ids = new Set();
+        characters.forEach((c) => {
+          while (ids.has(c.id)) c.id += 'x';
+          ids.add(c.id);
+        });
+        return {
+          activeId: ids.has(input?.activeId) ? input.activeId : characters[0].id,
+          lastBackupAt: toNumber(input?.lastBackupAt, 0, 8.64e15, 0),
+          characters
+        };
+      }
+
+      function loadRoster() {
         let raw = null;
         try {
           raw = localStorage.getItem(STORAGE_KEY);
-          return raw ? normalizeState(JSON.parse(raw)) : clone(DEFAULT_STATE);
+          if (raw) return normalizeRoster(JSON.parse(raw));
+          raw = localStorage.getItem(DRUID_ONLY_KEY);
+          if (raw) {
+            const old = JSON.parse(raw);
+            return normalizeRoster({ characters: [old], lastBackupAt: old?.lastBackupAt });
+          }
         } catch (err) {
           console.error('Failed to load state:', err);
           // Keep the unreadable copy so it isn't lost on the next save
           try { if (raw) localStorage.setItem(STORAGE_KEY + '_unreadable', raw); } catch (e) { /* storage unavailable */ }
-          return clone(DEFAULT_STATE);
         }
+        return normalizeRoster({});
       }
 
       function saveState(msg) {
         renderDashboard();
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
           if (msg) showToast(msg);
         } catch (err) {
           console.error('Failed to save state:', err);
@@ -1231,7 +883,21 @@
         state.level = lvl;
         state.xpPercent = xp;
 
-        document.getElementById('race-select').value = state.race;
+        const cls = CLASSES[state.class];
+        const badge = document.getElementById('badge-class');
+        badge.textContent = cls.name[0];
+        badge.style.color = cls.color;
+        const title = document.getElementById('character-title');
+        title.textContent = describe(state);
+        title.style.color = cls.color;
+        const isHorde = RACES[state.race].faction === 'horde';
+        const faction = document.getElementById('faction-badge');
+        faction.textContent = FACTIONS[RACES[state.race].faction];
+        faction.className = `px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider rounded-full border ${
+          isHorde ? 'bg-horde-900/80 text-red-300 border-horde-500/40' : 'bg-sky-950/90 text-sky-300 border-sky-500/40'
+        }`;
+        document.getElementById('character-select').innerHTML = roster.characters
+          .map((c) => `<option value="${c.id}" ${c.id === state.id ? 'selected' : ''}>${escapeHtml(characterName(c))} (${c.level})</option>`).join('');
         document.getElementById('level-slider').value = lvl;
         document.getElementById('level-input').value = lvl;
         document.getElementById('badge-level').textContent = `Lvl ${lvl}`;
@@ -1250,6 +916,14 @@
         renderTalentsSummary();
       }
 
+      function getTrees() {
+        return CLASSES[state.class].trees;
+      }
+
+      function getBuild(id) {
+        return CLASSES[state.class].builds.find((b) => b.id === id);
+      }
+
       function getAvailableTalentPoints() {
         return Math.min(51, Math.max(0, (Number(state.level) || 1) - 9));
       }
@@ -1259,14 +933,14 @@
       }
 
       function getTotalSpentPoints() {
-        return TALENT_TREES.reduce((sum, tree) => sum + getTreePoints(tree), 0);
+        return getTrees().reduce((sum, tree) => sum + getTreePoints(tree), 0);
       }
 
       function renderTalentsSummary() {
         const available = getAvailableTalentPoints();
         const spent = getTotalSpentPoints();
         const remaining = available - spent;
-        const counts = TALENT_TREES.map((t) => getTreePoints(t));
+        const counts = getTrees().map((t) => getTreePoints(t));
 
         const spentEl = document.getElementById('talent-points-spent');
         const remEl = document.getElementById('talent-points-remaining');
@@ -1284,7 +958,7 @@
       }
 
       function findTalentById(id) {
-        for (const tree of TALENT_TREES) {
+        for (const tree of getTrees()) {
           const found = tree.talents.find((t) => t.id === id);
           if (found) return found;
         }
@@ -1292,15 +966,19 @@
       }
 
       // Spend only the points available at the current level
-      function fillPreset(preset) {
+      function fillBuild(steps, points = getAvailableTalentPoints()) {
         const talents = {};
-        let left = getAvailableTalentPoints();
-        Object.entries(preset).forEach(([id, pts]) => {
+        let left = points;
+        steps.forEach(([id, pts]) => {
           const spend = Math.min(pts, left);
-          if (spend > 0) talents[id] = spend;
+          if (spend > 0) talents[id] = (talents[id] || 0) + spend;
           left -= spend;
         });
         return talents;
+      }
+
+      function isReqMet(talent) {
+        return !talent.req || (Number(state.talents[talent.req]) || 0) >= findTalentById(talent.req).max;
       }
 
       function adjustTalent(tree, talent, delta) {
@@ -1315,13 +993,10 @@
             showToast(`Need ${talent.tier * 5} pts in ${tree.name} to unlock Tier ${talent.tier + 1}`);
             return;
           }
-          if (talent.requires) {
-            const reqRank = Number(state.talents[talent.requires.id]) || 0;
-            if (reqRank < talent.requires.rank) {
-              const reqTalent = findTalentById(talent.requires.id);
-              showToast(`Requires ${reqTalent ? reqTalent.name : talent.requires.id} (${talent.requires.rank}/${reqTalent ? reqTalent.max : talent.requires.rank})`);
-              return;
-            }
+          if (!isReqMet(talent)) {
+            const req = findTalentById(talent.req);
+            showToast(`Requires ${req.name} ${req.max}/${req.max}`);
+            return;
           }
           if (spent >= available) {
             showToast(`No talent points remaining (Level ${state.level})`);
@@ -1343,10 +1018,7 @@
             return;
           }
           // Ensure removing doesn't violate direct prerequisite of another talent
-          const violatesPrereq = tree.talents.some((other) => {
-            const otherPts = Number(state.talents[other.id]) || 0;
-            return otherPts > 0 && other.requires && other.requires.id === talent.id && (current - 1) < other.requires.rank;
-          });
+          const violatesPrereq = tree.talents.some((other) => other.req === talent.id && state.talents[other.id]);
           if (violatesPrereq) {
             showToast(`Remove dependent talents in ${tree.name} first`);
             return;
@@ -1359,23 +1031,77 @@
         renderTalents();
       }
 
+      const TREE_LOOKS = [
+        { accent: 'text-sky-300', border: 'border-sky-500/30', badge: 'bg-sky-950/80 text-sky-300 border-sky-500/30' },
+        { accent: 'text-druid-400', border: 'border-druid-500/35', badge: 'bg-emerald-950/80 text-druid-400 border-druid-500/30' },
+        { accent: 'text-amber-300', border: 'border-amber-500/30', badge: 'bg-amber-950/80 text-amber-300 border-amber-500/30' }
+      ];
+      const BUILD_LOOKS = [
+        'bg-druid-600/80 hover:bg-druid-500 border-druid-400/50',
+        'bg-amber-700/80 hover:bg-amber-600 border-gold-400/50',
+        'bg-slate-700/80 hover:bg-slate-600 border-slate-500/50'
+      ];
+
+      function getBuildSplit(build) {
+        const total = fillBuild(build.steps, 51);
+        return getTrees().map((tree) => tree.talents.reduce((sum, t) => sum + (total[t.id] || 0), 0)).join(' / ');
+      }
+
+      function buildRoadmap(build) {
+        const ranks = {};
+        let level = 10;
+        return build.steps.map(([id, pts]) => {
+          const talent = findTalentById(id);
+          const from = level;
+          const to = level + pts - 1;
+          ranks[id] = (ranks[id] || 0) + pts;
+          level = to + 1;
+          return {
+            from, to,
+            range: from === to ? `Lv ${from}` : `Lv ${from}–${to}`,
+            name: talent.name,
+            tree: getTrees().find((t) => t.talents.includes(talent)).name,
+            pts: `${ranks[id]}/${talent.max}`
+          };
+        });
+      }
+
       function renderTalents() {
         renderTalentsSummary();
+
+        const cls = CLASSES[state.class];
+        document.getElementById('talents-title').textContent = `${cls.name} Talent Build`;
+        const baseline = document.getElementById('talent-baseline');
+        baseline.classList.toggle('hidden', !cls.baseline);
+        baseline.textContent = cls.baseline ? `Everyone gets these without points: ${cls.baseline}` : '';
+        document.getElementById('build-buttons').innerHTML = cls.builds.map((build, i) => `
+          <button type="button" data-build="${build.id}"
+            class="px-3.5 py-2 rounded-xl text-white text-xs font-bold border transition cursor-pointer ${BUILD_LOOKS[i % BUILD_LOOKS.length]}">
+            ${escapeHtml(build.name)} (${getBuildSplit(build)})
+          </button>`).join('');
+        document.getElementById('roadmap-tabs').innerHTML = cls.builds.map((build) => `
+          <button type="button" data-roadmap="${build.id}" aria-pressed="${build.id === activeRoadmap}"
+            class="px-3 py-1.5 text-[11px] font-bold rounded-lg transition cursor-pointer border ${
+              build.id === activeRoadmap
+                ? 'bg-druid-600 text-white border-druid-400/50'
+                : 'bg-slatecard text-slate-300 border-slate-700 hover:border-gold-500/50'
+            }">${escapeHtml(build.name)}</button>`).join('');
 
         const grid = document.getElementById('talent-trees-grid');
         if (!grid) return;
         grid.innerHTML = '';
 
-        TALENT_TREES.forEach((tree) => {
+        getTrees().forEach((tree, index) => {
+          const look = TREE_LOOKS[index];
           const treePts = getTreePoints(tree);
           const card = document.createElement('div');
-          card.className = `wow-card rounded-2xl p-4 sm:p-5 space-y-4 border ${tree.border}`;
+          card.className = `wow-card rounded-2xl p-4 sm:p-5 space-y-4 border ${look.border}`;
 
           const header = document.createElement('div');
           header.className = 'flex items-center justify-between border-b border-slate-700/60 pb-3';
           header.innerHTML = `
-            <h3 class="font-fantasy text-lg font-bold ${tree.accent}">${escapeHtml(tree.name)}</h3>
-            <span class="px-2.5 py-0.5 text-xs font-bold rounded-full border ${tree.badgeBg}">
+            <h3 class="font-fantasy text-lg font-bold ${look.accent}">${escapeHtml(tree.name)}</h3>
+            <span class="px-2.5 py-0.5 text-xs font-bold rounded-full border ${look.badge}">
               ${treePts} pts
             </span>
           `;
@@ -1411,8 +1137,8 @@
               tiers[tierKey].forEach((talent) => {
                 const rank = Number(state.talents[talent.id]) || 0;
                 const maxed = rank >= talent.max;
-                const reqTalent = talent.requires ? findTalentById(talent.requires.id) : null;
-                const reqMet = !talent.requires || (Number(state.talents[talent.requires.id]) || 0) >= talent.requires.rank;
+                const reqTalent = talent.req ? findTalentById(talent.req) : null;
+                const reqMet = isReqMet(talent);
                 const canClick = unlocked && reqMet;
                 const node = document.createElement('div');
                 node.className = `talent-node rounded-xl p-3 border select-none cursor-pointer ${
@@ -1424,8 +1150,8 @@
                     ? 'bg-slatecard/95 border-druid-500/50'
                     : 'bg-obsidian/70 border-slate-700/80 hover:border-slate-500'
                 }`;
-                node.title = talent.requires && !reqMet && reqTalent
-                  ? `Requires ${reqTalent.name} ${talent.requires.rank}/${reqTalent.max} — ${talent.desc}`
+                node.title = reqTalent && !reqMet
+                  ? `Requires ${reqTalent.name} ${reqTalent.max}/${reqTalent.max}: ${talent.desc}`
                   : talent.desc;
 
                 node.innerHTML = `
@@ -1434,7 +1160,7 @@
                       <div class="text-sm font-semibold ${maxed ? 'text-gold-400' : rank > 0 ? 'text-druid-300' : 'text-slate-200'}">
                         ${escapeHtml(talent.name)}
                       </div>
-                      ${talent.requires && reqTalent ? `<div class="text-[10px] font-medium ${reqMet ? 'text-emerald-400/80' : 'text-amber-400/90'} mt-0.5">Req: ${escapeHtml(reqTalent.name)} (${talent.requires.rank}/${reqTalent.max})</div>` : ''}
+                      ${reqTalent ? `<div class="text-[10px] font-medium ${reqMet ? 'text-emerald-400/80' : 'text-amber-400/90'} mt-0.5">Req: ${escapeHtml(reqTalent.name)} (${reqTalent.max}/${reqTalent.max})</div>` : ''}
                       <p class="text-[11px] text-slate-400 leading-snug mt-0.5">${escapeHtml(talent.desc)}</p>
                     </div>
                     <div class="flex flex-col items-end gap-1.5 shrink-0">
@@ -1479,13 +1205,12 @@
 
         // Roadmap
         const roadmapEl = document.getElementById('talent-roadmap-list');
-        const tankNotes = document.getElementById('tanking-notes-panel');
         if (roadmapEl) {
-          const steps = activeRoadmap === 'tank' ? TANKING_ROADMAP : LEVELING_ROADMAP;
+          const steps = buildRoadmap(getBuild(activeRoadmap));
           roadmapEl.innerHTML = '';
           steps.forEach((step) => {
             const box = document.createElement('div');
-            const [from, to = from] = step.range.match(/\d+/g).map(Number);
+            const { from, to } = step;
             const isNow = state.level >= from && state.level <= to;
             box.className = `bg-obsidian/65 border rounded-xl p-3 space-y-1 ${isNow ? 'border-gold-500' : 'border-slate-800'} ${to < state.level ? 'opacity-60' : ''}`;
             if (isNow) box.setAttribute('aria-current', 'step');
@@ -1499,9 +1224,6 @@
             `;
             roadmapEl.appendChild(box);
           });
-        }
-        if (tankNotes) {
-          tankNotes.classList.toggle('hidden', activeRoadmap !== 'tank');
         }
       }
 
@@ -1571,6 +1293,10 @@
       }
 
       function renderLeatherworking() {
+        // The leather panel only matters to leatherworkers
+        const lwActive = state.professions.primary.find((p) => p.id === 'leatherworking').active;
+        const lwStarted = state.lwSkill > 0 || state.lwBlueprint || state.lwItems.some((x) => x.checked);
+        document.getElementById('lw-panel').classList.toggle('hidden', !lwActive && !lwStarted);
         document.getElementById('lw-skill').value = state.lwSkill;
         document.getElementById('lw-pause-toggle').checked = !!state.lwPauseSkillups;
         document.getElementById('lw-blueprint').checked = !!state.lwBlueprint;
@@ -1606,6 +1332,7 @@
       }
 
       function renderQuestRoute() {
+        document.getElementById('route-subtitle').textContent = `Recommended ${FACTIONS[RACES[state.race].faction]} leveling zones (Lv 1–60)`;
         const list = document.getElementById('quest-route-list');
         if (!list) return;
         list.innerHTML = '';
@@ -1849,6 +1576,7 @@
         card.querySelector('[data-prof-active]').addEventListener('change', (e) => {
           prof.active = e.target.checked;
           saveState(`${prof.name} ${prof.active ? 'marked active' : 'inactive'}`);
+          renderLeatherworking();
           renderAllProfessions();
         });
 
@@ -1942,26 +1670,30 @@
       }
 
       function getNextTalent() {
-        for (const [id, pts] of Object.entries(BUILDS[state.build].preset)) {
+        const planned = {};
+        for (const [id, pts] of getBuild(state.build).steps) {
+          planned[id] = (planned[id] || 0) + pts;
           const rank = Number(state.talents[id]) || 0;
-          if (rank >= pts) continue;
-          const tree = TALENT_TREES.find((t) => t.talents.some((x) => x.id === id));
-          const talent = tree.talents.find((x) => x.id === id);
-          const reqMet = !talent.requires || (Number(state.talents[talent.requires.id]) || 0) >= talent.requires.rank;
-          if (reqMet && getTreePoints(tree) >= talent.tier * 5) return { talent, rank: rank + 1 };
+          if (rank >= planned[id]) continue;
+          const talent = findTalentById(id);
+          const tree = getTrees().find((t) => t.talents.includes(talent));
+          if (isReqMet(talent) && getTreePoints(tree) >= talent.tier * 5) return { talent, rank: rank + 1 };
         }
         return null;
       }
 
       function getTraining(level) {
-        return (TRAINING[level] || []).filter((entry) => {
+        const { training, talentSpells } = CLASSES[state.class];
+        const enemyCities = CITIES[RACES[state.race].faction === 'horde' ? 'alliance' : 'horde'];
+        return (training[level] || []).filter((entry) => {
           const spell = entry.replace(/ \d+( \(\w+\))?$/, '');
-          return !TALENT_SPELLS[spell] || state.talents[TALENT_SPELLS[spell]];
+          if (/^(Teleport|Portal): /.test(spell) && enemyCities.some((city) => spell.endsWith(city))) return false;
+          return !talentSpells[spell] || state.talents[talentSpells[spell]];
         });
       }
 
       function getTrainingStatus() {
-        const levels = Object.keys(TRAINING).map(Number).filter((l) => getTraining(l).length);
+        const levels = Object.keys(CLASSES[state.class].training).map(Number).filter((l) => getTraining(l).length);
         const reached = levels.filter((l) => l <= state.level);
         // Until a visit is recorded, assume only the latest batch is still to do
         const due = state.trainedLevel > 0 ? reached.filter((l) => l > state.trainedLevel) : reached.slice(-1);
@@ -2009,7 +1741,7 @@
         } else {
           talents = big(state.level < 60 ? `At level ${state.level + 1}: ${nextText}` : 'All points spent') + (state.level < 60 ? small(escapeHtml(next.talent.desc)) : '');
         }
-        talents += small(`Following: ${BUILDS[state.build].name}`);
+        talents += small(`Following: ${escapeHtml(getBuild(state.build).name)}`);
 
         // Questing
         const zones = getSuggestedZones();
@@ -2026,13 +1758,15 @@
         const fund = big(left === 0 ? 'Mount fund complete!' : `${formatGold(left)} to go`) + `
           <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-amber-600 to-gold-400" style="width: ${pct}%;"></div></div>` +
           small(`${formatGold(state.currentGold)} of ${formatGold(state.targetGold)}${left ? ` • about ${loops} farming session${loops === 1 ? '' : 's'}` : ''}${state.level < 40 ? ` • ${40 - state.level} level${state.level === 39 ? '' : 's'} until you can ride` : ''}`) +
+          (['paladin', 'warlock'].includes(state.class) && state.level <= 40 ? small('Your class gets its own mount from a quest at level 40.') : '') +
           `<div class="flex gap-2">${btn('gold-1', '+1g')}${btn('gold-5', '+5g')}${btn('gold-10', '+10g')}</div>`;
 
         // Trainer
         const { due, next: nextVisit } = getTrainingStatus();
         const race = RACES[state.race];
+        const questFor = (l) => race.classQuests?.[state.class]?.[l] ?? CLASSES[state.class].classQuests[l];
         const listOf = (l) => `<ul class="flex flex-wrap gap-1.5">${formatTraining(getTraining(l))}</ul>` +
-          (race.classQuests[l] ? small(escapeHtml(race.classQuests[l])) : '');
+          (questFor(l) ? small(escapeHtml(questFor(l))) : '');
         const training = (due.length
           ? big('Ready to learn now') + due.map((l) => (due.length > 1 ? small(`Level ${l}`) : '') + listOf(l)).join('') + btn('trained', 'Mark all as learned')
           : big('You are up to date')) +
@@ -2069,14 +1803,35 @@
           if (focused) el.querySelector(`[data-dash="${focused}"]`)?.focus();
         }
 
-        document.getElementById('last-backup').textContent = state.lastBackupAt
-          ? `Last backup ${new Date(state.lastBackupAt).toLocaleDateString()}`
+        document.getElementById('last-backup').textContent = roster.lastBackupAt
+          ? `Last backup ${new Date(roster.lastBackupAt).toLocaleDateString()}`
           : 'No backup yet';
+      }
+
+      function renderRotations() {
+        const cls = CLASSES[state.class];
+        document.getElementById('rotations-title').textContent = `${cls.name} Rotations`;
+        document.getElementById('rotations-list').innerHTML = cls.rotations.map((spec, i) => {
+          const look = TREE_LOOKS[i % TREE_LOOKS.length];
+          return `
+            <div class="wow-card rounded-2xl p-5 space-y-3 border ${look.border}">
+              <div class="flex items-center justify-between gap-2 border-b border-slate-700/60 pb-2.5">
+                <h3 class="font-fantasy text-lg font-bold ${look.accent}">${escapeHtml(spec.name)}</h3>
+                <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full border ${look.badge}">${escapeHtml(spec.role)}</span>
+              </div>
+              <ol class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">${spec.steps
+                .map((step) => `<li class="px-2 py-1 rounded bg-obsidian/70 text-slate-200 border border-slate-700">${escapeHtml(step)}</li>`)
+                .join('<li class="text-slate-500" aria-hidden="true">→</li>')}</ol>
+              <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside leading-relaxed">${spec.tips.map((tip) => `<li>${escapeHtml(tip)}</li>`).join('')}</ul>
+              <p class="text-[11px] text-slate-400 pt-1"><strong class="text-gold-400">Stats:</strong> ${escapeHtml(spec.stats)}</p>
+            </div>`;
+        }).join('');
       }
 
       function renderAll() {
         try {
           renderDashboard();
+          renderRotations();
           renderHeader();
           renderGold();
           renderLeatherworking();
@@ -2085,7 +1840,7 @@
           renderTalents();
         } catch (err) {
           console.error('Error rendering dashboard:', err);
-          showToast('Saved data error detected — try Reset Defaults');
+          showToast('Something in the saved data could not be shown. Try Reset Character');
         }
       }
 
@@ -2100,28 +1855,13 @@
       document.getElementById('tab-talents').addEventListener('click', () => switchTab('talents'));
 
       // Talent Presets
-      document.getElementById('btn-preset-solo').addEventListener('click', () => {
-        state.build = 'solo';
-        state.talents = fillPreset(SOLO_LEVELING_PRESET);
-        activeRoadmap = 'solo';
-        updateRoadmapTabs();
-        saveState(`Cat Leveling / DPS (0 / 46 / 5) applied: ${getTotalSpentPoints()} pts for Level ${state.level}`);
-        renderTalents();
-      });
-      document.getElementById('btn-preset-tank').addEventListener('click', () => {
-        state.build = 'tank';
-        state.talents = fillPreset(FERAL_TANK_PRESET);
-        activeRoadmap = 'tank';
-        updateRoadmapTabs();
-        saveState(`Feral Tanking / Bear (0 / 46 / 5) applied: ${getTotalSpentPoints()} pts for Level ${state.level}`);
-        renderTalents();
-      });
-      document.getElementById('btn-preset-alt').addEventListener('click', () => {
-        state.build = 'alt';
-        state.talents = fillPreset(STANDARD_ALT_PRESET);
-        activeRoadmap = 'tank';
-        updateRoadmapTabs();
-        saveState(`Standard Alternative (0 / 41 / 10) applied: ${getTotalSpentPoints()} pts for Level ${state.level}`);
+      document.getElementById('build-buttons').addEventListener('click', (e) => {
+        const build = getBuild(e.target.closest('[data-build]')?.dataset.build);
+        if (!build) return;
+        state.build = build.id;
+        state.talents = fillBuild(build.steps);
+        activeRoadmap = build.id;
+        saveState(`${build.name} applied: ${getTotalSpentPoints()} pts for Level ${state.level}`);
         renderTalents();
       });
       document.getElementById('btn-clear-talents').addEventListener('click', () => {
@@ -2130,38 +1870,106 @@
         renderTalents();
       });
 
-      function updateRoadmapTabs() {
-        const soloBtn = document.getElementById('roadmap-tab-solo');
-        const tankBtn = document.getElementById('roadmap-tab-tank');
-        if (activeRoadmap === 'tank') {
-          tankBtn.className = 'px-3 py-1.5 text-[11px] font-bold rounded-lg transition cursor-pointer bg-amber-600 text-white border border-gold-400/50';
-          soloBtn.className = 'px-3 py-1.5 text-[11px] font-bold rounded-lg transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-druid-500/50';
-        } else {
-          soloBtn.className = 'px-3 py-1.5 text-[11px] font-bold rounded-lg transition cursor-pointer bg-druid-600 text-white border border-druid-400/50';
-          tankBtn.className = 'px-3 py-1.5 text-[11px] font-bold rounded-lg transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-gold-500/50';
-        }
+      document.getElementById('roadmap-tabs').addEventListener('click', (e) => {
+        const id = e.target.closest('[data-roadmap]')?.dataset.roadmap;
+        if (!id) return;
+        activeRoadmap = id;
+        renderTalents();
+        document.querySelector(`[data-roadmap="${id}"]`).focus();
+      });
+
+      // Characters
+      function toggleModal(id, open) {
+        const modal = document.getElementById(id);
+        modal.classList.toggle('hidden', !open);
+        modal.classList.toggle('flex', open);
       }
 
-      document.getElementById('roadmap-tab-solo').addEventListener('click', () => {
-        activeRoadmap = 'solo';
-        updateRoadmapTabs();
-        renderTalents();
+      function switchCharacter(id) {
+        state = roster.characters.find((c) => c.id === id) || roster.characters[0];
+        roster.activeId = state.id;
+        activeRoadmap = state.build;
+      }
+
+      const form = {
+        name: document.getElementById('character-name'),
+        faction: document.getElementById('character-faction'),
+        class: document.getElementById('character-class'),
+        race: document.getElementById('character-race')
+      };
+      let editing = null; // the character being edited, or null while creating one
+
+      function fillRaces(selected) {
+        const races = racesFor(form.class.value, form.faction.value);
+        form.race.innerHTML = races.map((id) => `<option value="${id}">${escapeHtml(RACES[id].name)}</option>`).join('');
+        form.race.value = races.includes(selected) ? selected : races[0];
+        document.getElementById('character-note').classList.toggle('hidden', !editing || editing.class === form.class.value);
+      }
+
+      function openCharacterForm(character) {
+        editing = character;
+        document.getElementById('character-form-title').textContent = character ? 'Edit Character' : 'New Character';
+        form.name.value = character ? character.name : '';
+        form.faction.value = RACES[(character || state).race].faction;
+        form.class.innerHTML = Object.entries(CLASSES).map(([id, cls]) => `<option value="${id}">${escapeHtml(cls.name)}</option>`).join('');
+        form.class.value = character ? character.class : 'warrior';
+        fillRaces(character?.race);
+        const del = document.getElementById('btn-character-delete');
+        del.textContent = 'Delete';
+        del.classList.toggle('hidden', !character || roster.characters.length < 2);
+        toggleModal('character-modal', true);
+        form.name.focus();
+      }
+
+      document.getElementById('character-select').addEventListener('change', (e) => {
+        switchCharacter(e.target.value);
+        saveState(`Switched to ${characterName(state)}`);
+        renderAll();
       });
-      document.getElementById('roadmap-tab-tank').addEventListener('click', () => {
-        activeRoadmap = 'tank';
-        updateRoadmapTabs();
-        renderTalents();
+      document.getElementById('btn-character-new').addEventListener('click', () => openCharacterForm(null));
+      document.getElementById('btn-character-edit').addEventListener('click', () => openCharacterForm(state));
+      document.getElementById('btn-character-cancel').addEventListener('click', () => toggleModal('character-modal', false));
+      form.faction.addEventListener('change', () => fillRaces(form.race.value));
+      form.class.addEventListener('change', () => fillRaces(form.race.value));
+
+      document.getElementById('character-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const choice = { name: form.name.value, class: form.class.value, race: form.race.value };
+        if (editing) {
+          const done = editing.questRoute.filter((z) => z.checked).map((z) => z.id);
+          if (editing.class !== choice.class) {
+            Object.assign(editing, { class: choice.class, talents: {}, trainedLevel: 0, build: CLASSES[choice.class].builds[0].id });
+          }
+          Object.assign(editing, { name: choice.name.trim().slice(0, 24), race: choice.race, questRoute: buildRoute(choice.race, done) });
+          activeRoadmap = editing.build;
+        } else {
+          const created = newCharacter(choice);
+          roster.characters.push(created);
+          switchCharacter(created.id);
+        }
+        toggleModal('character-modal', false);
+        saveState(`${characterName(state)} saved`);
+        renderAll();
       });
 
-      // Race
-      const raceSelect = document.getElementById('race-select');
-      raceSelect.innerHTML = Object.entries(RACES)
-        .map(([id, race]) => `<option value="${id}">${escapeHtml(race.name)}</option>`).join('');
-      raceSelect.addEventListener('change', (e) => {
-        state.race = e.target.value;
-        applyRace(state);
-        saveState(`Race set to ${RACES[state.race].name}`);
-        renderQuestRoute();
+      document.getElementById('btn-character-delete').addEventListener('click', (e) => {
+        if (e.target.textContent === 'Delete') {
+          e.target.textContent = 'Click again to delete';
+          return;
+        }
+        const name = characterName(editing);
+        roster.characters = roster.characters.filter((c) => c !== editing);
+        switchCharacter(roster.characters[0].id);
+        toggleModal('character-modal', false);
+        saveState(`${name} deleted`);
+        renderAll();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        toggleModal('character-modal', false);
+        toggleModal('reset-modal', false);
+        toggleRestoreModal(false);
       });
 
       // Level & XP
@@ -2269,8 +2077,8 @@
       document.getElementById('btn-backup').addEventListener('click', () => {
         const now = new Date();
         const pad = (n) => String(n).padStart(2, '0');
-        state.lastBackupAt = now.getTime();
-        const file = { app: BACKUP_APP, version: 1, savedAt: now.toISOString(), data: state };
+        roster.lastBackupAt = now.getTime();
+        const file = { app: BACKUP_APP, version: 2, savedAt: now.toISOString(), data: roster };
         const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }));
         const link = document.createElement('a');
         link.href = url;
@@ -2298,10 +2106,23 @@
         try {
           const backup = JSON.parse(await file.text());
           if (backup?.app !== BACKUP_APP || !backup.data || typeof backup.data !== 'object') throw new Error('Not a tracker backup');
-          pendingRestore = normalizeState(backup.data);
           const saved = new Date(backup.savedAt);
-          const when = Number.isNaN(saved.getTime()) ? '' : `, saved ${saved.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`;
-          document.getElementById('restore-summary').textContent = `${RACES[pendingRestore.race].name}, level ${pendingRestore.level}, ${formatGold(pendingRestore.currentGold)}${when}`;
+          const when = Number.isNaN(saved.getTime()) ? '' : `Saved ${saved.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}. `;
+          let found;
+          if (Array.isArray(backup.data.characters)) {
+            pendingRestore = normalizeRoster(backup.data);
+            found = pendingRestore.characters;
+          } else {
+            // Backups made before there were characters hold one druid: add it instead of replacing everyone
+            const old = normalizeState({ ...backup.data, id: undefined });
+            pendingRestore = { ...roster, activeId: old.id, characters: [...roster.characters, old] };
+            found = [old];
+          }
+          document.getElementById('restore-summary').textContent = found
+            .map((c) => `${c.name ? `${c.name}, ` : ''}level ${c.level} ${describe(c)}, ${formatGold(c.currentGold)}`).join(' • ');
+          document.getElementById('restore-detail').textContent = when + (found === pendingRestore.characters
+            ? 'This replaces every character saved in this browser.'
+            : 'This adds the character and keeps the ones you have.');
           toggleRestoreModal(true);
           document.getElementById('btn-restore-cancel').focus();
         } catch (err) {
@@ -2311,10 +2132,9 @@
       document.getElementById('btn-restore-cancel').addEventListener('click', () => toggleRestoreModal(false));
       document.getElementById('btn-restore-confirm').addEventListener('click', () => {
         if (!pendingRestore) return;
-        state = pendingRestore;
-        activeRoadmap = state.build === 'solo' ? 'solo' : 'tank';
+        roster = pendingRestore;
+        switchCharacter(roster.activeId);
         toggleRestoreModal(false);
-        updateRoadmapTabs();
         saveState('Backup restored');
         renderAll();
       });
@@ -2322,6 +2142,7 @@
       // Reset Defaults Modal
       const resetModal = document.getElementById('reset-modal');
       document.getElementById('btn-reset-open').addEventListener('click', () => {
+        document.getElementById('reset-name').textContent = characterName(state);
         resetModal.classList.remove('hidden');
         resetModal.classList.add('flex');
       });
@@ -2330,17 +2151,15 @@
         resetModal.classList.remove('flex');
       });
       document.getElementById('btn-reset-confirm').addEventListener('click', () => {
-        state = clone(DEFAULT_STATE);
-        activeRoadmap = 'solo';
-        updateRoadmapTabs();
-        saveState('Reset to defaults');
+        Object.assign(state, newCharacter(state), { id: state.id });
+        activeRoadmap = state.build;
+        saveState('Character reset');
         renderAll();
         resetModal.classList.add('hidden');
         resetModal.classList.remove('flex');
       });
 
       // Initialize
-      updateRoadmapTabs();
       renderAll();
     })();
   </script>

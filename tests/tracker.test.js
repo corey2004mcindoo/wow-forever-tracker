@@ -3,18 +3,20 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
-const KEY = 'wow_forever_druid_tracker_v2';
+const KEY = 'wow_forever_tracker_v3';
+const OLD_KEY = 'wow_forever_druid_tracker_v2';
 const URL = 'http://tracker.test/';
 
 // Tailwind and fonts come from other sites, so they are blocked to keep tests offline.
-// The page is served as is, plus a .hidden rule and a hook that exposes its data tables.
-const HOOK = '      let state = loadState();\n';
-const source = readFileSync(new globalThis.URL('../index.html', import.meta.url), 'utf8');
-assert.ok(source.includes(HOOK), 'index.html no longer contains the line the tests hook into');
-const html = source
+// The page is served as is, plus a .hidden rule because there is no Tailwind to provide it.
+const read = (path) => readFileSync(new globalThis.URL(path, import.meta.url), 'utf8');
+const html = read('../index.html')
   .replace('<script src="https://cdn.tailwindcss.com"></script>', '<script>window.tailwind = {};</script>')
-  .replace('</head>', '<style>.hidden { display: none; }</style></head>')
-  .replace(HOOK, `window.__data = { TALENT_TREES, BUILDS, LEVELING_ROADMAP, TANKING_ROADMAP, TRAINING };\n${HOOK}`);
+  .replace('</head>', '<style>.hidden { display: none; }</style></head>');
+const FILES = {
+  [URL]: { body: html, contentType: 'text/html' },
+  [`${URL}data/wow-data.js`]: { body: read('../data/wow-data.js'), contentType: 'text/javascript' }
+};
 
 let browser;
 let page;
@@ -31,9 +33,7 @@ beforeEach(async () => {
     if (msg.type() === 'error' && !msg.text().includes('Failed to load resource')) errors.push(msg.text());
   });
   await page.route('**/*', (route) =>
-    route.request().url() === URL
-      ? route.fulfill({ body: html, contentType: 'text/html' })
-      : route.abort());
+    FILES[route.request().url()] ? route.fulfill(FILES[route.request().url()]) : route.abort());
   await page.goto(URL);
 });
 
@@ -42,10 +42,25 @@ afterEach(async () => {
   assert.deepEqual(errors, [], 'the page logged errors');
 });
 
-const saved = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
-const load = async (state) => {
-  await page.evaluate(([k, s]) => localStorage.setItem(k, typeof s === 'string' ? s : JSON.stringify(s)), [KEY, state]);
+const roster = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
+const saved = async () => {
+  const all = await roster();
+  return all.characters.find((c) => c.id === all.activeId);
+};
+const store = async (key, value) => {
+  await page.evaluate(([k, v]) => { localStorage.clear(); localStorage.setItem(k, v); }, [key, JSON.stringify(value)]);
   await page.reload();
+};
+const load = (character) => store(KEY, { activeId: 'c1', characters: [{ id: 'c1', class: 'druid', race: 'tauren', ...character }] });
+const data = () => page.evaluate(() => window.WOW_DATA);
+const setSelect = (id, value) => page.selectOption(`#character-${id}`, value);
+const create = async ({ name = '', faction, cls, race }) => {
+  await page.click('#btn-character-new');
+  await page.fill('#character-name', name);
+  await setSelect('faction', faction);
+  await setSelect('class', cls);
+  if (race) await setSelect('race', race);
+  await page.click('#character-form [type="submit"]');
 };
 const setLevel = async (level) => {
   await page.fill('#level-input', String(level));
@@ -61,36 +76,137 @@ test('every tab opens', async () => {
   }
 });
 
-test('builds are legal at every step and roadmaps cover levels 10 to 60', async () => {
-  const { TALENT_TREES, BUILDS, LEVELING_ROADMAP, TANKING_ROADMAP } = await page.evaluate(() => window.__data);
-  for (const { name, preset } of Object.values(BUILDS)) {
-    const ranks = {};
-    const spent = {};
-    let total = 0;
-    for (const [id, pts] of Object.entries(preset)) {
-      const tree = TALENT_TREES.find((t) => t.talents.some((x) => x.id === id));
-      assert.ok(tree, `${name}: unknown talent ${id}`);
-      const talent = tree.talents.find((x) => x.id === id);
-      for (let i = 0; i < pts; i++) {
-        assert.ok((spent[tree.id] || 0) >= talent.tier * 5, `${name}: ${id} taken before its tier opens`);
-        if (talent.requires) assert.ok((ranks[talent.requires.id] || 0) >= talent.requires.rank, `${name}: ${id} is missing ${talent.requires.id}`);
-        ranks[id] = (ranks[id] || 0) + 1;
-        spent[tree.id] = (spent[tree.id] || 0) + 1;
-        total++;
+test('class data is complete and every build is legal at every step', async () => {
+  const { classes, races, routes } = await data();
+  assert.equal(Object.keys(classes).length, 9);
+  for (const [cls, { trees, builds, training, talentSpells, rotations }] of Object.entries(classes)) {
+    const all = trees.flatMap((t) => t.talents.map((x) => ({ ...x, tree: t.id })));
+    const find = (id) => all.find((x) => x.id === id);
+    assert.equal(trees.length, 3, cls);
+    assert.equal(new Set(all.map((x) => x.id)).size, all.length, `${cls}: duplicate talent id`);
+    all.forEach((x) => {
+      assert.ok(x.name && x.desc && x.max > 0 && x.tier >= 0 && x.tier <= 6, `${cls}: ${x.id}`);
+      assert.doesNotMatch(x.desc, /[{}]|undefined/, `${cls}: ${x.id}`);
+      if (x.req) assert.equal(find(x.req)?.tree, x.tree, `${cls}: ${x.id} needs an unknown talent`);
+    });
+    Object.values(talentSpells).forEach((id) => assert.ok(find(id), `${cls}: ${id}`));
+    Object.keys(training).forEach((level) => assert.ok(level >= 2 && level <= 60, `${cls}: trains at ${level}`));
+    assert.ok(rotations.length >= 3, cls);
+    assert.equal(builds.length, 3, cls);
+    for (const { name, steps } of builds) {
+      const ranks = {};
+      const spent = {};
+      for (const [id, pts] of steps) {
+        const talent = find(id);
+        assert.ok(talent, `${cls} ${name}: unknown talent ${id}`);
+        for (let i = 0; i < pts; i++) {
+          assert.ok((spent[talent.tree] || 0) >= talent.tier * 5, `${cls} ${name}: ${id} taken before its tier opens`);
+          if (talent.req) assert.equal(ranks[talent.req], find(talent.req).max, `${cls} ${name}: ${id} is missing ${talent.req}`);
+          ranks[id] = (ranks[id] || 0) + 1;
+          spent[talent.tree] = (spent[talent.tree] || 0) + 1;
+        }
+        assert.ok(ranks[id] <= talent.max, `${cls} ${name}: too many points in ${id}`);
       }
-      assert.ok(ranks[id] <= talent.max, `${name}: too many points in ${id}`);
+      assert.equal(Object.values(ranks).reduce((a, b) => a + b, 0), 51, `${cls} ${name} should spend 51 points`);
     }
-    assert.equal(total, 51, `${name} should spend 51 points`);
-  }
-  for (const roadmap of [LEVELING_ROADMAP, TANKING_ROADMAP]) {
-    let level = 10;
-    for (const step of roadmap) {
-      const [from, to = from] = step.range.match(/\d+/g).map(Number);
-      assert.equal(from, level, `gap before ${step.range}`);
-      level = to + 1;
+    for (const faction of ['horde', 'alliance']) {
+      assert.ok(Object.values(races).some((r) => r.faction === faction && r.classes.includes(cls)), `${cls} has no ${faction} race`);
     }
-    assert.equal(level, 61);
   }
+  Object.values(races).forEach((race) => assert.equal(race.racials.length, 4, race.name));
+  // Every level from 1 to 60 has somewhere to go
+  for (const [faction, zones] of Object.entries(routes)) {
+    const start = Object.values(races).find((r) => r.faction === faction).startZone;
+    const ranges = zones.map((z) => (z.label || start.label).match(/Lv (\d+)–(\d+)/).slice(1).map(Number));
+    for (let level = 1; level <= 60; level++) {
+      assert.ok(ranges.some(([min, max]) => level >= min && level <= max), `${faction}: no zone at level ${level}`);
+    }
+  }
+});
+
+test('every class works for every race at every stage', async () => {
+  const { classes, races } = await data();
+  for (const [race, { faction, name, classes: allowed, startZone }] of Object.entries(races)) {
+    for (const cls of allowed) {
+      await create({ faction, cls, race });
+      const state = await saved();
+      assert.deepEqual([state.class, state.race], [cls, race]);
+      assert.equal(await page.innerText('#character-title'), `${name} ${classes[cls].name}`);
+      let text = await dashboard();
+      assert.ok(text.includes(startZone.label), `${race} should start in ${startZone.label}`);
+      for (const level of [10, 20, 35, 40, 60]) {
+        await setLevel(level);
+        text = await dashboard();
+        assert.doesNotMatch(text, /undefined|NaN|null/, `${race} ${cls} ${level}`);
+        assert.match(text, new RegExp(`${level - 9} points? to spend`));
+      }
+    }
+  }
+});
+
+test('all builds of all classes apply and show their roadmap', async () => {
+  const { classes } = await data();
+  for (const [cls, { builds, trees }] of Object.entries(classes)) {
+    await create({ faction: 'horde', cls });
+    await setLevel(35);
+    await page.click('#tab-talents');
+    assert.equal(await page.locator('.talent-node').count(), trees.flatMap((t) => t.talents).length);
+    for (const { id, steps } of builds) {
+      await page.click(`[data-build="${id}"]`);
+      assert.equal(await page.innerText('#talent-points-spent'), '26 / 26');
+      assert.equal(await page.locator('#talent-roadmap-list > div').count(), steps.length);
+      assert.equal(await page.locator('#talent-roadmap-list [aria-current="step"]').count(), 1);
+    }
+    await page.click('#tab-rotations');
+    assert.match(await page.innerText('#rotations-title'), new RegExp(classes[cls].name));
+    await page.click('#tab-dashboard');
+  }
+});
+
+test('characters keep separate progress', async () => {
+  await load({ name: 'Moo', level: 35, currentGold: 46 });
+  await create({ name: '<b>Bolt</b>', faction: 'alliance', cls: 'mage', race: 'gnome' });
+  assert.equal((await saved()).level, 1);
+  assert.match(await dashboard(), /Dun Morogh/);
+  assert.equal(await page.innerText('#faction-badge'), 'Alliance');
+  await page.click('[data-dash="gold-5"]');
+  await setLevel(20);
+  assert.match(await dashboard(), /Teleport: Stormwind/);
+  assert.doesNotMatch(await dashboard(), /Orgrimmar/);
+
+  await page.selectOption('#character-select', 'c1');
+  assert.deepEqual([(await saved()).name, (await saved()).currentGold], ['Moo', 46]);
+  await page.reload();
+  assert.equal(await page.inputValue('#character-select'), 'c1');
+
+  await page.click('#btn-character-edit');
+  await page.click('#btn-character-delete');
+  assert.equal((await roster()).characters.length, 2, 'the first click only asks');
+  await page.click('#btn-character-delete');
+  const left = (await roster()).characters;
+  assert.deepEqual(left.map((c) => [c.name, c.currentGold]), [['<b>Bolt</b>', 5]]);
+  await page.click('#btn-character-edit');
+  assert.ok(!(await page.isVisible('#btn-character-delete')), 'the last character cannot be deleted');
+  await page.keyboard.press('Escape');
+  assert.ok(!(await page.isVisible('#character-modal')));
+});
+
+test('editing keeps progress, and changing class clears talents', async () => {
+  await load({ level: 35, currentGold: 12, talents: { ferocity: 5 }, trainedLevel: 34, questRoute: [{ id: 'desolace', checked: true }] });
+  await page.click('#btn-character-edit');
+  await setSelect('race', 'skyborne');
+  await page.click('#character-form [type="submit"]');
+  let state = await saved();
+  assert.deepEqual([state.race, state.talents, state.trainedLevel], ['skyborne', { ferocity: 5 }, 34]);
+  assert.ok(state.questRoute.find((z) => z.id === 'desolace').checked);
+
+  await page.click('#btn-character-edit');
+  assert.ok(!(await page.isVisible('#character-note')));
+  await setSelect('class', 'warrior');
+  assert.ok(await page.isVisible('#character-note'));
+  await page.click('#character-form [type="submit"]');
+  state = await saved();
+  assert.deepEqual([state.class, state.talents, state.trainedLevel, state.level, state.currentGold], ['warrior', {}, 0, 35, 12]);
 });
 
 test('presets never overspend', async () => {
@@ -98,7 +214,7 @@ test('presets never overspend', async () => {
     await setLevel(level);
     for (const build of ['solo', 'tank', 'alt']) {
       await page.click('#tab-talents');
-      await page.click(`#btn-preset-${build}`);
+      await page.click(`[data-build="${build}"]`);
       const points = Object.values((await saved()).talents).reduce((a, b) => a + b, 0);
       assert.equal(points, Math.max(0, level - 9));
     }
@@ -136,29 +252,16 @@ test('dashboard advice follows the level', async () => {
   assert.equal((await saved()).currentGold, 5);
 });
 
-test('race changes the start zone, class quests and racials', async () => {
-  await setLevel(10);
-  let text = await dashboard();
-  assert.match(text, /Mulgore \/ Durotar \(Lv 1–12\)/);
-  assert.match(text, /War Stomp/);
-
-  await page.selectOption('#race-select', 'skyborne');
-  text = await dashboard();
-  assert.match(text, /Zephras Isle \(Lv 1–12\)/);
-  assert.match(text, /The Great Ursera Spirit/);
-  assert.match(text, /Wind Blessed/);
-  assert.doesNotMatch(text, /War Stomp|Mulgore \/ Durotar/);
-  await page.click('#tab-questing');
-  assert.match(await page.innerText('#quest-route-list'), /Zephras Isle/);
-
-  await page.reload();
-  assert.equal(await page.inputValue('#race-select'), 'skyborne');
-  assert.match(await dashboard(), /Zephras Isle/);
-
-  await page.click('#btn-reset-open');
-  await page.click('#btn-reset-confirm');
-  assert.equal(await page.inputValue('#race-select'), 'tauren');
-  assert.match(await dashboard(), /Mulgore \/ Durotar/);
+test('class quests follow race and class', async () => {
+  await load({ level: 10 });
+  assert.match(await dashboard(), /Heeding the Call, which leads to Thunder Bluff/);
+  await load({ level: 10, race: 'skyborne' });
+  assert.match(await dashboard(), /The Great Ursera Spirit/);
+  assert.match(await dashboard(), /Wind Blessed/);
+  await load({ level: 30, class: 'warrior', race: 'orc' });
+  assert.match(await dashboard(), /The Affray/);
+  await load({ level: 40, class: 'warlock', race: 'human' });
+  assert.match(await dashboard(), /Your class gets its own mount/);
 });
 
 test('route and roadmap mark the current step', async () => {
@@ -182,7 +285,7 @@ test('backup and restore round trip', async () => {
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#btn-backup')]);
   assert.match(download.suggestedFilename(), /^wow-forever-backup-\d{4}-\d\d-\d\d\.json$/);
   const buffer = readFileSync(await download.path());
-  const before = await saved();
+  const before = await roster();
 
   await page.click('#btn-reset-open');
   await page.click('#btn-reset-confirm');
@@ -191,14 +294,15 @@ test('backup and restore round trip', async () => {
   const file = { name: 'backup.json', mimeType: 'application/json', buffer };
   await page.setInputFiles('#restore-file', file);
   await page.waitForSelector('#restore-modal:not(.hidden)');
-  assert.match(await page.innerText('#restore-summary'), /Tauren, level 35, 46.5g/);
+  assert.match(await page.innerText('#restore-summary'), /level 35 Tauren Druid, 46.5g/);
+  assert.match(await page.innerText('#restore-detail'), /replaces every character/);
   await page.click('#btn-restore-cancel');
   assert.equal((await saved()).level, 1, 'cancel must not change anything');
 
   await page.setInputFiles('#restore-file', file);
   await page.waitForSelector('#restore-modal:not(.hidden)');
   await page.click('#btn-restore-confirm');
-  assert.deepEqual(await saved(), before);
+  assert.deepEqual(await roster(), before);
   await page.reload();
   assert.match(await dashboard(), /Skinning/);
 });
@@ -211,9 +315,9 @@ test('bad backup files are refused or cleaned up', async () => {
     assert.ok(!(await page.isVisible('#restore-modal')));
     await page.evaluate(() => { document.getElementById('toast-msg').textContent = ''; });
   }
-  const data = { level: 999, currentGold: 'lots', talents: { ferocity: 99, fake: 5 }, build: 'constructor', race: 'toString', questRoute: 'x',
+  const bad = { level: 999, currentGold: 'lots', talents: { ferocity: 99, fake: 5 }, build: 'constructor', race: 'toString', class: '__proto__', id: '"><img>',  questRoute: 'x',
     professions: { primary: [{ id: 'mining', skill: -5, maxCap: '"><img src=x onerror=alert(1)>', note: 7 }] }, extra: 1 };
-  await page.setInputFiles('#restore-file', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'wow-forever-tracker', data })) });
+  await page.setInputFiles('#restore-file', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'wow-forever-tracker', data: { activeId: 9, characters: [bad, null] } })) });
   await page.waitForSelector('#restore-modal:not(.hidden)');
   await page.click('#btn-restore-confirm');
   const state = await saved();
@@ -226,14 +330,33 @@ test('bad backup files are refused or cleaned up', async () => {
   assert.equal(state.extra, undefined);
 });
 
-test('progress saved by the previous version still loads', async () => {
-  await load({ level: 37, xpPercent: 12, currentGold: 41, targetGold: 90, talents: { ferocity: 5 }, goldLog: [{ id: 'a', amount: 3 }], lwSkill: 165 });
+test('a save from the druid-only version becomes the first character', async () => {
+  await store(OLD_KEY, { race: 'skyborne', level: 37, xpPercent: 12, currentGold: 41, targetGold: 90, build: 'tank', talents: { ferocity: 5 }, trainedLevel: 36,
+    lastBackupAt: 1760000000000, lwSkill: 165, questRoute: [{ id: 'mulgore-durotar', checked: true }] });
   await page.click('[data-dash="gold-1"]');
   const state = await saved();
-  assert.equal(state.level, 37);
-  assert.equal(state.currentGold, 42);
-  assert.equal(state.targetGold, 90);
-  assert.equal(state.lwSkill, 165);
+  assert.deepEqual([state.class, state.race, state.level, state.xpPercent, state.currentGold, state.targetGold, state.build, state.trainedLevel, state.lwSkill],
+    ['druid', 'skyborne', 37, 12, 42, 90, 'tank', 36, 165]);
   assert.deepEqual(state.talents, { ferocity: 5 });
-  assert.equal(state.goldLog, undefined);
+  assert.ok(state.questRoute[0].checked);
+  assert.equal((await roster()).lastBackupAt, 1760000000000);
+  assert.ok(await page.evaluate((k) => localStorage.getItem(k), OLD_KEY), 'the old save is kept');
+});
+
+test('a backup from the druid-only version is added next to existing characters', async () => {
+  await load({ name: 'Moo', class: 'warrior', race: 'orc', level: 12 });
+  const old = { app: 'wow-forever-tracker', version: 1, data: { race: 'tauren', level: 35, currentGold: 46, talents: { ferocity: 5 } } };
+  await page.setInputFiles('#restore-file', { name: 'old.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(old)) });
+  await page.waitForSelector('#restore-modal:not(.hidden)');
+  assert.match(await page.innerText('#restore-detail'), /keeps the ones you have/);
+  await page.click('#btn-restore-confirm');
+  assert.deepEqual((await roster()).characters.map((c) => [c.class, c.level]), [['warrior', 12], ['druid', 35]]);
+  assert.equal((await saved()).class, 'druid');
+});
+
+test('the leather panel only shows for leatherworkers', async () => {
+  await page.click('#tab-professions');
+  assert.ok(!(await page.isVisible('#lw-panel')));
+  await page.click('[data-prof-active="leatherworking"]');
+  assert.ok(await page.isVisible('#lw-panel'));
 });
