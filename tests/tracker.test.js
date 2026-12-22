@@ -136,6 +136,31 @@ test('dashboard advice follows the level', async () => {
   assert.equal((await saved()).currentGold, 5);
 });
 
+test('race changes the start zone, class quests and racials', async () => {
+  await setLevel(10);
+  let text = await dashboard();
+  assert.match(text, /Mulgore \/ Durotar \(Lv 1–12\)/);
+  assert.match(text, /War Stomp/);
+
+  await page.selectOption('#race-select', 'skyborne');
+  text = await dashboard();
+  assert.match(text, /Zephras Isle \(Lv 1–12\)/);
+  assert.match(text, /The Great Ursera Spirit/);
+  assert.match(text, /Wind Blessed/);
+  assert.doesNotMatch(text, /War Stomp|Mulgore \/ Durotar/);
+  await page.click('#tab-questing');
+  assert.match(await page.innerText('#quest-route-list'), /Zephras Isle/);
+
+  await page.reload();
+  assert.equal(await page.inputValue('#race-select'), 'skyborne');
+  assert.match(await dashboard(), /Zephras Isle/);
+
+  await page.click('#btn-reset-open');
+  await page.click('#btn-reset-confirm');
+  assert.equal(await page.inputValue('#race-select'), 'tauren');
+  assert.match(await dashboard(), /Mulgore \/ Durotar/);
+});
+
 test('route and roadmap mark the current step', async () => {
   await setLevel(35);
   await page.click('#tab-questing');
@@ -152,7 +177,7 @@ test('every level from 1 to 60 renders', async () => {
 });
 
 test('backup and restore round trip', async () => {
-  await load({ level: 35, currentGold: 46.5, build: 'tank', talents: { ferocity: 5 }, questRoute: [{ id: 'desolace', checked: true }],
+  await load({ race: 'tauren', level: 35, currentGold: 46.5, build: 'tank', talents: { ferocity: 5 }, questRoute: [{ id: 'desolace', checked: true }],
     professions: { primary: [{ id: 'skinning', active: true, skill: 180, maxCap: 225, note: '<b>Kodos</b>' }], secondary: [] } });
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#btn-backup')]);
   assert.match(download.suggestedFilename(), /^wow-forever-backup-\d{4}-\d\d-\d\d\.json$/);
@@ -166,7 +191,7 @@ test('backup and restore round trip', async () => {
   const file = { name: 'backup.json', mimeType: 'application/json', buffer };
   await page.setInputFiles('#restore-file', file);
   await page.waitForSelector('#restore-modal:not(.hidden)');
-  assert.match(await page.innerText('#restore-summary'), /Level 35, 46.5g/);
+  assert.match(await page.innerText('#restore-summary'), /Tauren, level 35, 46.5g/);
   await page.click('#btn-restore-cancel');
   assert.equal((await saved()).level, 1, 'cancel must not change anything');
 
@@ -186,7 +211,7 @@ test('bad backup files are refused or cleaned up', async () => {
     assert.ok(!(await page.isVisible('#restore-modal')));
     await page.evaluate(() => { document.getElementById('toast-msg').textContent = ''; });
   }
-  const data = { level: 999, currentGold: 'lots', talents: { ferocity: 99, fake: 5 }, build: 'constructor', questRoute: 'x',
+  const data = { level: 999, currentGold: 'lots', talents: { ferocity: 99, fake: 5 }, build: 'constructor', race: 'toString', questRoute: 'x',
     professions: { primary: [{ id: 'mining', skill: -5, maxCap: '"><img src=x onerror=alert(1)>', note: 7 }] }, extra: 1 };
   await page.setInputFiles('#restore-file', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'wow-forever-tracker', data })) });
   await page.waitForSelector('#restore-modal:not(.hidden)');
@@ -196,6 +221,7 @@ test('bad backup files are refused or cleaned up', async () => {
   assert.equal(state.currentGold, 0);
   assert.deepEqual(state.talents, { ferocity: 5 });
   assert.equal(state.build, 'solo');
+  assert.equal(state.race, 'tauren');
   assert.equal(state.professions.primary.find((p) => p.id === 'mining').maxCap, 75);
   assert.equal(state.extra, undefined);
 });

@@ -170,6 +170,11 @@
               </span>
             </div>
             <p class="text-sm sm:text-base text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <label for="race-select" class="sr-only">Race</label>
+              <select id="race-select"
+                class="text-sm font-semibold bg-slatecard border border-slate-600 rounded-lg px-2 py-1 text-slate-100 focus:outline-none focus:border-gold-400 cursor-pointer">
+                <!-- Options rendered from RACES -->
+              </select>
               <span class="font-semibold text-druid-400">Feral Druid</span>
             </p>
             <p class="text-xs text-slate-400">
@@ -756,6 +761,7 @@
       const STORAGE_KEY = 'wow_forever_druid_tracker_v2';
 
       const DEFAULT_STATE = {
+        race: 'tauren',
         level: 1,
         xpPercent: 0,
         currentGold: 0,
@@ -1028,6 +1034,44 @@
         { range: 'Lv 56–60', name: 'Heart of the Wild', tree: 'Resto', pts: '5/5' }
       ];
 
+      // Horde races that can be druids. classQuests holds the quest steps that differ by race.
+      const RACES = {
+        tauren: {
+          name: 'Tauren',
+          startZone: {
+            label: 'Mulgore / Durotar (Lv 1–12)',
+            note: 'Starting zone hubs (Bloodhoof Village / Razor Hill) & Druid Bear Form quest at Lv 10'
+          },
+          classQuests: {
+            10: 'Bear Form and Teleport: Moonglade: ask a druid trainer for Heeding the Call, which leads to Thunder Bluff and Moonglade.',
+            20: 'Cat Form: starts in Thunder Bluff, then continues in Moonglade.'
+          },
+          racials: [
+            { name: 'War Stomp', kind: 'Active, 90 sec cooldown', desc: 'Stuns up to 5 enemies within 8 yards for 2 sec. Works in druid forms.' },
+            { name: 'Cultivation', kind: 'Active, 15 min cooldown', desc: 'Grows a copy of a nearby herb that anyone can pick, even without Herbalism.' },
+            { name: 'Plainsrunning', kind: 'Passive', desc: 'Run speed builds by 2% at a time while you keep moving, up to 60%. Stopping or taking damage lowers it.' },
+            { name: 'Endurance', kind: 'Passive', desc: 'Increases total health by 5%.' }
+          ]
+        },
+        skyborne: {
+          name: 'Skyborne (Windshaper)',
+          startZone: {
+            label: 'Zephras Isle (Lv 1–12)',
+            note: 'Start in Thendal Village, do the Bear Form quest on the island at Lv 10, then take the skyship to Mulgore'
+          },
+          classQuests: {
+            10: 'Bear Form: The Great Ursera Spirit, from Lotheluum Starbreeze in Valanaar on Zephras Isle. Teleport: Moonglade: the quest Moonglade, from Turak Runetotem in Thunder Bluff.',
+            20: 'Cat Form: the whole quest is in Moonglade.'
+          },
+          racials: [
+            { name: 'Skysight', kind: 'Active', desc: 'Increases movement speed by 15%. Used near an elemental convergence, the bonus doubles for an hour.' },
+            { name: 'Walk on Air', kind: 'Active, 90 sec cooldown', desc: 'Glide down from heights for 10 sec. Works in druid forms.' },
+            { name: 'Wind Blessed', kind: 'Passive', desc: 'Increases melee, ranged and spell haste by 2%.' },
+            { name: 'Elemental Insight', kind: 'Passive', desc: 'Increases damage against Elementals by 5%.' }
+          ]
+        }
+      };
+
       const BUILDS = {
         solo: { name: 'Cat Leveling / DPS', preset: SOLO_LEVELING_PRESET },
         tank: { name: 'Feral Tanking / Bear', preset: FERAL_TANK_PRESET },
@@ -1040,7 +1084,7 @@
         4: ["Moonfire", "Rejuvenation"],
         6: ["Thorns", "Wrath 2"],
         8: ["Entangling Roots", "Healing Touch 2"],
-        10: ["Bear Form (quest)", "Growl (quest)", "Maul (quest)", "Demoralizing Roar", "Nature's Grasp", "Teleport: Moonglade", "Mark of the Wild 2", "Moonfire 2", "Rejuvenation 2"],
+        10: ["Bear Form (quest)", "Growl (quest)", "Maul (quest)", "Demoralizing Roar", "Nature's Grasp", "Teleport: Moonglade (quest)", "Mark of the Wild 2", "Moonfire 2", "Rejuvenation 2"],
         12: ["Enrage", "Regrowth", "Revive"],
         14: ["Bash", "Cure Poison (quest)", "Healing Touch 3", "Thorns 2", "Wrath 3"],
         16: ["Aquatic Form (quest)", "Swipe", "Moonfire 3", "Rejuvenation 3"],
@@ -1098,6 +1142,7 @@
         const out = clone(DEFAULT_STATE);
         const byId = (list) => new Map((Array.isArray(list) ? list : []).filter((x) => x && x.id).map((x) => [x.id, x]));
 
+        out.race = Object.hasOwn(RACES, src.race) ? src.race : out.race;
         out.level = Math.round(toNumber(src.level, 1, 60, out.level));
         out.xpPercent = toNumber(src.xpPercent, 0, 100, out.xpPercent);
         out.currentGold = toNumber(src.currentGold, 0, 1e6, out.currentGold);
@@ -1131,7 +1176,13 @@
           const rank = Math.round(toNumber(src.talents?.[talent.id], 0, talent.max, 0));
           if (rank > 0) out.talents[talent.id] = rank;
         }));
+        applyRace(out);
         return out;
+      }
+
+      // The first stop on the route depends on where the race starts
+      function applyRace(target) {
+        Object.assign(target.questRoute.find((z) => z.id === 'mulgore-durotar'), RACES[target.race].startZone);
       }
 
       function loadState() {
@@ -1180,6 +1231,7 @@
         state.level = lvl;
         state.xpPercent = xp;
 
+        document.getElementById('race-select').value = state.race;
         document.getElementById('level-slider').value = lvl;
         document.getElementById('level-input').value = lvl;
         document.getElementById('badge-level').textContent = `Lvl ${lvl}`;
@@ -1978,7 +2030,9 @@
 
         // Trainer
         const { due, next: nextVisit } = getTrainingStatus();
-        const listOf = (l) => `<ul class="flex flex-wrap gap-1.5">${formatTraining(getTraining(l))}</ul>`;
+        const race = RACES[state.race];
+        const listOf = (l) => `<ul class="flex flex-wrap gap-1.5">${formatTraining(getTraining(l))}</ul>` +
+          (race.classQuests[l] ? small(escapeHtml(race.classQuests[l])) : '');
         const training = (due.length
           ? big('Ready to learn now') + due.map((l) => (due.length > 1 ? small(`Level ${l}`) : '') + listOf(l)).join('') + btn('trained', 'Mark all as learned')
           : big('You are up to date')) +
@@ -1987,19 +2041,26 @@
         // Professions
         const active = [...state.professions.primary, ...state.professions.secondary].filter((p) => p.active);
         const profs = active.length
-          ? `<ul class="grid grid-cols-1 md:grid-cols-2 gap-2">${active.map((p) => `
+          ? `<ul class="space-y-2">${active.map((p) => `
               <li class="bg-obsidian/60 border border-slate-800 rounded-lg px-3 py-2">
                 <div class="flex justify-between gap-2 text-sm font-semibold"><span class="text-slate-100">${escapeHtml(p.name)}</span><span class="text-druid-400">${p.skill} / ${p.maxCap}</span></div>
                 <div class="text-[11px] text-slate-400">Next: ${escapeHtml(getNextSkillUpText(p))}</div>
               </li>`).join('')}</ul>`
           : small('Tick the professions you have learned to see your next skill-ups here.');
 
+        const racials = `<ul class="space-y-2.5">${race.racials.map((x) => `
+          <li>
+            <div class="text-sm font-semibold text-slate-100">${escapeHtml(x.name)} <span class="text-[11px] font-medium text-slate-400">${escapeHtml(x.kind)}</span></div>
+            <div class="text-xs text-slate-400 leading-relaxed">${escapeHtml(x.desc)}</div>
+          </li>`).join('')}</ul>`;
+
         const html =
           dashCard('Talents', 'text-druid-400', talents, 'talents', 'Open talent build') +
           dashCard('Where to quest', 'text-druid-400', quest, 'questing', 'Open questing route') +
           dashCard('Trainer', 'text-sky-300', training) +
           dashCard('Mount fund', 'text-gold-400', fund, 'gold', 'Open mount &amp; spells') +
-          `<div class="md:col-span-2">${dashCard('Active professions', 'text-amber-300', profs, 'professions', 'Open professions')}</div>`;
+          dashCard(`${escapeHtml(race.name)} racials`, 'text-gold-400', racials) +
+          dashCard('Active professions', 'text-amber-300', profs, 'professions', 'Open professions');
         // Redraw only on a real change: replacing a button mid-click would lose the click
         if (html !== dashboardHtml) {
           const focused = el.contains(document.activeElement) ? document.activeElement.dataset.dash : null;
@@ -2090,6 +2151,17 @@
         activeRoadmap = 'tank';
         updateRoadmapTabs();
         renderTalents();
+      });
+
+      // Race
+      const raceSelect = document.getElementById('race-select');
+      raceSelect.innerHTML = Object.entries(RACES)
+        .map(([id, race]) => `<option value="${id}">${escapeHtml(race.name)}</option>`).join('');
+      raceSelect.addEventListener('change', (e) => {
+        state.race = e.target.value;
+        applyRace(state);
+        saveState(`Race set to ${RACES[state.race].name}`);
+        renderQuestRoute();
       });
 
       // Level & XP
@@ -2229,7 +2301,7 @@
           pendingRestore = normalizeState(backup.data);
           const saved = new Date(backup.savedAt);
           const when = Number.isNaN(saved.getTime()) ? '' : `, saved ${saved.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`;
-          document.getElementById('restore-summary').textContent = `Level ${pendingRestore.level}, ${formatGold(pendingRestore.currentGold)}${when}`;
+          document.getElementById('restore-summary').textContent = `${RACES[pendingRestore.race].name}, level ${pendingRestore.level}, ${formatGold(pendingRestore.currentGold)}${when}`;
           toggleRestoreModal(true);
           document.getElementById('btn-restore-cancel').focus();
         } catch (err) {
