@@ -661,7 +661,8 @@
     </div>
   </div>
 
-  <script src="data/wow-data.js"></script>
+  <!-- Change ?v= whenever the data file changes, so browsers fetch the new copy (npm test prints the value) -->
+  <script src="data/wow-data.js?v=6ff0b742f2"></script>
   <script>
     (function () {
       const STORAGE_KEY = 'wow_forever_tracker_v3';

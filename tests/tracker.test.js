@@ -1,5 +1,6 @@
 import { test, before, after, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
@@ -13,9 +14,10 @@ const read = (path) => readFileSync(new globalThis.URL(path, import.meta.url), '
 const html = read('../index.html')
   .replace('<script src="https://cdn.tailwindcss.com"></script>', '<script>window.tailwind = {};</script>')
   .replace('</head>', '<style>.hidden { display: none; }</style></head>');
+const dataVersion = createHash('sha256').update(read('../data/wow-data.js')).digest('hex').slice(0, 10);
 const FILES = {
   [URL]: { body: html, contentType: 'text/html' },
-  [`${URL}data/wow-data.js`]: { body: read('../data/wow-data.js'), contentType: 'text/javascript' }
+  [`${URL}data/wow-data.js?v=${dataVersion}`]: { body: read('../data/wow-data.js'), contentType: 'text/javascript' }
 };
 
 let browser;
@@ -67,6 +69,10 @@ const setLevel = async (level) => {
   await page.dispatchEvent('#level-input', 'change');
 };
 const dashboard = () => page.innerText('#dashboard-cards');
+
+test('the page asks for the current data file', () => {
+  assert.ok(html.includes(`data/wow-data.js?v=${dataVersion}`), `index.html should load data/wow-data.js?v=${dataVersion}`);
+});
 
 test('every tab opens', async () => {
   for (const tab of ['gold', 'questing', 'rotations', 'professions', 'talents', 'dashboard']) {
