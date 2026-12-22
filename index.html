@@ -149,6 +149,19 @@
     .talent-locked {
       color: #64748b;
     }
+    /* All Characters: a table on wide screens, one block per character on phones */
+    .roster-table { width: 100%; border-collapse: collapse; }
+    .roster-table th, .roster-table td { padding: 10px 8px; text-align: left; vertical-align: top; }
+    .roster-table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .roster-table tbody tr { border-top: 1px solid #1e293b; }
+    @media (max-width: 767px) {
+      .roster-table thead { display: none; }
+      .roster-table tr { display: block; padding: 10px 0; }
+      .roster-table td { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+      .roster-table td.num { text-align: left; white-space: normal; }
+      .roster-table td::before { content: attr(data-label); color: #94a3b8; flex-shrink: 0; }
+      .roster-table td:first-child::before { content: none; }
+    }
   </style>
 </head>
 <body class="text-slate-100 font-sans antialiased min-h-screen pb-12">
@@ -194,7 +207,7 @@
                 class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slatecard hover:bg-slate-700 border border-gold-500/50 text-gold-300 transition cursor-pointer">Import from game</button>
             </div>
             <p class="text-xs text-slate-400">
-              Goal: Level 40 Mount &amp; Spells • Auto-saved in this browser • <span id="last-backup">No backup yet</span>
+              Auto-saved in this browser • <span id="last-backup">No backup yet</span>
             </p>
           </div>
         </div>
@@ -265,6 +278,10 @@
         class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-gold-500 text-obsidian shadow">
         Dashboard
       </button>
+      <button id="tab-characters" type="button" data-tab="characters"
+        class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-gold-500/50 hover:text-gold-300">
+        All Characters
+      </button>
       <button id="tab-gold" type="button" data-tab="gold"
         class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-gold-500/50 hover:text-gold-300">
         Mount &amp; Spells
@@ -300,6 +317,11 @@
       </div>
     </main>
 
+    <!-- ALL CHARACTERS VIEW -->
+    <section id="view-characters" class="hidden space-y-5">
+      <!-- Rendered dynamically by renderCharacters() -->
+    </section>
+
     <!-- MOUNT & SPELLS FUND VIEW -->
     <section id="view-gold" class="hidden max-w-4xl mx-auto">
       <div class="wow-card rounded-2xl p-5 sm:p-6 space-y-4">
@@ -312,8 +334,8 @@
               </svg>
             </div>
             <div>
-              <h2 class="font-fantasy text-lg sm:text-xl font-bold text-gold-400">Level 40 Mount &amp; Spells Fund</h2>
-              <p class="text-xs text-slate-400">Save for riding skill, mount, and rank-up spells</p>
+              <h2 class="font-fantasy text-lg sm:text-xl font-bold text-gold-400">Mount &amp; Spells Fund</h2>
+              <p id="fund-goal" class="text-xs text-slate-400"></p>
             </div>
           </div>
           <span id="gold-percent-badge" class="px-3 py-1 rounded-full text-sm font-bold bg-gold-500/20 text-gold-400 border border-gold-500/40">
@@ -339,13 +361,17 @@
           </div>
 
           <div class="bg-obsidian/60 rounded-xl p-4 border border-slate-700/60 space-y-2">
-            <label for="target-gold" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Target Gold (Mount + Spells)</label>
-            <div class="flex items-center gap-2">
-              <input id="target-gold" type="number" step="1" min="1" value="100"
-                class="w-full px-3 py-2 text-2xl font-bold bg-slatecard border border-slate-600 rounded-lg text-slate-100 focus:outline-none focus:border-gold-400" />
-              <span class="text-xl font-bold text-slate-400">g</span>
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">What You Need</div>
+            <dl id="fund-costs" class="text-sm space-y-1"></dl>
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <label for="extra-gold">Extra to save (spells, bags):</label>
+              <div class="flex items-center gap-1">
+                <input id="extra-gold" type="number" step="1" min="0" value="0"
+                  class="w-16 px-1.5 py-0.5 text-right bg-slatecard border border-slate-600 rounded text-gold-300 font-semibold focus:outline-none focus:border-gold-400" />
+                <span class="text-gold-400">g</span>
+              </div>
             </div>
-            <div class="flex items-center justify-between text-xs text-slate-400 pt-2">
+            <div class="flex items-center justify-between text-xs text-slate-400">
               <label for="avg-session-gold">Avg gold / farming session:</label>
               <div class="flex items-center gap-1">
                 <input id="avg-session-gold" type="number" step="0.5" min="0.5" value="8"
@@ -354,6 +380,27 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- Riding, discount and shared gold -->
+        <div class="bg-obsidian/60 rounded-xl p-4 border border-slate-700/60 space-y-3 text-sm text-slate-300">
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="riding-rank" class="font-semibold">Riding learned</label>
+            <select id="riding-rank" class="max-w-full bg-slatecard border border-slate-600 rounded-md px-2 py-1 text-slate-100 cursor-pointer">
+              <option value="0">None yet</option>
+              <option value="1">Apprentice (60% speed)</option>
+              <option value="2">Journeyman (100% speed)</option>
+            </select>
+          </div>
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input id="riding-honored" type="checkbox" class="mt-1 w-4 h-4 cursor-pointer" />
+            <span id="riding-honored-text"></span>
+          </label>
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input id="share-gold" type="checkbox" class="mt-1 w-4 h-4 cursor-pointer" />
+            <span id="share-gold-text"></span>
+          </label>
+          <p id="riding-where" class="text-xs text-slate-400 leading-relaxed"></p>
         </div>
 
         <!-- Visual Progress Bar & Stats -->
@@ -471,7 +518,7 @@
         <label class="flex items-center justify-between gap-3 bg-horde-900/25 border border-horde-500/30 rounded-xl p-3 cursor-pointer">
           <div class="space-y-0.5">
             <div class="text-sm font-semibold text-red-200">Pause skill-ups for mount gold</div>
-            <div class="text-[11px] text-slate-400">Prioritize vendoring / selling hides &amp; leather until 100g is reached</div>
+            <div class="text-[11px] text-slate-400">Prioritize vendoring / selling hides &amp; leather until your mount fund is full</div>
           </div>
           <div class="relative inline-flex items-center">
             <input id="lw-pause-toggle" type="checkbox" class="sr-only peer" />
@@ -694,7 +741,7 @@
       <div id="import-review" class="hidden space-y-3">
         <p id="import-when" class="text-sm text-slate-300"></p>
         <div id="import-list" class="space-y-2 overflow-y-auto pr-1" style="max-height: 50vh"></div>
-        <p class="text-xs text-slate-400">Talents, learned spells, finished zones, notes and gold goals stay as they are.</p>
+        <p class="text-xs text-slate-400">Talents, learned spells, finished zones, notes, riding skill and extra savings stay as they are.</p>
       </div>
 
       <p id="import-error" role="alert" class="hidden text-sm font-semibold text-red-300"></p>
@@ -732,12 +779,36 @@
         alliance: ['Stormwind', 'Ironforge', 'Darnassus']
       };
 
+      // Riding prices in gold. The first mount of each speed is free with the training.
+      const RIDING = [
+        { name: 'Apprentice Riding', level: 40, cost: 100, speed: '60%', extraMount: 20 },
+        { name: 'Journeyman Riding', level: 60, cost: 1000, speed: '100%', extraMount: 200 }
+      ];
+      const HONORED_DISCOUNT = 0.1;
+      const FREE_RIDING = ['paladin', 'warlock']; // their mount quests teach riding
+      // Trainer, and the reputation (name and game id) that gives the discount. Skyborne always get it.
+      const RIDING_TRAINERS = {
+        human: { npc: 'Randal Hunter', place: 'Eastvale Logging Camp, Elwynn Forest', rep: 'Stormwind', repId: 72 },
+        dwarf: { npc: 'Ultham Ironhorn', place: 'Amberstill Ranch, Dun Morogh', rep: 'Ironforge', repId: 47 },
+        'night-elf': { npc: 'Jartsam', place: 'Darnassus', rep: 'Darnassus', repId: 69 },
+        gnome: { npc: 'Binjy Featherwhistle', place: 'Dun Morogh', rep: 'Gnomeregan Exiles', repId: 54 },
+        orc: { npc: 'Kildar', place: 'Valley of Honor, Orgrimmar', rep: 'Orgrimmar', repId: 76 },
+        undead: { npc: 'Velma Warnam', place: 'Brill, Tirisfal Glades', rep: 'Undercity', repId: 68 },
+        tauren: { npc: 'Kar Stormsinger', place: 'Bloodhoof Village, Mulgore', rep: 'Thunder Bluff', repId: 81 },
+        troll: { npc: "Xar'Ti", place: "Sen'jin Village, Durotar", rep: 'Darkspear Trolls', repId: 530 },
+        skyborne: { npc: 'Genn Fairweather', place: 'Zephras Isle' },
+        'skyborne-alliance': { npc: 'Genn Fairweather', place: 'Zephras Isle' }
+      };
+
       // Progress a new character starts with. Class, race and route are added by newCharacter().
       const DEFAULT_PROGRESS = {
         level: 1,
         xpPercent: 0,
         currentGold: 0,
-        targetGold: 100,
+        extraGold: 0,
+        ridingRank: 0,
+        honored: false,
+        rested: null, // % of a level, as of the last import
         avgSessionGold: 8,
         lwSkill: 0,
         lwPauseSkillups: false,
@@ -804,7 +875,11 @@
         out.level = Math.round(toNumber(src.level, 1, 60, out.level));
         out.xpPercent = toNumber(src.xpPercent, 0, 100, out.xpPercent);
         out.currentGold = toNumber(src.currentGold, 0, 1e6, out.currentGold);
-        out.targetGold = toNumber(src.targetGold, 1, 1e6, out.targetGold);
+        // Older saves had one target for everything, with riding counted as 100g
+        out.extraGold = toNumber(src.extraGold ?? Math.max(0, (Number(src.targetGold) || 0) - RIDING[0].cost), 0, 1e6, 0);
+        out.ridingRank = Math.round(toNumber(src.ridingRank, 0, RIDING.length, 0));
+        out.honored = !!src.honored;
+        out.rested = Number.isFinite(src.rested) ? toNumber(src.rested, 0, 150, 0) : null;
         out.avgSessionGold = toNumber(src.avgSessionGold, 0.5, 1e6, out.avgSessionGold);
         out.lwSkill = Math.round(toNumber(src.lwSkill, 0, 300, out.lwSkill));
         out.lwPauseSkillups = !!src.lwPauseSkillups;
@@ -885,6 +960,7 @@
         return {
           activeId: ids.has(input?.activeId) ? input.activeId : characters[0].id,
           lastBackupAt: toNumber(input?.lastBackupAt, 0, 8.64e15, 0),
+          shareGold: input?.shareGold !== false,
           characters
         };
       }
@@ -909,6 +985,7 @@
 
       function saveState(msg) {
         renderDashboard();
+        renderCharacters();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
           if (msg) showToast(msg);
@@ -961,15 +1038,13 @@
         document.getElementById('xp-input').value = xp;
         document.getElementById('xp-bar').style.width = `${xp}%`;
 
-        const to40 = document.getElementById('levels-to-40');
-        if (lvl < 40) {
-          const diff = 40 - lvl;
-          to40.textContent = `${diff} level${diff === 1 ? '' : 's'} remaining to Level 40 Mount`;
-          to40.className = 'text-[11px] text-emerald-300/90 font-medium pt-0.5';
-        } else {
-          to40.textContent = 'Level 40 reached! Ready for riding & mount!';
-          to40.className = 'text-[11px] text-gold-400 font-semibold pt-0.5';
-        }
+        const nextRide = RIDING[state.ridingRank];
+        const diff = nextRide ? nextRide.level - lvl : 0;
+        const rideText = document.getElementById('levels-to-40');
+        rideText.textContent = !nextRide ? 'All riding learned'
+          : diff > 0 ? `${diff} level${diff === 1 ? '' : 's'} remaining to Level ${nextRide.level} Mount`
+            : `Level ${nextRide.level} reached! Ready for ${nextRide.name}`;
+        rideText.className = `text-[11px] pt-0.5 ${diff > 0 ? 'text-emerald-300/90 font-medium' : 'text-gold-400 font-semibold'}`;
         renderTalentsSummary();
       }
 
@@ -1260,6 +1335,7 @@
         activeTab = tab;
         const views = {
           dashboard: document.getElementById('view-dashboard'),
+          characters: document.getElementById('view-characters'),
           gold: document.getElementById('view-gold'),
           questing: document.getElementById('view-questing'),
           rotations: document.getElementById('view-rotations'),
@@ -1268,6 +1344,7 @@
         };
         const btns = {
           dashboard: document.getElementById('tab-dashboard'),
+          characters: document.getElementById('tab-characters'),
           gold: document.getElementById('tab-gold'),
           questing: document.getElementById('tab-questing'),
           rotations: document.getElementById('tab-rotations'),
@@ -1278,6 +1355,7 @@
         Object.values(views).forEach((el) => el && el.classList.add('hidden'));
 
         btns.dashboard.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-gold-500/50 hover:text-gold-300';
+        btns.characters.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-gold-500/50 hover:text-gold-300';
         btns.gold.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-gold-500/50 hover:text-gold-300';
         btns.questing.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-druid-500/60 hover:text-druid-300';
         btns.rotations.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-sky-500/60 hover:text-sky-300';
@@ -1294,31 +1372,158 @@
         if (tab === 'talents') renderTalents();
         if (tab === 'professions') renderAllProfessions();
         if (tab === 'gold') renderGold();
+        if (tab === 'characters') renderCharacters();
         if (tab === 'questing') renderQuestRoute();
       }
 
+      const round2 = (n) => Math.round(n * 100) / 100;
+      const goldExact = (n) => `${round2(n)}g`;
+      const factionOf = (c) => RACES[c.race].faction;
+      const hasDiscount = (c) => !RIDING_TRAINERS[c.race].rep || c.honored;
+
+      // What a character is saving for: the next riding skill plus anything extra
+      function getFund(c = state) {
+        const ride = RIDING[c.ridingRank] || null;
+        const free = FREE_RIDING.includes(c.class);
+        const cost = !ride || free ? 0 : round2(ride.cost * (hasDiscount(c) ? 1 - HONORED_DISCOUNT : 1));
+        const others = roster.characters.filter((o) => o.id !== c.id && factionOf(o) === factionOf(c));
+        const othersGold = round2(others.reduce((sum, o) => sum + o.currentGold, 0));
+        const saved = round2(c.currentGold + (roster.shareGold ? othersGold : 0));
+        const target = round2(cost + c.extraGold);
+        const left = Math.max(0, round2(target - saved));
+        return {
+          ride, free, cost, others, othersGold, saved, target, left,
+          pct: target > 0 ? Math.min(100, (saved / target) * 100) : 100,
+          sessions: Math.ceil(left / c.avgSessionGold)
+        };
+      }
+
+      function whereToRide(c = state) {
+        const { ride, free } = getFund(c);
+        if (!ride) return 'You know every riding skill.';
+        const extra = `Every other ${ride.speed} mount costs ${ride.extraMount}g.`;
+        if (free) return `Your class mount quest at level ${ride.level} gives you the mount and the riding skill. ${extra}`;
+        const { npc, place } = RIDING_TRAINERS[c.race];
+        return `Learn it from ${npc}, ${place}. Your first ${ride.speed} mount is free from the mount vendor nearby. ${extra}`;
+      }
+
       function renderGold() {
-        const current = Math.max(0, Number(state.currentGold) || 0);
-        const target = Math.max(1, Number(state.targetGold) || 100);
-        const avg = Math.max(0.5, Number(state.avgSessionGold) || 8);
+        const fund = getFund();
+        const { ride } = fund;
+        document.getElementById('current-gold').value = state.currentGold;
+        document.getElementById('extra-gold').value = state.extraGold;
+        document.getElementById('avg-session-gold').value = state.avgSessionGold;
+        document.getElementById('riding-rank').value = state.ridingRank;
 
-        document.getElementById('current-gold').value = current;
-        document.getElementById('target-gold').value = target;
-        document.getElementById('avg-session-gold').value = avg;
+        document.getElementById('fund-goal').textContent = ride
+          ? `Next: ${ride.name} at level ${ride.level}, ${ride.speed} mount speed` : 'All riding learned';
+        const row = (label, value) => `<div class="flex justify-between gap-3"><dt class="text-slate-300">${label}</dt><dd class="font-semibold text-slate-100">${value}</dd></div>`;
+        document.getElementById('fund-costs').innerHTML = (ride
+          ? row(ride.name + (!fund.free && hasDiscount(state) ? ' (10% off)' : ''), fund.free ? 'Free' : goldExact(fund.cost)) + row('First mount', 'Free')
+          : '') + row('Total with extras', `<span id="target-gold" class="text-gold-400 text-lg font-bold">${goldExact(fund.target)}</span>`);
 
-        const pct = Math.min(100, (current / target) * 100);
-        const remaining = Math.max(0, target - current);
-        const sessions = remaining === 0 ? 0 : Math.ceil(remaining / avg);
+        const { rep } = RIDING_TRAINERS[state.race];
+        const honored = document.getElementById('riding-honored');
+        honored.checked = hasDiscount(state);
+        honored.disabled = !rep || fund.free;
+        document.getElementById('riding-honored-text').textContent = fund.free ? 'Riding is free for your class, so no discount is needed'
+          : rep ? `Honored with ${rep}: 10% off riding` : 'Skyborne always get 10% off riding';
+        document.getElementById('share-gold').checked = roster.shareGold;
+        document.getElementById('share-gold-text').textContent = `Count gold on all my ${FACTIONS[factionOf(state)]} characters` +
+          (fund.others.length ? ` (${goldExact(fund.othersGold)} on ${fund.others.length} other${fund.others.length === 1 ? '' : 's'})` : ' (no others yet)');
+        document.getElementById('riding-where').textContent = whereToRide();
 
-        document.getElementById('gold-percent-badge').textContent = `${pct.toFixed(1)}% Saved`;
+        document.getElementById('gold-percent-badge').textContent = `${fund.pct.toFixed(1)}% Saved`;
         const bar = document.getElementById('gold-progress-bar');
-        bar.style.width = `${pct}%`;
-        bar.textContent = pct >= 14 ? `${Math.round(pct)}%` : '';
+        bar.style.width = `${fund.pct}%`;
+        bar.textContent = fund.pct >= 14 ? `${Math.round(fund.pct)}%` : '';
 
-        document.getElementById('stat-gold-saved').textContent = formatGold(current);
-        document.getElementById('stat-gold-remaining').textContent = formatGold(remaining);
+        document.getElementById('stat-gold-saved').textContent = goldExact(fund.saved);
+        document.getElementById('stat-gold-remaining').textContent = goldExact(fund.left);
         document.getElementById('stat-sessions-left').textContent =
-          remaining === 0 ? 'Done!' : `${sessions} loop${sessions === 1 ? '' : 's'}`;
+          fund.left === 0 ? 'Done!' : `${fund.sessions} loop${fund.sessions === 1 ? '' : 's'}`;
+      }
+
+      /* ---------- ALL CHARACTERS ---------- */
+
+      let rosterSort = 'level';
+      let charactersHtml = '';
+
+      function renderCharacters() {
+        if (activeTab !== 'characters') return;
+        const all = [...roster.characters];
+        const byLevel = (a, b) => b.level - a.level || b.xpPercent - a.xpPercent;
+        const byName = (a, b) => characterName(a).localeCompare(characterName(b));
+        all.sort({ level: byLevel, gold: (a, b) => b.currentGold - a.currentGold || byLevel(a, b), name: byName }[rosterSort]);
+        const sum = (list) => goldExact(list.reduce((total, c) => total + c.currentGold, 0));
+        const known = (c) => [...c.professions.primary, ...c.professions.secondary].filter((p) => p.active);
+
+        const stat = (label, value) => `<div class="bg-obsidian/60 rounded-xl p-3 border border-slate-800"><div class="text-xs text-slate-400">${label}</div><div class="text-lg font-bold text-gold-400">${value}</div></div>`;
+        const stats = stat('All gold', sum(all)) +
+          Object.keys(FACTIONS).filter((f) => all.some((c) => factionOf(c) === f)).map((f) => stat(`${FACTIONS[f]} gold`, sum(all.filter((c) => factionOf(c) === f)))).join('') +
+          stat('Characters', all.length);
+
+        const riding = (c) => {
+          if (c.ridingRank) return `${RIDING[c.ridingRank - 1].speed} mount`;
+          return c.level >= RIDING[0].level ? 'Can learn now' : `At level ${RIDING[0].level}`;
+        };
+        const rows = all.map((c) => `
+          <tr>
+            <td>
+              <div class="min-w-0">
+                <button type="button" data-open-character="${escapeHtml(c.id)}" class="text-left text-sm font-semibold text-slate-100 underline decoration-slate-600 underline-offset-4 hover:text-gold-300 cursor-pointer">${escapeHtml(characterName(c))}</button>
+                <div class="text-xs" style="color:${CLASSES[c.class].color}">${escapeHtml(describe(c))}</div>
+              </div>
+              ${c.id === state.id ? '<span class="md:hidden text-xs text-gold-300">Selected</span>' : ''}
+            </td>
+            <td class="num" data-label="Level"><span><strong class="text-slate-100">${c.level}</strong>${c.level < 60 ? ` <span class="text-xs text-slate-400">${Math.round(c.xpPercent)}% XP</span>` : ''}</span></td>
+            <td class="num" data-label="Rested XP">${c.rested === null || c.level >= 60 ? '<span class="text-slate-500">–</span>' : `<span>${Math.round(c.rested)}%</span>`}</td>
+            <td class="num" data-label="Gold"><span class="text-gold-300 font-semibold">${goldExact(c.currentGold)}</span></td>
+            <td data-label="Riding"><span>${riding(c)}</span></td>
+            <td data-label="Professions"><span class="text-right md:text-left">${known(c).map((p) => `<span class="whitespace-nowrap">${escapeHtml(p.name)} ${p.skill}</span>`).join(', ') || '<span class="text-slate-500">None added</span>'}</span></td>
+          </tr>`).join('');
+
+        const crafts = DEFAULT_PROGRESS.professions.primary.concat(DEFAULT_PROGRESS.professions.secondary).map(({ id, name }) => ({
+          name,
+          who: roster.characters
+            .map((c) => ({ c, prof: known(c).find((p) => p.id === id) }))
+            .filter((x) => x.prof)
+            .sort((a, b) => b.prof.skill - a.prof.skill)
+        }));
+        const missing = crafts.filter((x) => !x.who.length).map((x) => x.name);
+
+        const html = `
+          <div class="wow-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h2 class="font-fantasy text-xl font-bold text-gold-400">All Characters</h2>
+              <label class="text-xs text-slate-400 flex items-center gap-2">Sort by
+                <select id="roster-sort" class="bg-slatecard border border-slate-600 rounded-md px-2 py-1 text-slate-100 cursor-pointer">
+                  ${Object.entries({ level: 'Level', gold: 'Gold', name: 'Name' }).map(([id, label]) => `<option value="${id}" ${id === rosterSort ? 'selected' : ''}>${label}</option>`).join('')}
+                </select>
+              </label>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">${stats}</div>
+            <table class="roster-table text-sm text-slate-300">
+              <thead class="text-xs text-slate-400"><tr><th>Character</th><th class="num">Level</th><th class="num">Rested XP</th><th class="num">Gold</th><th>Riding</th><th>Professions</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+            <p class="text-xs text-slate-400">Click a name to open that character. Rested XP is a share of the current level, as of your last import.</p>
+          </div>
+          <div class="wow-card rounded-2xl p-5 sm:p-6 space-y-3">
+            <h2 class="font-fantasy text-xl font-bold text-amber-300">Who Can Make What</h2>
+            <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+              ${crafts.filter((x) => x.who.length).map((x) => `
+                <div class="flex justify-between gap-3 border-b border-slate-800 pb-2">
+                  <dt class="font-semibold text-slate-100">${escapeHtml(x.name)}</dt>
+                  <dd class="text-right text-slate-300">${x.who.slice(0, 3).map(({ c, prof }) => `<div>${escapeHtml(characterName(c))} <span class="text-druid-400">${prof.skill}</span></div>`).join('')}${x.who.length > 3 ? `<div class="text-xs text-slate-400">and ${x.who.length - 3} more</div>` : ''}</dd>
+                </div>`).join('')}
+            </dl>
+            ${missing.length ? `<p class="text-xs text-slate-400">Nobody has: ${missing.map(escapeHtml).join(', ')}</p>` : ''}
+          </div>`;
+        // Redraw only on a real change: replacing a button mid-click would lose the click
+        if (html === charactersHtml) return;
+        document.getElementById('view-characters').innerHTML = html;
+        charactersHtml = html;
       }
 
       function renderLeatherworking() {
@@ -1781,13 +1986,23 @@
           : big('Nothing left on the route for your level');
 
         // Mount fund
-        const left = Math.max(0, state.targetGold - state.currentGold);
-        const pct = Math.min(100, (state.currentGold / state.targetGold) * 100);
-        const loops = Math.ceil(left / state.avgSessionGold);
-        const fund = big(left === 0 ? 'Mount fund complete!' : `${formatGold(left)} to go`) + `
-          <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-amber-600 to-gold-400" style="width: ${pct}%;"></div></div>` +
-          small(`${formatGold(state.currentGold)} of ${formatGold(state.targetGold)}${left ? ` • about ${loops} farming session${loops === 1 ? '' : 's'}` : ''}${state.level < 40 ? ` • ${40 - state.level} level${state.level === 39 ? '' : 's'} until you can ride` : ''}`) +
-          (['paladin', 'warlock'].includes(state.class) && state.level <= 40 ? small('Your class gets its own mount from a quest at level 40.') : '') +
+        const f = getFund();
+        const canRide = f.ride && state.level >= f.ride.level;
+        const levelsLeft = f.ride ? f.ride.level - state.level : 0;
+        const pooled = roster.shareGold && f.othersGold > 0;
+        const fund = big(!f.ride && !f.target ? 'All riding learned'
+          : canRide && f.free ? 'Do your class mount quest'
+            : f.left > 0 ? `${goldExact(f.left)} to go`
+              : canRide ? `You can afford ${f.ride.name}!` : 'Mount fund complete!') +
+          (f.target ? `<div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-amber-600 to-gold-400" style="width: ${f.pct}%;"></div></div>` : '') +
+          small([
+            f.target ? `${goldExact(f.saved)} of ${goldExact(f.target)}` : '',
+            f.left ? `about ${f.sessions} farming session${f.sessions === 1 ? '' : 's'}` : '',
+            levelsLeft > 0 ? `${levelsLeft} level${levelsLeft === 1 ? '' : 's'} until ${f.ride.name}` : ''
+          ].filter(Boolean).join(' • ')) +
+          (pooled ? small(`${goldExact(state.currentGold)} here and ${goldExact(f.othersGold)} on your other ${FACTIONS[factionOf(state)]} characters`) : '') +
+          (f.ride ? small(escapeHtml(whereToRide())) : '') +
+          (canRide ? btn('learned-riding', `Mark ${f.ride.name} learned`) : '') +
           `<div class="flex gap-2">${btn('gold-1', '+1g')}${btn('gold-5', '+5g')}${btn('gold-10', '+10g')}</div>`;
 
         // Trainer
@@ -1860,6 +2075,7 @@
       function renderAll() {
         try {
           renderDashboard();
+          renderCharacters();
           renderRotations();
           renderHeader();
           renderGold();
@@ -1877,6 +2093,7 @@
 
       // Tab navigation
       document.getElementById('tab-dashboard').addEventListener('click', () => switchTab('dashboard'));
+      document.getElementById('tab-characters').addEventListener('click', () => switchTab('characters'));
       document.getElementById('tab-gold').addEventListener('click', () => switchTab('gold'));
       document.getElementById('tab-questing').addEventListener('click', () => switchTab('questing'));
       document.getElementById('tab-rotations').addEventListener('click', () => switchTab('rotations'));
@@ -2007,6 +2224,7 @@
           if (editing.class !== choice.class) {
             Object.assign(editing, { class: choice.class, talents: {}, trainedLevel: 0, build: CLASSES[choice.class].builds[0].id });
           }
+          if (editing.race !== choice.race) editing.honored = false; // each race has its own reputation
           Object.assign(editing, { name: choice.name.trim().slice(0, 24), race: choice.race, questRoute: buildRoute(choice.race, done) });
           activeRoadmap = editing.build;
         } else {
@@ -2042,7 +2260,9 @@
 
       // Level & XP
       function setLevel(val, msg) {
-        state.level = Math.round(toNumber(val, 1, 60, state.level));
+        const level = Math.round(toNumber(val, 1, 60, state.level));
+        if (level !== state.level) state.rested = null; // was a share of the old level
+        state.level = level;
         saveState(msg);
         renderHeader();
         renderQuestRoute();
@@ -2065,11 +2285,45 @@
         saveState('Gold updated');
         renderGold();
       });
-      document.getElementById('target-gold').addEventListener('change', (e) => {
-        state.targetGold = Math.max(1, Number(e.target.value) || 100);
-        saveState('Target updated');
+      document.getElementById('extra-gold').addEventListener('change', (e) => {
+        state.extraGold = Math.max(0, Number(e.target.value) || 0);
+        saveState('Savings goal updated');
         renderGold();
       });
+      document.getElementById('riding-rank').addEventListener('change', (e) => {
+        state.ridingRank = Number(e.target.value);
+        saveState('Riding updated');
+        renderHeader();
+        renderGold();
+      });
+      document.getElementById('riding-honored').addEventListener('change', (e) => {
+        state.honored = e.target.checked;
+        saveState(state.honored ? '10% discount applied' : 'Discount removed');
+        renderGold();
+      });
+      document.getElementById('share-gold').addEventListener('change', (e) => {
+        roster.shareGold = e.target.checked;
+        saveState(roster.shareGold ? 'Counting gold on all characters' : 'Counting this character only');
+        renderGold();
+      });
+
+      // All Characters
+      document.getElementById('view-characters').addEventListener('change', (e) => {
+        if (e.target.id !== 'roster-sort') return;
+        rosterSort = e.target.value;
+        renderCharacters();
+        document.getElementById('roster-sort').focus();
+      });
+      document.getElementById('view-characters').addEventListener('click', (e) => {
+        const id = e.target.closest('[data-open-character]')?.dataset.openCharacter;
+        if (!id) return;
+        switchCharacter(id);
+        saveState(`Switched to ${characterName(state)}`);
+        renderAll();
+        switchTab('dashboard');
+        window.scrollTo(0, 0);
+      });
+
       document.getElementById('avg-session-gold').addEventListener('change', (e) => {
         state.avgSessionGold = Math.max(0.5, Number(e.target.value) || 8);
         saveState();
@@ -2134,6 +2388,13 @@
           zone.checked = true;
           saveState('Zone completed');
           renderQuestRoute();
+        } else if (action === 'learned-riding') {
+          const ride = RIDING[state.ridingRank];
+          if (!ride || state.level < ride.level) return;
+          state.ridingRank += 1;
+          saveState(`${ride.name} learned`);
+          renderHeader();
+          renderGold();
         } else if (action === 'trained') {
           state.trainedLevel = state.level;
           saveState('Training up to date');
@@ -2318,6 +2579,10 @@
           sees(c, ch.level);
           if (Number.isFinite(ch.money)) c.gold ??= ch.money / 10000;
           if (ch.xpMax > 0 && ch.level === c.level) c.xp = Math.round((1000 * ch.xp) / ch.xpMax) / 10;
+          if (ch.xpMax > 0 && ch.level === c.level && Number.isFinite(ch.rested)) c.rested = Math.min(150, Math.round((100 * ch.rested) / ch.xpMax));
+          // Standing 6 is Honored
+          const home = values(ch.rep?.f).find((r) => r.id && r.id === RIDING_TRAINERS[c.race]?.repId);
+          if (home) c.honored = home.s >= 6;
           const skills = values(ch.professions);
           skills.forEach((p) => addSkill(c, profIds.find((id) => letters(id) === letters(p.name)), p.skill, p.max));
           c.allProfessions = skills.length > 0;
@@ -2368,7 +2633,9 @@
         }
         // XP saved for an old level means nothing at a new one
         merged.xpPercent = c.xp ?? (merged.level === c.level ? merged.xpPercent : 0);
+        merged.rested = c.rested ?? (merged.level === c.level ? merged.rested : null);
         merged.level = c.level;
+        if (c.honored !== undefined) merged.honored = c.honored;
         if (c.gold !== undefined) merged.currentGold = Math.round(c.gold * 100) / 100;
         [...merged.professions.primary, ...merged.professions.secondary].forEach((prof) => {
           const game = c.professions[prof.id];
@@ -2393,6 +2660,7 @@
         const parts = [
           change('Level', before?.level, after.level),
           change('Gold', before?.currentGold, after.currentGold),
+          after.honored && !before?.honored ? '10% off riding' : '',
           before && before.race !== after.race ? `Race ${RACES[before.race].name} → ${RACES[after.race].name}` : '',
           ...profs(after).map((p, i) => {
             const old = before && profs(before)[i];
@@ -2400,7 +2668,7 @@
             return old?.active ? (old.skill === p.skill ? '' : `${p.name} ${old.skill} → ${p.skill}`) : `${p.name} ${p.skill}`;
           })
         ].filter(Boolean);
-        return parts.join(' • ') || (before.xpPercent !== after.xpPercent || before.name !== after.name ? 'Name or XP only' : 'No changes');
+        return parts.join(' • ') || (['xpPercent', 'name', 'rested', 'honored'].some((k) => before[k] !== after[k]) ? 'Small details only' : 'No changes');
       }
 
       const importInput = document.getElementById('import-file');

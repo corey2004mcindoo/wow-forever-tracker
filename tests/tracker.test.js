@@ -311,7 +311,7 @@ test('class quests follow race and class', async () => {
   await load({ level: 30, class: 'warrior', race: 'orc' });
   assert.match(await dashboard(), /The Affray/);
   await load({ level: 40, class: 'warlock', race: 'human' });
-  assert.match(await dashboard(), /Your class gets its own mount/);
+  assert.match(await dashboard(), /Your class mount quest at level 40 gives you the mount and the riding skill/);
 });
 
 test('route and roadmap mark the current step', async () => {
@@ -385,8 +385,8 @@ test('a save from the druid-only version becomes the first character', async () 
     lastBackupAt: 1760000000000, lwSkill: 165, questRoute: [{ id: 'mulgore-durotar', checked: true }] });
   await page.click('[data-dash="gold-1"]');
   const state = await saved();
-  assert.deepEqual([state.class, state.race, state.level, state.xpPercent, state.currentGold, state.targetGold, state.build, state.trainedLevel, state.lwSkill],
-    ['druid', 'skyborne', 37, 12, 42, 90, 'tank', 36, 165]);
+  assert.deepEqual([state.class, state.race, state.level, state.xpPercent, state.currentGold, state.extraGold, state.build, state.trainedLevel, state.lwSkill],
+    ['druid', 'skyborne', 37, 12, 42, 0, 'tank', 36, 165]);
   assert.deepEqual(state.talents, { ferocity: 5 });
   assert.ok(state.questRoute[0].checked);
   assert.equal((await roster()).lastBackupAt, 1760000000000);
@@ -425,7 +425,8 @@ ${syndicatorChar('Gale Testwind', 'WARRIOR', 'Skyborne', 'Alliance', 0, 8)}
 },\n}\n`;
 const MASTERCRAFT = `MastercraftDB = { ["chars"] = { ["Player-1"] = {
   ["name"] = "Moo", ["surname"] = "Testhoof", ["classFile"] = "DRUID", ["race"] = "Tauren", ["faction"] = "Horde",
-  ["level"] = 40, ["xp"] = 25, ["xpMax"] = 100, ["money"] = 212784,
+  ["level"] = 40, ["xp"] = 25, ["xpMax"] = 100, ["rested"] = 40, ["money"] = 212784,
+  ["rep"] = { ["f"] = { { ["id"] = 67, ["h"] = 1, }, { ["id"] = 81, ["s"] = 6, ["n"] = "Thunder Bluff", }, }, },
   ["professions"] = { { ["name"] = "Leatherworking", ["skill"] = 208, ["max"] = 300, }, { ["name"] = "First Aid", ["skill"] = 48, ["max"] = 75, }, },
 }, }, ["__proto__"] = { ["polluted"] = true, }, }`;
 const CRAFTING = `CraftingAndFarmingForeverDB = { ["chars"] = {
@@ -441,12 +442,12 @@ const pick = async (files) => {
 const learned = (c) => Object.fromEntries([...c.professions.primary, ...c.professions.secondary].filter((p) => p.active).map((p) => [p.id, [p.skill, p.maxCap]]));
 
 test('importing from the game updates and adds characters', async () => {
-  await load({ name: 'Moo', level: 39, currentGold: 46, targetGold: 90, trainedLevel: 38, talents: { ferocity: 5 }, questRoute: [{ id: 'mulgore-durotar', checked: true }],
+  await load({ name: 'Moo', level: 39, currentGold: 46, targetGold: 130, trainedLevel: 38, talents: { ferocity: 5 }, questRoute: [{ id: 'mulgore-durotar', checked: true }],
     professions: { primary: [{ id: 'skinning', active: true, skill: 200, maxCap: 225, note: 'keep' }], secondary: [{ id: 'campcraft', active: true, skill: 5, maxCap: 75 }] } });
   await pick(GAME_FILES);
   await page.waitForSelector('#import-review:not(.hidden)');
   assert.match(await page.innerText('#import-when'), /Found 4 characters/);
-  assert.match(await page.innerText('#import-changes-0'), /Level 39 → 40 • Gold 46 → 21.28 • Leatherworking 208 • Skinning no longer known • First Aid 48/);
+  assert.match(await page.innerText('#import-changes-0'), /Level 39 → 40 • Gold 46 → 21.28 • 10% off riding • Leatherworking 208 • Skinning no longer known • First Aid 48/);
   assert.equal((await saved()).level, 39, 'nothing changes before confirming');
   await page.click('#btn-import-confirm');
 
@@ -458,9 +459,10 @@ test('importing from the game updates and adds characters', async () => {
     ['Gale Testwind', 'warrior', 'skyborne-alliance', 8, 0, 0]
   ]);
   const [moo, grim] = all;
+  assert.deepEqual([moo.rested, moo.honored, grim.rested, grim.honored], [40, true, null, false]);
   assert.deepEqual(learned(moo), { leatherworking: [208, 300], 'first-aid': [48, 75], campcraft: [5, 75] });
   assert.equal(moo.lwSkill, 208);
-  assert.deepEqual([moo.id, moo.targetGold, moo.trainedLevel, moo.talents, moo.questRoute[0].checked], ['c1', 90, 38, { ferocity: 5 }, true]);
+  assert.deepEqual([moo.id, moo.extraGold, moo.trainedLevel, moo.talents, moo.questRoute[0].checked], ['c1', 30, 38, { ferocity: 5 }, true]);
   assert.equal(moo.professions.primary.find((p) => p.id === 'skinning').note, 'keep');
   assert.deepEqual(learned(grim), { mining: [66, 150] });
 
@@ -503,4 +505,65 @@ test('wrong or damaged game files are refused', async () => {
   await page.setInputFiles('#import-file', [lua('Syndicator.lua', 'SYNDICATOR_DATA = alert(1)')]);
   await page.waitForFunction(() => /Could not read Syndicator.lua/.test(document.getElementById('import-error').textContent));
   assert.equal((await saved()).level, 12);
+});
+
+test('the mount fund uses riding prices, discounts and gold on other characters', async () => {
+  await store(KEY, { activeId: 'c1', characters: [
+    { id: 'c1', name: 'Moo', class: 'druid', race: 'tauren', level: 40, currentGold: 21.28 },
+    { id: 'c2', name: 'Orky', class: 'warrior', race: 'orc', level: 9, currentGold: 8.72 },
+    { id: 'c3', name: 'Elfy', class: 'hunter', race: 'night-elf', level: 14, currentGold: 500 }
+  ] });
+  await page.click('#tab-gold');
+  const fund = async () => [await page.innerText('#target-gold'), await page.innerText('#stat-gold-saved'), await page.innerText('#stat-gold-remaining')];
+  assert.deepEqual(await fund(), ['100g', '30g', '70g'], 'Alliance gold is not counted for the Horde');
+  await page.check('#riding-honored');
+  assert.deepEqual(await fund(), ['90g', '30g', '60g']);
+  await page.uncheck('#share-gold');
+  assert.deepEqual(await fund(), ['90g', '21.28g', '68.72g']);
+  await page.fill('#extra-gold', '10');
+  await page.dispatchEvent('#extra-gold', 'change');
+  assert.deepEqual(await fund(), ['100g', '21.28g', '78.72g']);
+  await page.reload();
+  assert.equal((await roster()).shareGold, false);
+
+  await page.click('[data-dash="learned-riding"]');
+  assert.equal((await saved()).ridingRank, 1);
+  assert.match(await dashboard(), /20 levels until Journeyman Riding/);
+  await page.click('#tab-gold');
+  assert.equal(await page.innerText('#target-gold'), '910g');
+  await page.selectOption('#riding-rank', '2');
+  assert.equal(await page.innerText('#target-gold'), '10g');
+});
+
+test('riding is free for paladins and warlocks and always cheaper for Skyborne', async () => {
+  await load({ class: 'warlock', race: 'orc', level: 27 });
+  await page.click('#tab-gold');
+  assert.equal(await page.innerText('#target-gold'), '0g');
+  assert.match(await page.innerText('#riding-where'), /class mount quest/);
+  await load({ class: 'shaman', race: 'skyborne', level: 12 });
+  await page.click('#tab-gold');
+  assert.equal(await page.innerText('#target-gold'), '90g');
+  assert.ok(await page.isDisabled('#riding-honored'));
+});
+
+test('the All Characters page totals, sorts and opens characters', async () => {
+  await store(KEY, { activeId: 'c1', characters: [
+    { id: 'c1', name: 'Moo', class: 'druid', race: 'tauren', level: 40, currentGold: 21.28, rested: 7, lwSkill: 208,
+      professions: { primary: [{ id: 'leatherworking', active: true, skill: 208, maxCap: 300 }] } },
+    { id: 'c2', name: 'Orky <b>', class: 'warrior', race: 'orc', level: 9, currentGold: 30,
+      professions: { primary: [{ id: 'leatherworking', active: true, skill: 20, maxCap: 75 }] } },
+    { id: 'c3', name: 'Elfy', class: 'hunter', race: 'night-elf', level: 14, currentGold: 5 }
+  ] });
+  await page.click('#tab-characters');
+  const names = () => page.locator('[data-open-character]').allInnerTexts();
+  const text = await page.innerText('#view-characters');
+  assert.match(text, /All gold\s+56.28g\s+Horde gold\s+51.28g\s+Alliance gold\s+5g/);
+  assert.match(text, /Leatherworking\s+Moo 208\s+Orky <b> 20/);
+  assert.match(text, /Nobody has: Alchemy/);
+  assert.deepEqual(await names(), ['Moo', 'Elfy', 'Orky <b>']);
+  await page.selectOption('#roster-sort', 'gold');
+  assert.deepEqual(await names(), ['Orky <b>', 'Moo', 'Elfy']);
+  await page.click('[data-open-character="c3"]');
+  assert.equal((await saved()).name, 'Elfy');
+  assert.ok(await page.isVisible('#dashboard-cards'));
 });
