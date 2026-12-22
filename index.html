@@ -998,6 +998,18 @@
           if (!merged.professions || !merged.professions.primary || !merged.professions.secondary) {
             merged.professions = clone(DEFAULT_STATE.professions);
           }
+          if (!Array.isArray(merged.goldLog)) {
+            merged.goldLog = clone(DEFAULT_STATE.goldLog);
+          }
+          if (!Array.isArray(merged.lwItems)) {
+            merged.lwItems = clone(DEFAULT_STATE.lwItems);
+          }
+          if (!Array.isArray(merged.tailoring)) {
+            merged.tailoring = clone(DEFAULT_STATE.tailoring);
+          }
+          if (!merged.talents || typeof merged.talents !== 'object') {
+            merged.talents = {};
+          }
           if (!merged.questRoute || merged.questRoute.length < DEFAULT_STATE.questRoute.length) {
             const oldChecked = new Map((merged.questRoute || []).map((z) => [z.id, !!z.checked]));
             merged.questRoute = clone(DEFAULT_STATE.questRoute).map((z) => ({
@@ -1795,13 +1807,18 @@
       }
 
       function renderAll() {
-        renderHeader();
-        renderGold();
-        renderLeatherworking();
-        renderTailoring();
-        renderQuestRoute();
-        renderAllProfessions();
-        renderTalents();
+        try {
+          renderHeader();
+          renderGold();
+          renderLeatherworking();
+          renderTailoring();
+          renderQuestRoute();
+          renderAllProfessions();
+          renderTalents();
+        } catch (err) {
+          console.error('Error rendering dashboard:', err);
+          showToast('Saved data error detected — try Reset Defaults');
+        }
       }
 
       /* ---------- EVENT LISTENERS ---------- */
