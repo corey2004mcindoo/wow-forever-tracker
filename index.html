@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WoW Forever Progress Tracker — Horde Feral Druid</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel for Fantasy Headers, Inter for clean UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            fantasy: ['Cinzel', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0b0d12',
+            slatepanel: '#12161f',
+            slatecard: '#171c28',
+            gold: {
+              400: '#f7d154',
+              500: '#d4a017',
+              600: '#a67c0e',
+            },
+            horde: {
+              500: '#dc2626',
+              600: '#991b1b',
+              900: '#450a0a',
+            },
+            druid: {
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0d12;
+      background-image:
+        radial-gradient(ellipse at top left, rgba(153, 27, 27, 0.14), transparent 45%),
+        radial-gradient(ellipse at top right, rgba(16, 185, 129, 0.10), transparent 40%),
+        radial-gradient(ellipse at bottom center, rgba(212, 160, 23, 0.08), transparent 50%);
+      background-attachment: fixed;
+    }
+
+    /* Subtle dark fantasy border glow */
+    .wow-card {
+      background: linear-gradient(180deg, rgba(23, 28, 40, 0.96) 0%, rgba(18, 22, 31, 0.98) 100%);
+      border: 1px solid rgba(212, 160, 23, 0.18);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .wow-card-horde {
+      border-color: rgba(220, 38, 38, 0.28);
+    }
+
+    .wow-card-druid {
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].wow-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #232a3b;
+      outline: none;
+    }
+    input[type="range"].wow-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #34d399, #059669);
+      border: 2px solid #f7d154;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+    }
+    input[type="range"].wow-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #34d399, #059669);
+      border: 2px solid #f7d154;
+      cursor: pointer;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0d12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2a3245;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d4a017;
+    }
+
+    .toast-enter {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Talent Node styling */
+    .talent-node {
+      transition: all 0.15s ease;
+    }
+    .talent-node:hover:not(.talent-locked) {
+      transform: translateY(-1px);
+    }
+    .talent-locked {
+      opacity: 0.45;
+      filter: grayscale(0.75);
+    }
+  </style>
+</head>
+<body class="text-slate-100 font-sans antialiased min-h-screen pb-12">
+
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+
+    <!-- 1. HEADER / CHARACTER OVERVIEW -->
+    <header class="wow-card wow-card-horde rounded-2xl p-5 sm:p-6 relative overflow-hidden">
+      <!-- Subtle decorative top accent bar -->
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-horde-600 via-gold-500 to-druid-500"></div>
+
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <!-- Character Profile -->
+        <div class="flex items-start sm:items-center gap-4">
+          <!-- Horde / Druid Emblem Avatar -->
+          <div class="relative shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-horde-900 via-slatecard to-emerald-950 border-2 border-gold-500/50 flex items-center justify-center shadow-lg">
+            <!-- Claw / Paw SVG -->
+            <svg class="w-10 h-10 sm:w-12 sm:h-12 text-druid-400 drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 10c-2.2 0-4.2 1.6-4.8 3.8-.5 1.8.4 3.7 2.1 4.4.9.4 1.8.8 2.7.8s1.8-.4 2.7-.8c1.7-.7 2.6-2.6 2.1-4.4C16.2 11.6 14.2 10 12 10zm-5.5-1.5c1.1 0 2-1.1 2-2.5S7.6 3.5 6.5 3.5 4.5 4.6 4.5 6s.9 2.5 2 2.5zm11 0c1.1 0 2-1.1 2-2.5s-.9-2.5-2-2.5-2 1.1-2 2.5.9 2.5 2 2.5zM9.8 6.5c1 0 1.8-1 1.8-2.2S10.8 2 9.8 2 8 3 8 4.3s.8 2.2 1.8 2.2zm4.4 0c1 0 1.8-1 1.8-2.2S15.2 2 14.2 2s-1.8 1-1.8 2.3.8 2.2 1.8 2.2z"/>
+            </svg>
+            <span id="badge-level" class="absolute -bottom-2 -right-2 px-2 py-0.5 text-xs font-bold bg-gold-500 text-obsidian rounded-full border border-obsidian shadow">
+              Lvl 35
+            </span>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="font-fantasy text-2xl sm:text-3xl font-extrabold tracking-wide text-gold-400">
+                WoW Forever Tracker
+              </h1>
+              <span class="px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider rounded-full bg-horde-900/80 text-red-300 border border-horde-500/40">
+                Horde
+              </span>
+            </div>
+            <p class="text-sm sm:text-base text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span class="font-semibold text-druid-400">Feral Druid (Cat Form)</span>
+              <span class="text-slate-600">•</span>
+              <span class="inline-flex items-center gap-1.5 text-amber-200/90">
+                <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                  <circle cx="12" cy="9" r="2.5"/>
+                </svg>
+                Desolace (Shadowprey Village loop)
+              </span>
+            </p>
+            <p class="text-xs text-slate-400">
+              Goal: Level 40 Mount &amp; Spells • Auto-saved locally in browser
+            </p>
+          </div>
+        </div>
+
+        <!-- Level & XP Controls + Reset -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 lg:w-[440px]">
+          <div class="flex-1 bg-obsidian/70 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-medium">
+              <label for="level-slider" class="text-slate-300">Character Level</label>
+              <div class="flex items-center gap-2">
+                <input id="level-input" type="number" min="1" max="60" value="35"
+                  class="w-14 px-2 py-0.5 text-center text-sm font-bold bg-slatecard border border-slate-600 rounded-md text-druid-400 focus:outline-none focus:border-gold-400" />
+                <span class="text-slate-500">/ 60</span>
+              </div>
+            </div>
+            <input id="level-slider" type="range" min="1" max="60" value="35" class="w-full wow-slider" />
+
+            <!-- XP Progress Bar -->
+            <div class="space-y-1 pt-1">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-slate-400">Level XP Progress</span>
+                <div class="flex items-center gap-1.5">
+                  <input id="xp-input" type="number" min="0" max="100" value="42"
+                    class="w-12 px-1 py-0 text-right text-[11px] font-semibold bg-transparent border-b border-slate-600 text-purple-300 focus:outline-none focus:border-purple-400" />
+                  <span class="text-purple-300 font-semibold">%</span>
+                </div>
+              </div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div id="xp-bar" class="h-full bg-gradient-to-r from-indigo-600 via-purple-500 to-fuchsia-400 transition-all duration-300" style="width: 42%;"></div>
+              </div>
+              <p id="levels-to-40" class="text-[11px] text-emerald-300/90 font-medium pt-0.5">
+                5 levels remaining to Level 40 Mount
+              </p>
+            </div>
+          </div>
+
+          <button id="btn-reset-open" type="button"
+            class="px-4 py-2.5 sm:py-3 rounded-xl bg-horde-900/70 hover:bg-horde-600/80 border border-horde-500/40 text-red-200 hover:text-white text-xs font-semibold uppercase tracking-wider transition flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            Reset Defaults
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3" aria-label="Dashboard sections">
+      <button id="tab-dashboard" type="button" data-tab="dashboard"
+        class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-gold-500 text-obsidian shadow">
+        Dashboard &amp; Farming
+      </button>
+      <button id="tab-talents" type="button" data-tab="talents"
+        class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-druid-500/60 hover:text-druid-300 flex items-center gap-2">
+        <span>Talent Build</span>
+        <span id="nav-talent-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-obsidian/80 text-druid-400 border border-druid-500/30">
+          0 / 26
+        </span>
+      </button>
+    </nav>
+
+    <!-- MAIN DASHBOARD GRID -->
+    <main id="view-dashboard" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- 2. LEVEL 40 MOUNT & SPELLS GOLD TRACKER (Full width top or left-heavy) -->
+      <section class="lg:col-span-7 wow-card rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/60 pb-3.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gold-500/15 border border-gold-500/40 flex items-center justify-center text-gold-400">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" opacity="0.25"/>
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.31-8.86c-1.77-.45-2.34-.94-2.34-1.67 0-.84.79-1.43 2.1-1.43 1.38 0 1.9.66 1.94 1.64h1.71c-.05-1.34-.87-2.57-2.49-2.97V5H10.9v1.69c-1.51.32-2.72 1.3-2.72 2.81 0 1.79 1.49 2.69 3.66 3.21 1.95.46 2.34 1.15 2.34 1.87 0 .53-.39 1.39-2.1 1.39-1.6 0-2.23-.72-2.32-1.64H8.04c.1 1.7 1.36 2.66 2.86 2.97V19h2.34v-1.67c1.52-.29 2.72-1.16 2.73-2.77-.01-2.2-1.9-2.96-3.66-3.42z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="font-fantasy text-lg sm:text-xl font-bold text-gold-400">Level 40 Mount &amp; Spells Fund</h2>
+              <p class="text-xs text-slate-400">Save for riding skill, mount, and rank-up spells</p>
+            </div>
+          </div>
+          <span id="gold-percent-badge" class="px-3 py-1 rounded-full text-sm font-bold bg-gold-500/20 text-gold-400 border border-gold-500/40">
+            0% Saved
+          </span>
+        </div>
+
+        <!-- Gold Inputs & Quick Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-obsidian/60 rounded-xl p-4 border border-slate-700/60 space-y-2">
+            <label for="current-gold" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Current Gold</label>
+            <div class="flex items-center gap-2">
+              <input id="current-gold" type="number" step="0.1" min="0" value="32.5"
+                class="w-full px-3 py-2 text-2xl font-bold bg-slatecard border border-slate-600 rounded-lg text-gold-400 focus:outline-none focus:border-gold-400" />
+              <span class="text-xl font-bold text-gold-500">g</span>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button data-gold-delta="1" class="quick-gold-btn flex-1 px-2.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-900/60 hover:bg-emerald-700/80 border border-emerald-500/40 text-emerald-200 transition cursor-pointer">+1g</button>
+              <button data-gold-delta="5" class="quick-gold-btn flex-1 px-2.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-900/60 hover:bg-emerald-700/80 border border-emerald-500/40 text-emerald-200 transition cursor-pointer">+5g</button>
+              <button data-gold-delta="10" class="quick-gold-btn flex-1 px-2.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-900/60 hover:bg-emerald-700/80 border border-emerald-500/40 text-emerald-200 transition cursor-pointer">+10g</button>
+              <button data-gold-delta="-1" class="quick-gold-btn flex-1 px-2.5 py-1.5 text-xs font-bold rounded-lg bg-horde-900/60 hover:bg-horde-600/80 border border-horde-500/40 text-red-200 transition cursor-pointer">-1g</button>
+            </div>
+          </div>
+
+          <div class="bg-obsidian/60 rounded-xl p-4 border border-slate-700/60 space-y-2">
+            <label for="target-gold" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Target Gold (Mount + Spells)</label>
+            <div class="flex items-center gap-2">
+              <input id="target-gold" type="number" step="1" min="1" value="100"
+                class="w-full px-3 py-2 text-2xl font-bold bg-slatecard border border-slate-600 rounded-lg text-slate-100 focus:outline-none focus:border-gold-400" />
+              <span class="text-xl font-bold text-slate-400">g</span>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2">
+              <label for="avg-session-gold">Avg gold / farming session:</label>
+              <div class="flex items-center gap-1">
+                <input id="avg-session-gold" type="number" step="0.5" min="0.5" value="8"
+                  class="w-16 px-1.5 py-0.5 text-right bg-slatecard border border-slate-600 rounded text-gold-300 font-semibold focus:outline-none focus:border-gold-400" />
+                <span class="text-gold-400">g</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Progress Bar & Stats -->
+        <div class="space-y-2">
+          <div class="w-full h-5 bg-slate-900 rounded-full overflow-hidden border border-slate-700 p-0.5">
+            <div id="gold-progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-600 via-gold-500 to-yellow-300 transition-all duration-500 flex items-center justify-end pr-2 text-[10px] font-extrabold text-obsidian" style="width: 32.5%;">
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-3 text-center pt-1">
+            <div class="bg-obsidian/50 rounded-lg py-2 px-2 border border-slate-800">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400">Saved</div>
+              <div id="stat-gold-saved" class="text-sm sm:text-base font-bold text-gold-400">32.5g</div>
+            </div>
+            <div class="bg-obsidian/50 rounded-lg py-2 px-2 border border-slate-800">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400">Remaining</div>
+              <div id="stat-gold-remaining" class="text-sm sm:text-base font-bold text-red-400">67.5g</div>
+            </div>
+            <div class="bg-obsidian/50 rounded-lg py-2 px-2 border border-slate-800">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400">Est. Sessions</div>
+              <div id="stat-sessions-left" class="text-sm sm:text-base font-bold text-druid-400">9 loops</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Gold Log -->
+        <div class="pt-2 space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center justify-between">
+            <span>Recent Gold Log</span>
+            <span id="log-count" class="text-slate-500 font-normal">0 entries</span>
+          </h3>
+
+          <form id="gold-log-form" class="flex flex-col sm:flex-row gap-2">
+            <input id="log-note" type="text" required placeholder="e.g., Sold Heavy Leather stack, vendored junk..."
+              class="flex-1 px-3 py-2 text-sm bg-obsidian/80 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400" />
+            <div class="flex gap-2">
+              <input id="log-amount" type="number" step="0.1" required placeholder="+3.5"
+                class="w-24 px-3 py-2 text-sm bg-obsidian/80 border border-slate-700 rounded-lg text-gold-300 placeholder-slate-500 focus:outline-none focus:border-gold-400" />
+              <button type="submit"
+                class="px-4 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-obsidian text-sm font-bold transition cursor-pointer shrink-0">
+                Add
+              </button>
+            </div>
+          </form>
+
+          <ul id="gold-log-list" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+            <!-- Rendered dynamically -->
+          </ul>
+        </div>
+      </section>
+
+      <!-- 4. DESOLACE FARMING LOOP CHECKLIST & QUICK REF (Right column) -->
+      <section class="lg:col-span-5 flex flex-col gap-6">
+        <!-- Shadowprey Loop Checklist -->
+        <div class="wow-card wow-card-druid rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-700/60 pb-3">
+            <div>
+              <h2 class="font-fantasy text-lg font-bold text-druid-400">Desolace Farming Loop</h2>
+              <p class="text-xs text-slate-400">Shadowprey Village circuit &amp; skinning targets</p>
+            </div>
+            <button id="btn-reset-loop" type="button"
+              class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 transition cursor-pointer">
+              Reset Loop
+            </button>
+          </div>
+
+          <ul id="loop-checklist" class="space-y-2.5">
+            <!-- Dynamically rendered -->
+          </ul>
+
+          <div class="pt-1 flex items-center justify-between text-xs text-slate-400">
+            <span>Loop Progress</span>
+            <span id="loop-progress-text" class="font-semibold text-druid-400">0 / 5 cleared</span>
+          </div>
+          <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+            <div id="loop-progress-bar" class="h-full bg-gradient-to-r from-emerald-600 to-druid-400 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Quick Reference Card: Cat Form Rotation & Zones -->
+        <div class="wow-card rounded-2xl p-5 space-y-4">
+          <h2 class="font-fantasy text-base font-bold text-gold-400 flex items-center gap-2">
+            <svg class="w-4 h-4 text-druid-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+            Quick Reference Card
+          </h2>
+
+          <div class="bg-obsidian/60 rounded-xl p-3.5 border border-emerald-500/20 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-druid-400">Cat Form Rotation</div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+              <span class="px-2 py-1 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-500/30">Rake</span>
+              <span class="text-slate-500">→</span>
+              <span class="px-2 py-1 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-500/30">Rip</span>
+              <span class="text-slate-500">→</span>
+              <span class="px-2 py-1 rounded bg-amber-950/90 text-amber-300 border border-amber-500/30">Ferocious Bite</span>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              Use <span class="text-slate-200 font-medium">Furor</span> energy retention when shifting out for <span class="text-emerald-300 font-medium">Regrowth / Rejuvenation</span> heals to minimize downtime between beast pulls.
+            </p>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Secondary Beast-Farming Zones</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div class="bg-obsidian/50 border border-slate-700/70 rounded-lg p-2.5">
+                <div class="text-xs font-bold text-amber-300">Stranglethorn Vale</div>
+                <div class="text-[11px] text-slate-400">Tigers, Panthers, Raptors</div>
+              </div>
+              <div class="bg-obsidian/50 border border-slate-700/70 rounded-lg p-2.5">
+                <div class="text-xs font-bold text-emerald-300">Dustwallow Marsh</div>
+                <div class="text-[11px] text-slate-400">Crocolisks, Raptors</div>
+              </div>
+              <div class="bg-obsidian/50 border border-slate-700/70 rounded-lg p-2.5">
+                <div class="text-xs font-bold text-orange-300">Badlands</div>
+                <div class="text-[11px] text-slate-400">Coyotes, Buzzards, Cats</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. PROFESSIONS & SELF-FARM CRAFTING TRACKER -->
+      <!-- Leatherworking Panel -->
+      <section class="lg:col-span-6 wow-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/60 pb-3.5">
+          <div>
+            <h2 class="font-fantasy text-lg sm:text-xl font-bold text-amber-300">Leatherworking</h2>
+            <p class="text-xs text-slate-400">Self-farm skinning profits &amp; crafting</p>
+          </div>
+          <div class="flex items-center gap-2 bg-obsidian/70 px-3 py-1.5 rounded-xl border border-slate-700">
+            <span class="text-xs text-slate-400">Skill</span>
+            <input id="lw-skill" type="number" min="1" max="300" value="165"
+              class="w-14 text-center text-sm font-bold bg-slatecard border border-slate-600 rounded text-amber-300 focus:outline-none focus:border-gold-400" />
+            <span class="text-xs text-slate-500">/ 300</span>
+          </div>
+        </div>
+
+        <!-- Pause Skill-ups Toggle -->
+        <label class="flex items-center justify-between gap-3 bg-horde-900/25 border border-horde-500/30 rounded-xl p-3 cursor-pointer">
+          <div class="space-y-0.5">
+            <div class="text-sm font-semibold text-red-200">Pause skill-ups for mount gold</div>
+            <div class="text-[11px] text-slate-400">Prioritize vendoring / selling hides &amp; leather until 100g is reached</div>
+          </div>
+          <div class="relative inline-flex items-center">
+            <input id="lw-pause-toggle" type="checkbox" class="sr-only peer" checked />
+            <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gold-500"></div>
+          </div>
+        </label>
+
+        <!-- Leatherworking Profit Checklist -->
+        <div class="space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Profit Items Checklist</div>
+          <ul id="lw-checklist" class="space-y-2">
+            <!-- Dynamically rendered -->
+          </ul>
+        </div>
+
+        <!-- Blueprint Checkbox Highlight -->
+        <label class="flex items-center gap-3 bg-amber-950/30 border border-gold-500/30 rounded-xl p-3 cursor-pointer hover:bg-amber-950/40 transition">
+          <input id="lw-blueprint" type="checkbox" class="w-4 h-4 accent-gold-500 rounded cursor-pointer" />
+          <div class="flex-1">
+            <div class="text-sm font-semibold text-gold-400">Blueprint: Tanning Rack obtained</div>
+            <div class="text-[11px] text-slate-400">Required to craft Tanning Racks for self-farm income</div>
+          </div>
+        </label>
+      </section>
+
+      <!-- Tailoring Panel — Red Woolen Bag Project -->
+      <section class="lg:col-span-6 wow-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/60 pb-3.5">
+          <div>
+            <h2 class="font-fantasy text-lg sm:text-xl font-bold text-red-400">Tailoring — Red Woolen Bags</h2>
+            <p class="text-xs text-slate-400">Target: 8 Bags (5 bolts each)</p>
+          </div>
+          <span class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-slate-800 text-amber-200 border border-gold-500/30">
+            Self-farm mode (No AH buying)
+          </span>
+        </div>
+
+        <!-- Interactive Counters -->
+        <div id="tailoring-counters" class="space-y-3.5">
+          <!-- Dynamically rendered -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- TALENT BUILD VIEW -->
+    <section id="view-talents" class="hidden space-y-6">
+      <!-- Talent Summary Header -->
+      <div class="wow-card wow-card-druid rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 class="font-fantasy text-xl sm:text-2xl font-bold text-gold-400">Druid Talent Build</h2>
+              <span id="talent-spec-readout" class="px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-950/90 text-druid-400 border border-druid-500/40 tracking-wide">
+                0 / 0 / 0
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">
+              Left-click to add a point • Right-click (or <span class="text-slate-200 font-semibold">−</span> button) to remove • 5 points per tree unlocks the next tier
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Points Available Counter -->
+            <div class="bg-obsidian/80 border border-slate-700 rounded-xl px-4 py-2 flex items-center gap-3">
+              <div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Points Spent</div>
+                <div id="talent-points-spent" class="text-lg font-bold text-druid-400 leading-tight">0 / 26</div>
+              </div>
+              <div class="h-8 w-px bg-slate-700"></div>
+              <div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Remaining</div>
+                <div id="talent-points-remaining" class="text-lg font-bold text-gold-400 leading-tight">26</div>
+              </div>
+            </div>
+
+            <!-- Preset Buttons -->
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-preset-solo" type="button"
+                class="px-3.5 py-2 rounded-xl bg-druid-600/80 hover:bg-druid-500 text-white text-xs font-bold border border-druid-400/50 transition cursor-pointer">
+                Solo Leveling (Feral / Furor)
+              </button>
+              <button id="btn-preset-tank" type="button"
+                class="px-3.5 py-2 rounded-xl bg-amber-700/80 hover:bg-amber-600 text-white text-xs font-bold border border-gold-400/50 transition cursor-pointer">
+                Feral Tanking (Bear 60)
+              </button>
+              <button id="btn-clear-talents" type="button"
+                class="px-3.5 py-2 rounded-xl bg-horde-900/70 hover:bg-horde-600/80 text-red-200 hover:text-white text-xs font-semibold border border-horde-500/40 transition cursor-pointer">
+                Reset Talents
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Three Side-by-Side Talent Tree Cards -->
+      <div id="talent-trees-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Rendered dynamically by renderTalents() -->
+      </div>
+
+      <!-- Recommended Leveling Order Roadmap -->
+      <div class="wow-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/60 pb-3">
+          <div>
+            <h3 class="font-fantasy text-lg font-bold text-gold-400">Recommended Leveling Order Roadmap</h3>
+            <p class="text-xs text-slate-400">Step-by-step Lv 10–60 talent milestones for Solo Cat Form or Bear Tanking</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="roadmap-tab-solo" type="button"
+              class="px-3 py-1.5 text-[11px] font-bold rounded-lg transition cursor-pointer bg-druid-600 text-white border border-druid-400/50">
+              Cat Form / Solo (Lv 10–60)
+            </button>
+            <button id="roadmap-tab-tank" type="button"
+              class="px-3 py-1.5 text-[11px] font-bold rounded-lg transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-gold-500/50">
+              Feral Tanking (Lv 10–60)
+            </button>
+          </div>
+        </div>
+
+        <div id="talent-roadmap-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <div id="tanking-notes-panel" class="hidden bg-obsidian/70 border border-amber-500/30 rounded-xl p-4 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-gold-400">Bear Form Tanking Quick Reference</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300">
+            <div>
+              <span class="font-semibold text-amber-300">Core Rotation:</span>
+              <span class="text-slate-300"> Faerie Fire (Feral) pull → Demoralizing Roar → Maul (on swing) + Swipe (AoE/rage dump) • Bash / Feral Charge for interrupts.</span>
+            </div>
+            <div>
+              <span class="font-semibold text-druid-400">Stat Priority:</span>
+              <span class="text-slate-300"> Stamina &amp; Armor (mitigation) → Agility (dodge &amp; crit for Primal Fury rage) → Strength &amp; Hit (threat).</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-slate-500 pt-2">
+      WoW Forever Progress Tracker • Progress auto-saved to browser localStorage
+    </footer>
+  </div>
+
+  <!-- Reset Confirmation Modal (No native confirm/alert) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="wow-card wow-card-horde rounded-2xl max-w-sm w-full p-6 space-y-4">
+      <h3 class="font-fantasy text-lg font-bold text-red-400">Reset All Progress?</h3>
+      <p class="text-sm text-slate-300">
+        This will restore Level 35, default gold (32.5g / 100g), Leatherworking 165, Tailoring counters, talent build, and clear your gold log.
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btn-reset-cancel" type="button"
+          class="px-4 py-2 text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">
+          Cancel
+        </button>
+        <button id="btn-reset-confirm" type="button"
+          class="px-4 py-2 text-sm font-bold rounded-lg bg-horde-600 hover:bg-horde-500 text-white cursor-pointer">
+          Reset Everything
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden">
+    <div class="bg-slatecard border border-gold-500/50 text-gold-300 px-4 py-2.5 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2 toast-enter">
+      <span class="w-2 h-2 rounded-full bg-druid-400"></span>
+      <span id="toast-msg">Saved</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'wow_forever_druid_tracker_v1';
+
+      const DEFAULT_STATE = {
+        level: 35,
+        xpPercent: 42,
+        currentGold: 32.5,
+        targetGold: 100,
+        avgSessionGold: 8,
+        goldLog: [
+          {
+            id: 'init-1',
+            note: 'Sold Heavy Leather stack',
+            amount: 3.5,
+            timestamp: 'Today, 07:45'
+          },
+          {
+            id: 'init-2',
+            note: 'Vendored non-skinning drops',
+            amount: 2.0,
+            timestamp: 'Yesterday, 21:10'
+          }
+        ],
+        lwSkill: 165,
+        lwPauseSkillups: true,
+        lwBlueprint: false,
+        lwItems: [
+          { id: 'heavy-leather', label: 'Heavy Leather stacks (10 or 20)', checked: false },
+          { id: 'thick-leather', label: 'Thick Leather stacks (10 or 20)', checked: false },
+          { id: 'cured-hides', label: 'Cured Heavy Hides (with vendor Salt)', checked: false },
+          { id: 'armor-kits', label: 'Heavy Armor Kits', checked: false },
+          { id: 'camp-tents', label: 'Camp Tents', checked: false },
+          { id: 'tanning-racks', label: 'Tanning Racks', checked: false }
+        ],
+        tailoring: [
+          { id: 'wool', label: 'Wool Cloth', current: 0, target: 120, step: 5 },
+          { id: 'bolts', label: 'Bolt of Woolen Cloth', current: 0, target: 40, step: 1 },
+          { id: 'dye', label: 'Red Dye', current: 0, target: 8, step: 1 },
+          { id: 'thread', label: 'Fine Thread', current: 0, target: 8, step: 1 },
+          { id: 'bags', label: 'Red Woolen Bags Crafted', current: 0, target: 8, step: 1 }
+        ],
+        loopTargets: [
+          { id: 'kodos', label: 'Kodos', note: 'High leather yield, central/west plains', checked: false },
+          { id: 'thunder-lizards', label: 'Thunder Lizards', note: 'Good vendor drops & Heavy Leather', checked: false },
+          { id: 'dread-flyers', label: 'Dread Flyers', note: 'Light meat/feathers, easy Cat burst', checked: false },
+          { id: 'basilisks', label: 'Basilisks', note: 'Watch stun/petrify, solid grey loot', checked: false },
+          { id: 'scorpids', label: 'Scorpids (outside Thunder Axe Fortress)', note: 'Quick respawns near fortress perimeter', checked: false }
+        ],
+        talents: {}
+      };
+
+      const TALENT_TREES = [
+        {
+          id: 'balance',
+          name: 'Balance',
+          accent: 'text-sky-300',
+          border: 'border-sky-500/30',
+          badgeBg: 'bg-sky-950/80 text-sky-300 border-sky-500/30',
+          talents: [
+            { id: 'imp-wrath', name: 'Improved Wrath', tier: 0, max: 5, desc: 'Reduces the cast time of your Wrath spell by 0.1 sec per rank.' },
+            { id: 'natures-grasp', name: "Nature's Grasp", tier: 0, max: 1, desc: 'While active, any time an enemy strikes you they have a 35% chance to become afflicted by Entangling Roots.' },
+            { id: 'imp-natures-grasp', name: "Improved Nature's Grasp", tier: 0, max: 4, desc: "Increases the chance for your Nature's Grasp to entangle an enemy by 15% per rank." },
+            { id: 'imp-entangling-roots', name: 'Improved Entangling Roots', tier: 1, max: 3, desc: 'Gives you a chance to avoid interruption caused by damage while casting Entangling Roots.' },
+            { id: 'imp-moonfire', name: 'Improved Moonfire', tier: 1, max: 5, desc: 'Increases the damage and critical strike chance of your Moonfire spell by 2% per rank.' },
+            { id: 'natural-weapons', name: 'Natural Weapons', tier: 2, max: 5, desc: 'Increases the damage you deal with physical attacks in all forms by 2% per rank.' },
+            { id: 'natural-shapeshifter', name: 'Natural Shapeshifter', tier: 2, max: 3, desc: 'Reduces the mana cost of all shapeshifting by 10% per rank.' },
+            { id: 'omen-of-clarity', name: 'Omen of Clarity', tier: 2, max: 1, desc: 'Each melee hit has a chance of granting Clearcasting, making your next spell or ability cost no mana, Rage, or Energy.' }
+          ]
+        },
+        {
+          id: 'feral',
+          name: 'Feral Combat',
+          accent: 'text-druid-400',
+          border: 'border-druid-500/35',
+          badgeBg: 'bg-emerald-950/80 text-druid-400 border-druid-500/30',
+          talents: [
+            { id: 'ferocity', name: 'Ferocity', tier: 0, max: 5, desc: 'Reduces the cost of your Maul, Swipe, Claw, and Rake abilities by 1 Rage or Energy per rank.' },
+            { id: 'feral-aggression', name: 'Feral Aggression', tier: 0, max: 5, desc: 'Increases the Attack Power reduction of Demoralizing Roar and the damage caused by Ferocious Bite by 3% per rank.' },
+            { id: 'feral-instinct', name: 'Feral Instinct', tier: 1, max: 5, desc: 'Increases threat caused in Bear/Dire Bear Form and reduces the chance enemies detect you while Prowling.' },
+            { id: 'brutal-impact', name: 'Brutal Impact', tier: 1, max: 2, desc: 'Increases the stun duration of your Bash and Pounce abilities by 0.5 sec per rank.' },
+            { id: 'thick-hide', name: 'Thick Hide', tier: 1, max: 5, desc: 'Increases your Armor contribution from items by 2% per rank.' },
+            { id: 'feline-swiftness', name: 'Feline Swiftness', tier: 2, max: 2, desc: 'Increases your movement speed by 15% per rank while outdoors in Cat Form and increases dodge chance by 2% per rank.' },
+            { id: 'feral-charge', name: 'Feral Charge', tier: 2, max: 1, desc: 'Causes you to charge an enemy in Bear Form, immobilizing and interrupting any spell being cast for 4 sec.' },
+            { id: 'sharpened-claws', name: 'Sharpened Claws', tier: 2, max: 3, desc: 'Increases your critical strike chance while in Bear, Dire Bear, or Cat Form by 2% per rank.' },
+            { id: 'imp-shred', name: 'Improved Shred', tier: 3, max: 2, desc: 'Reduces the Energy cost of your Shred ability by 6 per rank.' },
+            { id: 'predatory-strikes', name: 'Predatory Strikes', tier: 3, max: 3, desc: 'Increases your melee Attack Power in Cat, Bear, and Dire Bear Form by 50% of your level per rank.' },
+            { id: 'blood-frenzy', name: 'Blood Frenzy', tier: 3, max: 2, desc: 'Your critical strikes from Cat Form abilities that add combo points have a 50% chance per rank to add an additional combo point.' },
+            { id: 'primal-fury', name: 'Primal Fury', tier: 3, max: 2, desc: 'Gives you a 50% chance per rank to gain an additional 5 Rage when you get a critical strike in Bear/Dire Bear Form.' },
+            { id: 'savage-fury', name: 'Savage Fury', tier: 4, max: 2, desc: 'Increases the damage caused by your Claw, Rake, Maul, and Swipe abilities by 10% per rank.' },
+            { id: 'faerie-fire-feral', name: 'Faerie Fire (Feral)', tier: 4, max: 1, desc: 'Decrease the armor of the target. Usable in Cat and Bear Form with no mana cost.' },
+            { id: 'heart-of-the-wild', name: 'Heart of the Wild', tier: 5, max: 5, desc: 'Increases your Intellect by 4% per rank, Stamina in Bear Form by 4% per rank, and Strength in Cat Form by 4% per rank.' },
+            { id: 'leader-of-the-pack', name: 'Leader of the Pack', tier: 6, max: 1, desc: 'Increases ranged and melee critical strike chance of all party members within 45 yards by 3%.' }
+          ]
+        },
+        {
+          id: 'restoration',
+          name: 'Restoration',
+          accent: 'text-amber-300',
+          border: 'border-amber-500/30',
+          badgeBg: 'bg-amber-950/80 text-amber-300 border-amber-500/30',
+          talents: [
+            { id: 'imp-motw', name: 'Improved Mark of the Wild', tier: 0, max: 5, desc: 'Increases the effects of your Mark of the Wild and Gift of the Wild spells by 7% per rank.' },
+            { id: 'furor', name: 'Furor', tier: 0, max: 5, desc: 'Gives you a 20% chance per rank to gain 10 Rage in Bear Form or 40 Energy in Cat Form when shapeshifting.' },
+            { id: 'imp-healing-touch', name: 'Improved Healing Touch', tier: 1, max: 5, desc: 'Reduces the cast time of your Healing Touch spell by 0.1 sec per rank.' },
+            { id: 'natures-focus', name: "Nature's Focus", tier: 1, max: 5, desc: 'Gives you a 14% chance per rank to avoid interruption while casting Healing Touch, Regrowth, or Tranquility.' },
+            { id: 'reflection', name: 'Reflection', tier: 2, max: 3, desc: 'Allows 5% per rank of your Mana regeneration to continue while casting.' }
+          ]
+        }
+      ];
+
+      const SOLO_LEVELING_PRESET = {
+        // 14 Balance / 32 Feral / 5 Restoration (51 points — Level 60)
+        'imp-wrath': 5,
+        'natures-grasp': 1,
+        'imp-entangling-roots': 2,
+        'natural-weapons': 5,
+        'omen-of-clarity': 1,
+        ferocity: 5,
+        'feral-instinct': 5,
+        'feline-swiftness': 2,
+        'sharpened-claws': 3,
+        'predatory-strikes': 3,
+        'blood-frenzy': 2,
+        'faerie-fire-feral': 1,
+        'savage-fury': 2,
+        'heart-of-the-wild': 5,
+        'leader-of-the-pack': 1,
+        'feral-charge': 1,
+        'thick-hide': 2,
+        furor: 5
+      };
+
+      const FERAL_TANK_PRESET = {
+        // 11 Balance / 35 Feral / 5 Restoration (51 points — Level 60 Bear Tank)
+        'imp-wrath': 5,
+        'natural-weapons': 5,
+        'omen-of-clarity': 1,
+        ferocity: 5,
+        'feral-instinct': 5,
+        'thick-hide': 5,
+        'feral-charge': 1,
+        'sharpened-claws': 3,
+        'predatory-strikes': 3,
+        'primal-fury': 2,
+        'savage-fury': 2,
+        'faerie-fire-feral': 1,
+        'heart-of-the-wild': 5,
+        'leader-of-the-pack': 1,
+        'brutal-impact': 2,
+        furor: 5
+      };
+
+      const LEVELING_ROADMAP = [
+        { range: 'Lv 10–14', name: 'Ferocity', tree: 'Feral', pts: '5/5' },
+        { range: 'Lv 15–19', name: 'Feral Instinct', tree: 'Feral', pts: '5/5' },
+        { range: 'Lv 20–21', name: 'Feline Swiftness', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 22–24', name: 'Sharpened Claws', tree: 'Feral', pts: '3/3' },
+        { range: 'Lv 25–27', name: 'Predatory Strikes', tree: 'Feral', pts: '3/3' },
+        { range: 'Lv 28–29', name: 'Blood Frenzy', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 30', name: 'Faerie Fire (Feral)', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 31–32', name: 'Savage Fury', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 33–37', name: 'Heart of the Wild', tree: 'Feral', pts: '5/5' },
+        { range: 'Lv 38–40', name: 'Leader of the Pack + Charge/Thick Hide', tree: 'Feral', pts: '3 pts' },
+        { range: 'Lv 41–45', name: 'Furor (Powershift)', tree: 'Resto', pts: '5/5' },
+        { range: 'Lv 46–50', name: 'Improved Wrath / Roots', tree: 'Balance', pts: '5 pts' },
+        { range: 'Lv 51–55', name: 'Natural Weapons', tree: 'Balance', pts: '5/5' },
+        { range: 'Lv 56', name: 'Omen of Clarity', tree: 'Balance', pts: '1/1' },
+        { range: 'Lv 57–60', name: 'Finish Balance Utility', tree: 'Balance', pts: '3 pts' }
+      ];
+
+      const TANKING_ROADMAP = [
+        { range: 'Lv 10–14', name: 'Ferocity', tree: 'Feral', pts: '5/5' },
+        { range: 'Lv 15–19', name: 'Furor', tree: 'Resto', pts: '5/5' },
+        { range: 'Lv 20–24', name: 'Feral Instinct', tree: 'Feral', pts: '5/5' },
+        { range: 'Lv 25–29', name: 'Thick Hide', tree: 'Feral', pts: '5/5' },
+        { range: 'Lv 30', name: 'Feral Charge', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 31–33', name: 'Sharpened Claws', tree: 'Feral', pts: '3/3' },
+        { range: 'Lv 34–35', name: 'Primal Fury', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 36', name: 'Faerie Fire (Feral)', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 37–39', name: 'Predatory Strikes', tree: 'Feral', pts: '3/3' },
+        { range: 'Lv 40–44', name: 'Heart of the Wild', tree: 'Feral', pts: '5/5' },
+        { range: 'Lv 45', name: 'Leader of the Pack', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 46–49', name: 'Savage Fury & Brutal Impact', tree: 'Feral', pts: '4 pts' },
+        { range: 'Lv 50–54', name: 'Improved Wrath (Req. Tier)', tree: 'Balance', pts: '5/5' },
+        { range: 'Lv 55–59', name: 'Natural Weapons', tree: 'Balance', pts: '5/5' },
+        { range: 'Lv 60', name: 'Omen of Clarity', tree: 'Balance', pts: '1/1' }
+      ];
+
+      let state = loadState();
+      let activeTab = 'dashboard';
+      let activeRoadmap = 'solo';
+      let toastTimer = null;
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return clone(DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          return Object.assign(clone(DEFAULT_STATE), parsed);
+        } catch (err) {
+          console.error('Failed to load state:', err);
+          return clone(DEFAULT_STATE);
+        }
+      }
+
+      function saveState(msg) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (msg) showToast(msg);
+        } catch (err) {
+          console.error('Failed to save state:', err);
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        const text = document.getElementById('toast-msg');
+        text.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 1800);
+      }
+
+      function formatGold(val) {
+        const num = Number(val) || 0;
+        return Number.isInteger(num) ? `${num}g` : `${num.toFixed(1)}g`;
+      }
+
+      function getNowStamp() {
+        const now = new Date();
+        return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+
+      /* ---------- RENDERERS ---------- */
+
+      function renderHeader() {
+        const lvl = Math.min(60, Math.max(1, Number(state.level) || 35));
+        const xp = Math.min(100, Math.max(0, Number(state.xpPercent) || 0));
+        state.level = lvl;
+        state.xpPercent = xp;
+
+        document.getElementById('level-slider').value = lvl;
+        document.getElementById('level-input').value = lvl;
+        document.getElementById('badge-level').textContent = `Lvl ${lvl}`;
+        document.getElementById('xp-input').value = xp;
+        document.getElementById('xp-bar').style.width = `${xp}%`;
+
+        const to40 = document.getElementById('levels-to-40');
+        if (lvl < 40) {
+          const diff = 40 - lvl;
+          to40.textContent = `${diff} level${diff === 1 ? '' : 's'} remaining to Level 40 Mount`;
+          to40.className = 'text-[11px] text-emerald-300/90 font-medium pt-0.5';
+        } else {
+          to40.textContent = 'Level 40 reached! Ready for riding & mount!';
+          to40.className = 'text-[11px] text-gold-400 font-semibold pt-0.5';
+        }
+        renderTalentsSummary();
+      }
+
+      function getAvailableTalentPoints() {
+        return Math.min(51, Math.max(0, (Number(state.level) || 1) - 9));
+      }
+
+      function getTreePoints(tree) {
+        return tree.talents.reduce((sum, t) => sum + (Number(state.talents[t.id]) || 0), 0);
+      }
+
+      function getTotalSpentPoints() {
+        return TALENT_TREES.reduce((sum, tree) => sum + getTreePoints(tree), 0);
+      }
+
+      function renderTalentsSummary() {
+        const available = getAvailableTalentPoints();
+        const spent = getTotalSpentPoints();
+        const remaining = available - spent;
+        const bPts = getTreePoints(TALENT_TREES[0]);
+        const fPts = getTreePoints(TALENT_TREES[1]);
+        const rPts = getTreePoints(TALENT_TREES[2]);
+
+        const navBadge = document.getElementById('nav-talent-badge');
+        if (navBadge) navBadge.textContent = `${spent} / ${available}`;
+
+        const specEl = document.getElementById('talent-spec-readout');
+        if (specEl) specEl.textContent = `${bPts} / ${fPts} / ${rPts}`;
+
+        const spentEl = document.getElementById('talent-points-spent');
+        if (spentEl) {
+          spentEl.textContent = `${spent} / ${available}`;
+          spentEl.className = `text-lg font-bold leading-tight ${remaining < 0 ? 'text-red-400' : 'text-druid-400'}`;
+        }
+
+        const remEl = document.getElementById('talent-points-remaining');
+        if (remEl) {
+          remEl.textContent = remaining;
+          remEl.className = `text-lg font-bold leading-tight ${remaining < 0 ? 'text-red-400' : remaining === 0 ? 'text-emerald-300' : 'text-gold-400'}`;
+        }
+      }
+
+      function adjustTalent(tree, talent, delta) {
+        const current = Number(state.talents[talent.id]) || 0;
+        const treePts = getTreePoints(tree);
+        const available = getAvailableTalentPoints();
+        const spent = getTotalSpentPoints();
+
+        if (delta > 0) {
+          if (current >= talent.max) return;
+          if (treePts < talent.tier * 5) {
+            showToast(`Need ${talent.tier * 5} pts in ${tree.name} to unlock Tier ${talent.tier + 1}`);
+            return;
+          }
+          if (spent >= available) {
+            showToast(`No talent points remaining (Level ${state.level})`);
+            return;
+          }
+          state.talents[talent.id] = current + 1;
+        } else if (delta < 0) {
+          if (current <= 0) return;
+          // Ensure removing doesn't violate higher tier requirements
+          const nextPts = treePts - 1;
+          const violatesHigherTier = tree.talents.some((other) => {
+            const otherPts = Number(state.talents[other.id]) || 0;
+            return other.tier > talent.tier && otherPts > 0 && nextPts < other.tier * 5;
+          });
+          if (violatesHigherTier) {
+            showToast(`Remove higher-tier talents in ${tree.name} first`);
+            return;
+          }
+          state.talents[talent.id] = current - 1;
+          if (state.talents[talent.id] === 0) delete state.talents[talent.id];
+        }
+
+        saveState();
+        renderTalents();
+      }
+
+      function renderTalents() {
+        renderTalentsSummary();
+
+        const grid = document.getElementById('talent-trees-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        TALENT_TREES.forEach((tree) => {
+          const treePts = getTreePoints(tree);
+          const card = document.createElement('div');
+          card.className = `wow-card rounded-2xl p-4 sm:p-5 space-y-4 border ${tree.border}`;
+
+          const header = document.createElement('div');
+          header.className = 'flex items-center justify-between border-b border-slate-700/60 pb-3';
+          header.innerHTML = `
+            <h3 class="font-fantasy text-lg font-bold ${tree.accent}">${escapeHtml(tree.name)}</h3>
+            <span class="px-2.5 py-0.5 text-xs font-bold rounded-full border ${tree.badgeBg}">
+              ${treePts} pts
+            </span>
+          `;
+          card.appendChild(header);
+
+          // Group by tier
+          const tiers = {};
+          tree.talents.forEach((t) => {
+            if (!tiers[t.tier]) tiers[t.tier] = [];
+            tiers[t.tier].push(t);
+          });
+
+          Object.keys(tiers)
+            .sort((a, b) => Number(a) - Number(b))
+            .forEach((tierKey) => {
+              const tierNum = Number(tierKey);
+              const reqPts = tierNum * 5;
+              const unlocked = treePts >= reqPts;
+
+              const tierBlock = document.createElement('div');
+              tierBlock.className = 'space-y-2';
+
+              const tierLabel = document.createElement('div');
+              tierLabel.className = 'flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-500 font-semibold px-0.5';
+              tierLabel.innerHTML = `
+                <span>Tier ${tierNum + 1}</span>
+                <span class="${unlocked ? 'text-emerald-400/80' : 'text-slate-500'}">
+                  ${unlocked ? 'Unlocked' : `Req. ${reqPts} pts`}
+                </span>
+              `;
+              tierBlock.appendChild(tierLabel);
+
+              tiers[tierKey].forEach((talent) => {
+                const rank = Number(state.talents[talent.id]) || 0;
+                const maxed = rank >= talent.max;
+                const node = document.createElement('div');
+                node.className = `talent-node rounded-xl p-3 border select-none cursor-pointer ${
+                  !unlocked
+                    ? 'talent-locked bg-obsidian/40 border-slate-800'
+                    : maxed
+                    ? 'bg-emerald-950/45 border-gold-500/60 shadow-inner'
+                    : rank > 0
+                    ? 'bg-slatecard/95 border-druid-500/50'
+                    : 'bg-obsidian/70 border-slate-700/80 hover:border-slate-500'
+                }`;
+                node.title = talent.desc;
+
+                node.innerHTML = `
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-sm font-semibold ${maxed ? 'text-gold-400' : rank > 0 ? 'text-druid-300' : 'text-slate-200'}">
+                        ${escapeHtml(talent.name)}
+                      </div>
+                      <p class="text-[11px] text-slate-400 leading-snug mt-0.5">${escapeHtml(talent.desc)}</p>
+                    </div>
+                    <div class="flex flex-col items-end gap-1.5 shrink-0">
+                      <span class="px-2 py-0.5 text-[11px] font-bold rounded-md border ${
+                        maxed
+                          ? 'bg-gold-500/20 text-gold-400 border-gold-500/50'
+                          : rank > 0
+                          ? 'bg-druid-500/20 text-druid-300 border-druid-500/40'
+                          : 'bg-slate-900 text-slate-400 border-slate-700'
+                      }">
+                        ${rank}/${talent.max}
+                      </span>
+                      <button type="button" data-minus-talent="${talent.id}" title="Remove 1 point"
+                        class="w-6 h-5 flex items-center justify-center rounded bg-slate-800 hover:bg-horde-900 text-slate-300 text-xs font-bold border border-slate-700 transition cursor-pointer">
+                        −
+                      </button>
+                    </div>
+                  </div>
+                `;
+
+                node.addEventListener('click', (e) => {
+                  if (e.target.closest('[data-minus-talent]')) return;
+                  adjustTalent(tree, talent, 1);
+                });
+                node.addEventListener('contextmenu', (e) => {
+                  e.preventDefault();
+                  adjustTalent(tree, talent, -1);
+                });
+                node.querySelector('[data-minus-talent]').addEventListener('click', (e) => {
+                  e.stopPropagation();
+                  adjustTalent(tree, talent, -1);
+                });
+
+                tierBlock.appendChild(node);
+              });
+
+              card.appendChild(tierBlock);
+            });
+
+          grid.appendChild(card);
+        });
+
+        // Roadmap
+        const roadmapEl = document.getElementById('talent-roadmap-list');
+        const tankNotes = document.getElementById('tanking-notes-panel');
+        if (roadmapEl) {
+          const steps = activeRoadmap === 'tank' ? TANKING_ROADMAP : LEVELING_ROADMAP;
+          roadmapEl.innerHTML = '';
+          steps.forEach((step) => {
+            const box = document.createElement('div');
+            box.className = 'bg-obsidian/65 border border-slate-800 rounded-xl p-3 space-y-1';
+            box.innerHTML = `
+              <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider">
+                <span class="text-gold-400">${escapeHtml(step.range)}</span>
+                <span class="text-slate-500">${escapeHtml(step.tree)}</span>
+              </div>
+              <div class="text-xs font-semibold text-slate-100">${escapeHtml(step.name)}</div>
+              <div class="text-[11px] font-bold text-druid-400">${escapeHtml(step.pts)}</div>
+            `;
+            roadmapEl.appendChild(box);
+          });
+        }
+        if (tankNotes) {
+          tankNotes.classList.toggle('hidden', activeRoadmap !== 'tank');
+        }
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        const dashView = document.getElementById('view-dashboard');
+        const talentView = document.getElementById('view-talents');
+        const dashBtn = document.getElementById('tab-dashboard');
+        const talentBtn = document.getElementById('tab-talents');
+
+        if (tab === 'talents') {
+          dashView.classList.add('hidden');
+          talentView.classList.remove('hidden');
+          talentBtn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-gold-500 text-obsidian shadow flex items-center gap-2';
+          dashBtn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-gold-500/50 hover:text-gold-300';
+          renderTalents();
+        } else {
+          talentView.classList.add('hidden');
+          dashView.classList.remove('hidden');
+          dashBtn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-gold-500 text-obsidian shadow';
+          talentBtn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-druid-500/60 hover:text-druid-300 flex items-center gap-2';
+        }
+      }
+
+      function renderGold() {
+        const current = Math.max(0, Number(state.currentGold) || 0);
+        const target = Math.max(1, Number(state.targetGold) || 100);
+        const avg = Math.max(0.5, Number(state.avgSessionGold) || 8);
+
+        document.getElementById('current-gold').value = current;
+        document.getElementById('target-gold').value = target;
+        document.getElementById('avg-session-gold').value = avg;
+
+        const pct = Math.min(100, (current / target) * 100);
+        const remaining = Math.max(0, target - current);
+        const sessions = remaining === 0 ? 0 : Math.ceil(remaining / avg);
+
+        document.getElementById('gold-percent-badge').textContent = `${pct.toFixed(1)}% Saved`;
+        const bar = document.getElementById('gold-progress-bar');
+        bar.style.width = `${pct}%`;
+        bar.textContent = pct >= 14 ? `${Math.round(pct)}%` : '';
+
+        document.getElementById('stat-gold-saved').textContent = formatGold(current);
+        document.getElementById('stat-gold-remaining').textContent = formatGold(remaining);
+        document.getElementById('stat-sessions-left').textContent =
+          remaining === 0 ? 'Done!' : `${sessions} loop${sessions === 1 ? '' : 's'}`;
+
+        // Render log
+        const list = document.getElementById('gold-log-list');
+        document.getElementById('log-count').textContent = `${state.goldLog.length} entr${state.goldLog.length === 1 ? 'y' : 'ies'}`;
+        list.innerHTML = '';
+
+        if (state.goldLog.length === 0) {
+          list.innerHTML = `<li class="text-xs text-slate-500 text-center py-4 bg-obsidian/40 rounded-lg border border-dashed border-slate-700">No entries yet. Log your next vendor run or leather sale!</li>`;
+          return;
+        }
+
+        state.goldLog.forEach((entry) => {
+          const isPositive = Number(entry.amount) >= 0;
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-3 bg-obsidian/60 border border-slate-800 rounded-lg px-3 py-2 text-xs';
+          li.innerHTML = `
+            <div class="min-w-0">
+              <div class="font-medium text-slate-200 truncate">${escapeHtml(entry.note)}</div>
+              <div class="text-[10px] text-slate-500">${escapeHtml(entry.timestamp)}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-bold ${isPositive ? 'text-emerald-400' : 'text-red-400'}">
+                ${isPositive ? '+' : ''}${formatGold(entry.amount)}
+              </span>
+              <button data-del-log="${entry.id}" title="Delete entry"
+                class="p-1 text-slate-500 hover:text-red-400 transition cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+          `;
+          list.appendChild(li);
+        });
+
+        list.querySelectorAll('[data-del-log]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del-log');
+            state.goldLog = state.goldLog.filter((item) => item.id !== id);
+            saveState('Log entry removed');
+            renderGold();
+          });
+        });
+      }
+
+      function renderLeatherworking() {
+        document.getElementById('lw-skill').value = state.lwSkill;
+        document.getElementById('lw-pause-toggle').checked = !!state.lwPauseSkillups;
+        document.getElementById('lw-blueprint').checked = !!state.lwBlueprint;
+
+        const list = document.getElementById('lw-checklist');
+        list.innerHTML = '';
+
+        state.lwItems.forEach((item) => {
+          const li = document.createElement('li');
+          li.innerHTML = `
+            <label class="flex items-center gap-3 bg-obsidian/55 hover:bg-slatecard border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer transition">
+              <input type="checkbox" data-lw-id="${item.id}" ${item.checked ? 'checked' : ''}
+                class="w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0" />
+              <span class="text-sm ${item.checked ? 'line-through text-slate-500' : 'text-slate-200'}">
+                ${escapeHtml(item.label)}
+              </span>
+            </label>
+          `;
+          list.appendChild(li);
+        });
+
+        list.querySelectorAll('[data-lw-id]').forEach((cb) => {
+          cb.addEventListener('change', () => {
+            const id = cb.getAttribute('data-lw-id');
+            const target = state.lwItems.find((x) => x.id === id);
+            if (target) {
+              target.checked = cb.checked;
+              saveState();
+              renderLeatherworking();
+            }
+          });
+        });
+      }
+
+      function renderTailoring() {
+        const container = document.getElementById('tailoring-counters');
+        container.innerHTML = '';
+
+        state.tailoring.forEach((mat) => {
+          const pct = Math.min(100, (mat.current / mat.target) * 100);
+          const done = mat.current >= mat.target;
+          const card = document.createElement('div');
+          card.className = `bg-obsidian/60 border rounded-xl p-3 space-y-2 ${done ? 'border-druid-500/40' : 'border-slate-800'}`;
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-medium ${done ? 'text-druid-400' : 'text-slate-200'}">
+                ${escapeHtml(mat.label)}
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button data-tailor-id="${mat.id}" data-delta="-${mat.step}"
+                  class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-horde-900 text-slate-200 font-bold text-sm border border-slate-700 cursor-pointer transition">−</button>
+                <span class="w-16 text-center text-xs font-bold ${done ? 'text-druid-400' : 'text-gold-300'}">
+                  ${mat.current} / ${mat.target}
+                </span>
+                <button data-tailor-id="${mat.id}" data-delta="${mat.step}"
+                  class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-900 text-slate-200 font-bold text-sm border border-slate-700 cursor-pointer transition">+</button>
+              </div>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300 ${done ? 'bg-druid-400' : 'bg-gradient-to-r from-horde-600 to-amber-400'}" style="width: ${pct}%;"></div>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+
+        container.querySelectorAll('[data-tailor-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-tailor-id');
+            const delta = Number(btn.getAttribute('data-delta'));
+            const mat = state.tailoring.find((m) => m.id === id);
+            if (mat) {
+              mat.current = Math.min(mat.target, Math.max(0, mat.current + delta));
+              saveState();
+              renderTailoring();
+            }
+          });
+        });
+      }
+
+      function renderLoop() {
+        const list = document.getElementById('loop-checklist');
+        list.innerHTML = '';
+
+        let cleared = 0;
+        state.loopTargets.forEach((mob) => {
+          if (mob.checked) cleared++;
+          const li = document.createElement('li');
+          li.innerHTML = `
+            <label class="flex items-start gap-3 bg-obsidian/60 hover:bg-slatecard border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer transition">
+              <input type="checkbox" data-mob-id="${mob.id}" ${mob.checked ? 'checked' : ''}
+                class="mt-0.5 w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0" />
+              <div>
+                <div class="text-sm font-semibold ${mob.checked ? 'line-through text-slate-500' : 'text-slate-100'}">${escapeHtml(mob.label)}</div>
+                <div class="text-[11px] text-slate-400">${escapeHtml(mob.note)}</div>
+              </div>
+            </label>
+          `;
+          list.appendChild(li);
+        });
+
+        const total = state.loopTargets.length;
+        const pct = total ? (cleared / total) * 100 : 0;
+        document.getElementById('loop-progress-text').textContent = `${cleared} / ${total} cleared`;
+        document.getElementById('loop-progress-bar').style.width = `${pct}%`;
+
+        list.querySelectorAll('[data-mob-id]').forEach((cb) => {
+          cb.addEventListener('change', () => {
+            const id = cb.getAttribute('data-mob-id');
+            const mob = state.loopTargets.find((m) => m.id === id);
+            if (mob) {
+              mob.checked = cb.checked;
+              saveState();
+              renderLoop();
+            }
+          });
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderGold();
+        renderLeatherworking();
+        renderTailoring();
+        renderLoop();
+        renderTalents();
+      }
+
+      /* ---------- EVENT LISTENERS ---------- */
+
+      // Tab navigation
+      document.getElementById('tab-dashboard').addEventListener('click', () => switchTab('dashboard'));
+      document.getElementById('tab-talents').addEventListener('click', () => switchTab('talents'));
+
+      // Talent Presets
+      document.getElementById('btn-preset-solo').addEventListener('click', () => {
+        state.talents = clone(SOLO_LEVELING_PRESET);
+        activeRoadmap = 'solo';
+        updateRoadmapTabs();
+        saveState('Solo Leveling (Feral / Furor 60) preset applied');
+        renderTalents();
+      });
+      document.getElementById('btn-preset-tank').addEventListener('click', () => {
+        state.talents = clone(FERAL_TANK_PRESET);
+        activeRoadmap = 'tank';
+        updateRoadmapTabs();
+        saveState('Feral Tanking (Bear 60) preset applied');
+        renderTalents();
+      });
+      document.getElementById('btn-clear-talents').addEventListener('click', () => {
+        state.talents = {};
+        saveState('All talents cleared');
+        renderTalents();
+      });
+
+      function updateRoadmapTabs() {
+        const soloBtn = document.getElementById('roadmap-tab-solo');
+        const tankBtn = document.getElementById('roadmap-tab-tank');
+        if (activeRoadmap === 'tank') {
+          tankBtn.className = 'px-3 py-1.5 text-[11px] font-bold rounded-lg transition cursor-pointer bg-amber-600 text-white border border-gold-400/50';
+          soloBtn.className = 'px-3 py-1.5 text-[11px] font-bold rounded-lg transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-druid-500/50';
+        } else {
+          soloBtn.className = 'px-3 py-1.5 text-[11px] font-bold rounded-lg transition cursor-pointer bg-druid-600 text-white border border-druid-400/50';
+          tankBtn.className = 'px-3 py-1.5 text-[11px] font-bold rounded-lg transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-gold-500/50';
+        }
+      }
+
+      document.getElementById('roadmap-tab-solo').addEventListener('click', () => {
+        activeRoadmap = 'solo';
+        updateRoadmapTabs();
+        renderTalents();
+      });
+      document.getElementById('roadmap-tab-tank').addEventListener('click', () => {
+        activeRoadmap = 'tank';
+        updateRoadmapTabs();
+        renderTalents();
+      });
+      document.getElementById('btn-clear-talents').addEventListener('click', () => {
+        state.talents = {};
+        saveState('All talents cleared');
+        renderTalents();
+      });
+
+      // Level & XP
+      document.getElementById('level-slider').addEventListener('input', (e) => {
+        state.level = Number(e.target.value);
+        saveState();
+        renderHeader();
+      });
+      document.getElementById('level-input').addEventListener('change', (e) => {
+        state.level = Number(e.target.value);
+        saveState('Level updated');
+        renderHeader();
+      });
+      document.getElementById('xp-input').addEventListener('change', (e) => {
+        state.xpPercent = Number(e.target.value);
+        saveState('XP updated');
+        renderHeader();
+      });
+
+      // Gold inputs & quick buttons
+      document.getElementById('current-gold').addEventListener('change', (e) => {
+        state.currentGold = Math.max(0, Number(e.target.value) || 0);
+        saveState('Gold updated');
+        renderGold();
+      });
+      document.getElementById('target-gold').addEventListener('change', (e) => {
+        state.targetGold = Math.max(1, Number(e.target.value) || 100);
+        saveState('Target updated');
+        renderGold();
+      });
+      document.getElementById('avg-session-gold').addEventListener('change', (e) => {
+        state.avgSessionGold = Math.max(0.5, Number(e.target.value) || 8);
+        saveState();
+        renderGold();
+      });
+
+      document.querySelectorAll('.quick-gold-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const delta = Number(btn.getAttribute('data-gold-delta'));
+          state.currentGold = Math.max(0, Number((state.currentGold + delta).toFixed(2)));
+          saveState(`${delta > 0 ? '+' : ''}${delta}g adjusted`);
+          renderGold();
+        });
+      });
+
+      // Gold log form
+      document.getElementById('gold-log-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const noteEl = document.getElementById('log-note');
+        const amountEl = document.getElementById('log-amount');
+        const note = noteEl.value.trim();
+        const amount = parseFloat(amountEl.value);
+        if (!note || isNaN(amount)) return;
+
+        state.goldLog.unshift({
+          id: 'log-' + Date.now(),
+          note,
+          amount,
+          timestamp: `Today, ${getNowStamp()}`
+        });
+        state.currentGold = Math.max(0, Number((state.currentGold + amount).toFixed(2)));
+        noteEl.value = '';
+        amountEl.value = '';
+        saveState('Gold entry logged');
+        renderGold();
+      });
+
+      // Leatherworking
+      document.getElementById('lw-skill').addEventListener('change', (e) => {
+        state.lwSkill = Math.min(300, Math.max(1, Number(e.target.value) || 165));
+        saveState('LW skill updated');
+        renderLeatherworking();
+      });
+      document.getElementById('lw-pause-toggle').addEventListener('change', (e) => {
+        state.lwPauseSkillups = e.target.checked;
+        saveState(e.target.checked ? 'Skill-ups paused for mount gold' : 'Skill-ups resumed');
+      });
+      document.getElementById('lw-blueprint').addEventListener('change', (e) => {
+        state.lwBlueprint = e.target.checked;
+        saveState(e.target.checked ? 'Tanning Rack blueprint checked!' : 'Blueprint unchecked');
+      });
+
+      // Reset Loop
+      document.getElementById('btn-reset-loop').addEventListener('click', () => {
+        state.loopTargets.forEach((m) => (m.checked = false));
+        saveState('Desolace loop reset');
+        renderLoop();
+      });
+
+      // Reset Defaults Modal
+      const resetModal = document.getElementById('reset-modal');
+      document.getElementById('btn-reset-open').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      });
+      document.getElementById('btn-reset-cancel').addEventListener('click', () => {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      });
+      document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+        state = clone(DEFAULT_STATE);
+        saveState('Reset to defaults');
+        renderAll();
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      });
+
+      // Initialize
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
