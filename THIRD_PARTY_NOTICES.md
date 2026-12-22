@@ -26,6 +26,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Leveling talent orders are adapted from the guides at https://wofwforever.com. The Survival hunter order is our own.
+Leveling talent orders are adapted from the guides at https://wofwforever.com. The orders for Survival hunter, Spellhance shaman and Tank shaman are our own.
 
 World of Warcraft is a trademark of Blizzard Entertainment. This fan project is not affiliated with Blizzard.

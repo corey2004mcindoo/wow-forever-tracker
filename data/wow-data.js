@@ -1024,6 +1024,16 @@ window.WOW_DATA = {
           "id": "restoration",
           "name": "Restoration",
           "steps": [["improved-healing-wave", 5], ["mindfulness", 3], ["tidal-focus", 2], ["water-shield", 1], ["tidal-focus", 3], ["healing-focus", 1], ["mana-tide-totem", 1], ["tidal-mastery", 4], ["natures-swiftness", 1], ["healing-way", 3], ["tidal-mastery", 1], ["purification", 5], ["riptide", 1], ["restorative-totems", 5], ["healing-focus", 2], ["natural-grace", 3], ["totemic-focus", 5], ["improved-reincarnation", 2], ["ancestral-healing", 3]]
+        },
+        {
+          "id": "spellhance",
+          "name": "Spellhance",
+          "steps": [["thundering-strikes", 5], ["mental-dexterity", 3], ["ancestral-knowledge", 2], ["shamanistic-focus", 1], ["elemental-weapons", 3], ["ancestral-knowledge", 1], ["stormstrike", 1], ["flurry", 4], ["mental-quickness", 2], ["concussion", 5], ["elemental-alacrity", 3], ["call-of-flame", 2], ["elemental-focus", 1], ["call-of-flame", 1], ["elemental-devastation", 3], ["trial-by-fire", 2], ["convection", 2], ["reverberation", 1], ["call-of-thunder", 1], ["lightning-overload", 3], ["reverberation", 1], ["elemental-fury", 4]]
+        },
+        {
+          "id": "tank",
+          "name": "Tank",
+          "steps": [["thundering-strikes", 5], ["improved-lightning-shield", 3], ["mental-dexterity", 2], ["anticipation", 3], ["elemental-weapons", 2], ["stormstrike", 1], ["toughness", 4], ["spirit-weapons", 1], ["improved-stormstrike", 2], ["toughness", 1], ["elemental-weapons", 1], ["mental-dexterity", 1], ["shamanistic-focus", 1], ["tidal-focus", 5], ["mindfulness", 3], ["totemic-focus", 2], ["healing-focus", 3], ["ancestral-healing", 2], ["guardian-totems", 2], ["mental-quickness", 2], ["ancestral-knowledge", 5]]
         }
       ],
       "training": {
@@ -1079,6 +1089,20 @@ window.WOW_DATA = {
           "steps": ["Water Shield", "Riptide", "Healing Wave", "Chain Heal", "Lesser Healing Wave"],
           "tips": ["Use Chain Heal on a target with Riptide when several people are hurt.", "Nature's Swiftness plus Healing Wave is your emergency heal.", "Drop Mana Tide Totem before your group runs dry."],
           "stats": "Healing Power → Mana regeneration → Intellect → Critical strike"
+        },
+        {
+          "name": "Spellhance",
+          "role": "Melee and spell damage",
+          "steps": ["Strength of Earth Totem", "Flame Shock", "Stormstrike", "Earth Shock", "Lightning Bolt", "Fire Nova"],
+          "tips": ["Use a staff with Flametongue Weapon.", "Cast Lightning Bolt only right after a swing, so it never delays the next one.", "With two or more enemies, use Fire Nova; with three, add Chain Lightning.", "Works best in a melee group. Alone, you play like Enhancement until about level 40."],
+          "stats": "Spell Hit → Spell Power → Intellect & Critical strike → Haste"
+        },
+        {
+          "name": "Tank",
+          "role": "Dungeon tank",
+          "steps": ["Rockbiter Weapon", "Lightning Shield", "Lightning Bolt", "Stormstrike", "Earth Shock", "Fire Nova"],
+          "tips": ["Carry a shield and keep Rockbiter Weapon on: Spirit Weapons only raises your threat while it is active.", "Drop your Fire Totem in the middle of the pack, then use Fire Nova to hold it.", "You have no taunt. Use Earth Shock on anything that runs for your healer.", "Good for dungeons, but not as the main tank in raids."],
+          "stats": "Stamina & Armor → Agility → Defense & Dodge → Hit → Strength"
         }
       ],
       "classQuests": {

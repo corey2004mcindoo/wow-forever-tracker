@@ -92,7 +92,8 @@ test('class data is complete and every build is legal at every step', async () =
     Object.values(talentSpells).forEach((id) => assert.ok(find(id), `${cls}: ${id}`));
     Object.keys(training).forEach((level) => assert.ok(level >= 2 && level <= 60, `${cls}: trains at ${level}`));
     assert.ok(rotations.length >= 3, cls);
-    assert.equal(builds.length, 3, cls);
+    assert.ok(builds.length >= 3, cls);
+    assert.equal(new Set(builds.map((b) => b.id)).size, builds.length, `${cls}: duplicate build id`);
     for (const { name, steps } of builds) {
       const ranks = {};
       const spent = {};
