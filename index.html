@@ -494,7 +494,7 @@
             <div class="flex flex-wrap items-center gap-2.5">
               <h2 class="font-fantasy text-xl sm:text-2xl font-bold text-gold-400">Druid Talent Build</h2>
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-950/90 text-sky-300 border border-sky-500/40 tracking-wide">
-                WoW Forever (52 Talents)
+                WoW Forever (Live Dec 2026 • 52 Talents)
               </span>
               <span id="talent-spec-readout" class="px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-950/90 text-druid-400 border border-druid-500/40 tracking-wide">
                 0 / 0 / 0
@@ -502,6 +502,9 @@
             </div>
             <p class="text-xs text-slate-400">
               Left-click to add a point • Right-click (or <span class="text-slate-200 font-semibold">−</span> button) to remove • 5 points per tree unlocks the next tier
+            </p>
+            <p class="text-[11px] text-emerald-300/90 pt-0.5">
+              <span class="font-semibold text-gold-400">Baseline (No points needed):</span> Nature's Grasp (Lv 10) • Omen of Clarity (Lv 20) • Lacerate (Lv 42) • Faerie Fire in Cat/Bear (6s CD)
             </p>
           </div>
 
@@ -523,11 +526,15 @@
             <div class="flex flex-wrap gap-2">
               <button id="btn-preset-solo" type="button"
                 class="px-3.5 py-2 rounded-xl bg-druid-600/80 hover:bg-druid-500 text-white text-xs font-bold border border-druid-400/50 transition cursor-pointer">
-                Cat Leveling / DPS (0 / 41 / 10)
+                Cat Leveling / DPS (0 / 46 / 5)
               </button>
               <button id="btn-preset-tank" type="button"
                 class="px-3.5 py-2 rounded-xl bg-amber-700/80 hover:bg-amber-600 text-white text-xs font-bold border border-gold-400/50 transition cursor-pointer">
-                Feral Tanking / Bear (0 / 41 / 10)
+                Feral Tanking / Bear (0 / 46 / 5)
+              </button>
+              <button id="btn-preset-alt" type="button"
+                class="px-3.5 py-2 rounded-xl bg-slate-700/80 hover:bg-slate-600 text-slate-100 text-xs font-bold border border-slate-500/50 transition cursor-pointer">
+                Standard Alt (0 / 41 / 10)
               </button>
               <button id="btn-clear-talents" type="button"
                 class="px-3.5 py-2 rounded-xl bg-horde-900/70 hover:bg-horde-600/80 text-red-200 hover:text-white text-xs font-semibold border border-horde-500/40 transition cursor-pointer">
@@ -710,7 +717,7 @@
           talents: [
             // Row 1 (0 pts required)
             { id: 'ferocity', name: 'Ferocity', tier: 0, max: 5, desc: 'Reduces the cost of Maul, Primal Bite, Swipe, Claw, and Rake by 1/2/3/4/5 Rage or Energy.' },
-            { id: 'furor', name: 'Furor', tier: 0, max: 5, desc: '20/40/60/80/100% chance to gain 10 Rage on Bear Form shift; Cat Form shift restores Energy based on last Cat Form Energy plus Energy gained outside Bear Form.' },
+            { id: 'furor', name: 'Furor', tier: 0, max: 5, desc: '20/40/60/80/100% chance to retain and regenerate Energy while out of Cat Form (lost on Bear Form shift).' },
             // Row 2 (5 pts required)
             { id: 'feral-swiftness', name: 'Feral Swiftness', tier: 1, max: 2, desc: 'Increases movement speed in Cat Form by 15/30% and Dodge chance by 2/4%.' },
             { id: 'feral-instinct', name: 'Feral Instinct', tier: 1, max: 3, desc: 'Increases Swipe damage by 10/20/30% and reduces enemy detection while Prowling.' },
@@ -723,18 +730,18 @@
             { id: 'sharpened-claws', name: 'Sharpened Claws', tier: 2, max: 2, desc: 'Increases critical strike chance in Bear, Dire Bear, and Cat Form by 3/6%.' },
             // Row 4 (15 pts required)
             { id: 'predatory-strikes', name: 'Predatory Strikes', tier: 3, max: 3, desc: 'Increases melee Attack Power in Cat, Bear, and Dire Bear Form by 50/100/150% of your level.' },
-            { id: 'lacerate', name: 'Lacerate', tier: 3, max: 1, requires: { id: 'savage-fury', rank: 2 }, desc: 'Bleeds target over 15 sec plus 20% weapon damage per stack (stacks up to 5), high threat.' },
+            { id: 'lacerate', name: 'Lacerate', tier: 3, max: 1, requires: { id: 'savage-fury', rank: 2 }, desc: 'Improves Lacerate (baseline Lv 42): bleeds target over 15 sec plus 20% weapon damage per stack (up to 5), high threat.' },
             { id: 'predatory-discipline', name: 'Predatory Discipline', tier: 3, max: 1, desc: 'Ferocious Bite no longer converts extra Energy into damage, but still deals bonus damage based on excess Energy.' },
-            { id: 'blood-frenzy', name: 'Blood Frenzy', tier: 3, max: 2, requires: { id: 'sharpened-claws', rank: 2 }, desc: '50/100% chance for +5 Rage on Bear crits and +1 Combo Point on non-periodic Cat ability crits.' },
+            { id: 'blood-frenzy', name: 'Blood Frenzy', tier: 3, max: 2, requires: { id: 'sharpened-claws', rank: 2 }, desc: 'Adds +1 Combo Point on non-periodic Cat Form critical strikes (replaces beta Primal Fury); 50/100% chance for +5 Rage on Bear crits.' },
             // Row 5 (20 pts required)
-            { id: 'leader-of-the-pack', name: 'Leader of the Pack', tier: 4, max: 1, desc: 'Increases Critical Strike chance of all party/raid members within 45 yards by 3% while in Cat/Bear/Dire Bear Form.' },
+            { id: 'leader-of-the-pack', name: 'Leader of the Pack', tier: 4, max: 1, desc: 'Grants 3% critical strike chance to all party/raid members within 45 yds while in Cat/Bear/Dire Bear Form (mutually exclusive with Moonkin Aura).' },
             { id: 'natural-instinct', name: 'Natural Instinct', tier: 4, max: 2, desc: 'Increases melee ability critical strike damage bonus by 10/20% and spell healing by 12/25% of Intellect.' },
             // Row 6 (25 pts required)
             { id: 'rend-and-tear', name: 'Rend and Tear', tier: 5, max: 5, requires: { id: 'predatory-strikes', rank: 3 }, desc: 'Increases melee ability damage on Bleeding targets by 3/6/9/12/15%.' },
-            { id: 'natural-reaction', name: 'Natural Reaction', tier: 5, max: 5, desc: 'Increases Dodge chance by 2/4/6/8/10% and gives a 20/40/60/80/100% chance to gain 5 Rage when you dodge.' },
-            // Row 7 (30 pts required)
-            { id: 'primal-bite', name: 'Primal Bite', tier: 6, max: 1, desc: 'Bear/Dire Bear capstone: deals 100% normal damage plus bonus damage and generates high threat.' },
-            { id: 'shifting-power', name: 'Shifting Power', tier: 6, max: 1, desc: 'Cat capstone: instantly converts 55% of Base Mana into 40 Energy (cost reduced by shapeshift cost reductions).' }
+            { id: 'natural-reaction', name: 'Natural Reaction', tier: 5, max: 5, desc: 'Bear: Increases Dodge chance by 2/4/6/8/10% and gives a 20/40/60/80/100% chance to gain 5 Rage when you dodge.' },
+            // Row 7 (30 pts required — Dual 31-pt Capstones)
+            { id: 'primal-bite', name: 'Primal Bite', tier: 6, max: 1, desc: 'Bear/Dire Bear 31-pt capstone: 20 Rage, 6s CD, 2.1x threat multiplier. Deals 100% normal damage plus bonus damage.' },
+            { id: 'shifting-power', name: 'Shifting Power', tier: 6, max: 1, desc: 'Cat 31-pt capstone: 40 Energy, 8s CD, 55% base mana. Instantly converts base mana into Energy (replaces Tiger\'s Fury).' }
           ]
         },
         {
@@ -766,9 +773,121 @@
             // Row 6 (25 pts required)
             { id: 'imp-regrowth', name: 'Improved Regrowth', tier: 5, max: 5, requires: { id: 'imp-rejuvenation', rank: 3 }, desc: 'Increases Regrowth critical effect chance by 10/20/30/40/50%.' },
             // Row 7 (30 pts required)
-            { id: 'wild-growth', name: 'Wild Growth', tier: 6, max: 1, requires: { id: 'living-spirit', rank: 3 }, desc: 'Heals the target and their party within 43.5 yards over 7 sec (front-loaded HoT).' }
+            { id: 'wild-growth', name: 'Wild Growth', tier: 6, max: 1, requires: { id: 'living-spirit', rank: 3 }, desc: 'Resto capstone: 3s cast, 6s CD. Heals the target and their party within 43.5 yds over 7 sec.' }
           ]
         }
+      ];
+
+      const SOLO_LEVELING_PRESET = {
+        // 0 Balance / 46 Feral / 5 Restoration (51 points — Live Dec 2026 Cat Leveling / DPS)
+        ferocity: 5,
+        furor: 5,
+        'feral-swiftness': 2,
+        'feral-instinct': 3,
+        'brutal-impact': 2,
+        'shredding-attacks': 3,
+        'savage-fury': 2,
+        'feral-charge': 1,
+        'sharpened-claws': 2,
+        'predatory-strikes': 3,
+        lacerate: 1,
+        'predatory-discipline': 1,
+        'blood-frenzy': 2,
+        'leader-of-the-pack': 1,
+        'natural-instinct': 2,
+        'rend-and-tear': 5,
+        'natural-reaction': 4,
+        'primal-bite': 1,
+        'shifting-power': 1,
+        'heart-of-the-wild': 5
+      };
+
+      const FERAL_TANK_PRESET = {
+        // 0 Balance / 46 Feral / 5 Restoration (51 points — Live Dec 2026 Bear Tanking)
+        ferocity: 5,
+        furor: 5,
+        'feral-instinct': 3,
+        'thick-hide': 3,
+        'brutal-impact': 2,
+        'shredding-attacks': 2,
+        'savage-fury': 2,
+        'feral-charge': 1,
+        'sharpened-claws': 2,
+        'predatory-strikes': 3,
+        lacerate: 1,
+        'blood-frenzy': 2,
+        'leader-of-the-pack': 1,
+        'natural-instinct': 2,
+        'rend-and-tear': 5,
+        'natural-reaction': 5,
+        'primal-bite': 1,
+        'shifting-power': 1,
+        'heart-of-the-wild': 5
+      };
+
+      const STANDARD_ALT_PRESET = {
+        // 0 Balance / 41 Feral / 10 Restoration (51 points — Standard Alternative)
+        ferocity: 5,
+        furor: 5,
+        'feral-instinct': 3,
+        'thick-hide': 3,
+        'savage-fury': 2,
+        'feral-charge': 1,
+        'sharpened-claws': 2,
+        'predatory-strikes': 3,
+        lacerate: 1,
+        'blood-frenzy': 2,
+        'leader-of-the-pack': 1,
+        'natural-instinct': 2,
+        'rend-and-tear': 5,
+        'natural-reaction': 5,
+        'primal-bite': 1,
+        'heart-of-the-wild': 5,
+        naturalist: 5
+      };
+
+      const LEVELING_ROADMAP = [
+        { range: 'Lv 10–14', name: 'Ferocity', tree: 'Feral', pts: '5/5' },
+        { range: 'Lv 15–19', name: 'Furor (Energy regen)', tree: 'Feral', pts: '5/5' },
+        { range: 'Lv 20–21', name: 'Feral Swiftness', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 22–24', name: 'Feral Instinct', tree: 'Feral', pts: '3/3' },
+        { range: 'Lv 25–26', name: 'Brutal Impact', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 27–29', name: 'Shredding Attacks', tree: 'Feral', pts: '3/3' },
+        { range: 'Lv 30–31', name: 'Savage Fury', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 32', name: 'Feral Charge', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 33–34', name: 'Sharpened Claws', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 35–37', name: 'Predatory Strikes', tree: 'Feral', pts: '3/3' },
+        { range: 'Lv 38', name: 'Lacerate / Pred. Disc.', tree: 'Feral', pts: '2 pts' },
+        { range: 'Lv 39–40', name: 'Blood Frenzy', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 41', name: 'Leader of the Pack', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 42–43', name: 'Natural Instinct', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 44–48', name: 'Rend and Tear', tree: 'Feral', pts: '5/5' },
+        { range: 'Lv 49', name: 'Shifting Power', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 50', name: 'Primal Bite', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 51–55', name: 'Natural Reaction', tree: 'Feral', pts: '4/5' },
+        { range: 'Lv 56–60', name: 'Heart of the Wild', tree: 'Resto', pts: '5/5' }
+      ];
+
+      const TANKING_ROADMAP = [
+        { range: 'Lv 10–14', name: 'Ferocity', tree: 'Feral', pts: '5/5' },
+        { range: 'Lv 15–19', name: 'Furor', tree: 'Feral', pts: '5/5' },
+        { range: 'Lv 20–22', name: 'Feral Instinct', tree: 'Feral', pts: '3/3' },
+        { range: 'Lv 23–25', name: 'Thick Hide', tree: 'Feral', pts: '3/3' },
+        { range: 'Lv 26–27', name: 'Brutal Impact', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 28–29', name: 'Savage Fury', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 30', name: 'Feral Charge', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 31–32', name: 'Sharpened Claws', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 33–35', name: 'Predatory Strikes', tree: 'Feral', pts: '3/3' },
+        { range: 'Lv 36', name: 'Lacerate', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 37–38', name: 'Blood Frenzy', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 39', name: 'Leader of the Pack', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 40–41', name: 'Natural Instinct', tree: 'Feral', pts: '2/2' },
+        { range: 'Lv 42–46', name: 'Rend and Tear', tree: 'Feral', pts: '5/5' },
+        { range: 'Lv 47–51', name: 'Natural Reaction', tree: 'Feral', pts: '5/5' },
+        { range: 'Lv 52', name: 'Primal Bite (2.1x threat)', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 53', name: 'Shifting Power', tree: 'Feral', pts: '1/1' },
+        { range: 'Lv 54–55', name: 'Shredding Attacks', tree: 'Feral', pts: '2/3' },
+        { range: 'Lv 56–60', name: 'Heart of the Wild', tree: 'Resto', pts: '5/5' }
       ];
 
       const SOLO_LEVELING_PRESET = {
@@ -1462,14 +1581,21 @@
         state.talents = clone(SOLO_LEVELING_PRESET);
         activeRoadmap = 'solo';
         updateRoadmapTabs();
-        saveState('Solo Leveling (Feral / Furor 60) preset applied');
+        saveState('Cat Leveling / DPS (0 / 46 / 5) preset applied');
         renderTalents();
       });
       document.getElementById('btn-preset-tank').addEventListener('click', () => {
         state.talents = clone(FERAL_TANK_PRESET);
         activeRoadmap = 'tank';
         updateRoadmapTabs();
-        saveState('Feral Tanking (Bear 60) preset applied');
+        saveState('Feral Tanking / Bear (0 / 46 / 5) preset applied');
+        renderTalents();
+      });
+      document.getElementById('btn-preset-alt').addEventListener('click', () => {
+        state.talents = clone(STANDARD_ALT_PRESET);
+        activeRoadmap = 'tank';
+        updateRoadmapTabs();
+        saveState('Standard Alternative (0 / 41 / 10) preset applied');
         renderTalents();
       });
       document.getElementById('btn-clear-talents').addEventListener('click', () => {
