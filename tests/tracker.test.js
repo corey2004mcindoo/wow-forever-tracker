@@ -593,3 +593,69 @@ test('removed or unticked characters stay out of later imports', async () => {
   assert.deepEqual(await names(), ['Moo Testhoof', 'Grim Testbone', 'Fern Testleaf'], 'ticking one brings it back');
   assert.deepEqual((await roster()).skipped, ['gale testwind']);
 });
+
+test('every zone is on the questing page once, and old ticks survive', async () => {
+  const { routes, moreZones, races } = await data();
+  const all = { horde: 22, alliance: 13 };
+  for (const [faction, zones] of Object.entries(moreZones)) {
+    assert.equal(new Set([...routes[faction], ...zones].map((z) => z.id)).size, routes[faction].length + zones.length, 'zone ids are unique');
+    assert.ok(zones.length >= all[faction]);
+  }
+  for (const [race, { faction, startZone, classes }] of Object.entries(races)) {
+    await load({ class: classes[0], race, level: 20, questRoute: [{ id: routes[faction][2].id, checked: true }] });
+    await page.click('#tab-questing');
+    const names = (await page.locator('#view-questing li .font-semibold').allInnerTexts()).map((n) => n.replace(/ \(Lv.*$/s, ''));
+    const start = startZone.label.replace(/ \(Lv.*$/, '');
+    assert.equal(names.filter((n) => n === start).length, 1, `${race} sees ${start} once`);
+    assert.equal(new Set(names).size, names.length, `${race} has no repeated zone`);
+    assert.ok((await page.innerText('#route-progress-text')).startsWith('1 / '));
+  }
+});
+
+test('extra zones can be ticked and fill in when the route is done', async () => {
+  await load({ race: 'orc', class: 'warrior', level: 37 });
+  assert.match(await dashboard(), /Arathi Highlands \/ Badlands/);
+  assert.match(await dashboard(), /Also fits your level: Desolace[^\n]*and \d+ more/);
+  await page.click('#tab-questing');
+  await page.check('[data-route-id="desolace"]');
+  await page.check('[data-route-id="arathi-badlands"]');
+  await page.check('[data-route-id="more-riverglades"]');
+  assert.match(await page.innerText('#more-progress-text'), /^1 \/ /);
+  assert.ok((await saved()).questRoute.find((z) => z.id === 'more-riverglades').checked);
+  await page.click('#tab-dashboard');
+  assert.match(await dashboard(), /Where to quest\s+(Dustwallow Marsh|Swamp of Sorrows)/);
+  assert.doesNotMatch(await dashboard(), /Riverglades/);
+});
+
+test('the Mount & Spells tab lists upcoming spells', async () => {
+  await load({ level: 40, trainedLevel: 38 });
+  await page.click('#tab-gold');
+  const spells = () => page.innerText('#upcoming-spells');
+  assert.match(await spells(), /Ready to learn now\s+Level 40[\s\S]*Dire Bear Form new[\s\S]*Coming up\s+Level 42\s*in 2 levels/);
+  assert.doesNotMatch(await spells(), /Level 48/);
+  await page.click('[data-spells="trained"]');
+  assert.equal((await saved()).trainedLevel, 40);
+  assert.doesNotMatch(await spells(), /Ready to learn now/);
+  await page.click('[data-spells="all"]');
+  assert.match(await spells(), /Level 60\s*in 20 levels/);
+  assert.match(await spells(), /Demoralizing Roar rank 4/);
+  await page.check('#new-spells-only');
+  assert.match(await spells(), /Barkskin new/);
+  assert.doesNotMatch(await spells(), /rank \d/);
+  await setLevel(60);
+  assert.match(await spells(), /Nothing left to learn/);
+});
+
+test('upcoming spells work for every class at every level', async () => {
+  const { classes, races } = await data();
+  for (const cls of Object.keys(classes)) {
+    const race = Object.keys(races).find((r) => races[r].classes.includes(cls));
+    await load({ class: cls, race, level: 1 });
+    await page.click('#tab-gold');
+    for (const level of [1, 9, 23, 41, 59, 60]) {
+      await setLevel(level);
+      const text = await page.innerText('#upcoming-spells');
+      assert.ok(level === 60 ? /Nothing left/.test(text) : /in \d+ levels?/.test(text), `${cls} ${level}`);
+    }
+  }
+});

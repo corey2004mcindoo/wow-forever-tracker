@@ -1821,5 +1821,124 @@ window.WOW_DATA = {
         "note": "Tainted Foothills & Cenarion Hold"
       }
     ]
+  },
+  "moreZones": {
+    "horde": [
+      {"id": "more-zephras-isle", "label": "Zephras Isle (Lv 1–12)", "note": "Skyborne starting zone"},
+      {
+        "id": "more-durotar",
+        "label": "Durotar (Lv 1–10)",
+        "note": "Orc and Troll starting zone: Razor Hill"
+      },
+      {
+        "id": "more-mulgore",
+        "label": "Mulgore (Lv 1–10)",
+        "note": "Tauren starting zone: Bloodhoof Village"
+      },
+      {
+        "id": "more-tirisfal-glades",
+        "label": "Tirisfal Glades (Lv 1–10)",
+        "note": "Undead starting zone: Brill"
+      },
+      {
+        "id": "more-silverpine-forest",
+        "label": "Silverpine Forest (Lv 10–20)",
+        "note": "The Sepulcher; Shadowfang Keep"
+      },
+      {
+        "id": "more-redridge-mountains",
+        "label": "Redridge Mountains (Lv 15–25)",
+        "note": "No Horde town"
+      },
+      {"id": "more-duskwood", "label": "Duskwood (Lv 18–30)", "note": "No Horde town"},
+      {"id": "more-wetlands", "label": "Wetlands (Lv 20–30)", "note": "No Horde town"},
+      {
+        "id": "more-alterac-mountains",
+        "label": "Alterac Mountains (Lv 30–40)",
+        "note": "No flight point; use Tarren Mill next door"
+      },
+      {"id": "more-swamp-of-sorrows", "label": "Swamp of Sorrows (Lv 35–45)", "note": "Stonard"},
+      {
+        "id": "more-dustwallow-marsh",
+        "label": "Dustwallow Marsh (Lv 35–45)",
+        "note": "Brackenwall Village"
+      },
+      {
+        "id": "more-riverglades",
+        "label": "Riverglades (Lv 35–45)",
+        "note": "New in Forever: Rog'mar & Powderfuse Port"
+      },
+      {
+        "id": "more-shendralas",
+        "label": "Shen'dralas (Lv 38–45)",
+        "note": "New in Forever: between Mulgore and Desolace"
+      },
+      {"id": "more-feralas", "label": "Feralas (Lv 40–50)", "note": "Camp Mojache"},
+      {"id": "more-the-hinterlands", "label": "The Hinterlands (Lv 40–50)", "note": "Revantusk Village"},
+      {"id": "more-searing-gorge", "label": "Searing Gorge (Lv 45–50)", "note": "Thorium Point"},
+      {"id": "more-azshara", "label": "Azshara (Lv 45–55)", "note": "Valormok"},
+      {
+        "id": "more-blasted-lands",
+        "label": "Blasted Lands (Lv 45–55)",
+        "note": "No Horde flight point; use Stonard"
+      },
+      {"id": "more-burning-steppes", "label": "Burning Steppes (Lv 50–58)", "note": "Flame Crest"},
+      {
+        "id": "more-deadwind-pass",
+        "label": "Deadwind Pass (Lv 55–60)",
+        "note": "No flight point and few quests"
+      },
+      {"id": "more-moonglade", "label": "Moonglade (Lv 55–60)", "note": "Mostly druid quests"},
+      {"id": "more-silithus", "label": "Silithus (Lv 55–60)", "note": "Cenarion Hold"},
+      {
+        "id": "more-mount-hyjal",
+        "label": "Mount Hyjal (Lv 55–60)",
+        "note": "New in Forever: Tainted Foothills"
+      }
+    ],
+    "alliance": [
+      {"id": "more-zephras-isle", "label": "Zephras Isle (Lv 1–12)", "note": "Skyborne starting zone"},
+      {
+        "id": "more-elwynn-forest",
+        "label": "Elwynn Forest (Lv 1–10)",
+        "note": "Human starting zone: Goldshire"
+      },
+      {
+        "id": "more-dun-morogh",
+        "label": "Dun Morogh (Lv 1–10)",
+        "note": "Dwarf and Gnome starting zone: Kharanos"
+      },
+      {
+        "id": "more-teldrassil",
+        "label": "Teldrassil (Lv 1–10)",
+        "note": "Night Elf starting zone: Dolanaar"
+      },
+      {"id": "more-darkshore", "label": "Darkshore (Lv 10–20)", "note": "Auberdine"},
+      {"id": "more-loch-modan", "label": "Loch Modan (Lv 10–20)", "note": "Thelsamar"},
+      {
+        "id": "more-stonetalon-mountains",
+        "label": "Stonetalon Mountains (Lv 15–27)",
+        "note": "Stonetalon Peak"
+      },
+      {"id": "more-ashenvale", "label": "Ashenvale (Lv 18–30)", "note": "Astranaar"},
+      {
+        "id": "more-thousand-needles",
+        "label": "Thousand Needles (Lv 25–35)",
+        "note": "No Alliance flight point"
+      },
+      {
+        "id": "more-swamp-of-sorrows",
+        "label": "Swamp of Sorrows (Lv 35–45)",
+        "note": "No Alliance flight point; use Nethergarde Keep"
+      },
+      {"id": "more-dustwallow-marsh", "label": "Dustwallow Marsh (Lv 35–45)", "note": "Theramore"},
+      {"id": "more-blasted-lands", "label": "Blasted Lands (Lv 45–55)", "note": "Nethergarde Keep"},
+      {
+        "id": "more-deadwind-pass",
+        "label": "Deadwind Pass (Lv 55–60)",
+        "note": "No flight point and few quests"
+      },
+      {"id": "more-moonglade", "label": "Moonglade (Lv 55–60)", "note": "Mostly druid quests"}
+    ]
   }
 };

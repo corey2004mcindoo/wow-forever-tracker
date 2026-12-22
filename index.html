@@ -323,7 +323,7 @@
     </section>
 
     <!-- MOUNT & SPELLS FUND VIEW -->
-    <section id="view-gold" class="hidden max-w-4xl mx-auto">
+    <section id="view-gold" class="hidden max-w-4xl mx-auto space-y-5">
       <div class="wow-card rounded-2xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/60 pb-3.5">
           <div class="flex items-center gap-2.5">
@@ -425,6 +425,9 @@
           </div>
         </div>
       </div>
+      <div id="upcoming-spells" class="wow-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <!-- Rendered dynamically by renderSpells() -->
+      </div>
     </section>
 
     <!-- QUESTING ROUTE VIEW -->
@@ -450,6 +453,15 @@
         </div>
 
         <ul id="quest-route-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-2">
+          <!-- Dynamically rendered -->
+        </ul>
+
+        <div class="flex flex-wrap items-baseline justify-between gap-2 border-t border-slate-700/60 pt-4">
+          <h3 class="font-fantasy text-lg font-bold text-druid-400">More Zones</h3>
+          <span id="more-progress-text" class="text-xs font-semibold text-druid-400"></span>
+        </div>
+        <p id="more-zones-note" class="text-xs text-slate-400"></p>
+        <ul id="more-zones-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
           <!-- Dynamically rendered -->
         </ul>
       </div>
@@ -766,13 +778,13 @@
   </div>
 
   <!-- Change ?v= whenever the data file changes, so browsers fetch the new copy (npm test prints the value) -->
-  <script src="data/wow-data.js?v=7aa5409bd9"></script>
+  <script src="data/wow-data.js?v=d7396879b2"></script>
   <script>
     (function () {
       const STORAGE_KEY = 'wow_forever_tracker_v3';
       const DRUID_ONLY_KEY = 'wow_forever_druid_tracker_v2'; // saves from before there were characters
 
-      const { classes: CLASSES, races: RACES, routes: ROUTES, talentVersion: TALENT_VERSION } = window.WOW_DATA;
+      const { classes: CLASSES, races: RACES, routes: ROUTES, moreZones: MORE_ZONES, talentVersion: TALENT_VERSION } = window.WOW_DATA;
       const FACTIONS = { horde: 'Horde', alliance: 'Alliance' };
       const START_ZONES = ['mulgore-durotar', 'start'];
       const CITIES = {
@@ -934,12 +946,16 @@
 
       // The first stops depend on where the race starts; the rest is shared by the faction
       function buildRoute(race, done = []) {
-        return ROUTES[RACES[race].faction].map((zone) => ({
+        const { faction, startZone, secondZone } = RACES[race];
+        const zoneName = (zone) => zone.label.replace(/ \(Lv.*$/, '');
+        const route = ROUTES[faction].map((zone) => ({
           ...zone,
-          ...(START_ZONES.includes(zone.id) ? RACES[race].startZone : {}),
-          ...(zone.id === 'second' ? RACES[race].secondZone : {}),
-          checked: done.includes(zone.id)
+          ...(START_ZONES.includes(zone.id) ? startZone : {}),
+          ...(zone.id === 'second' ? secondZone : {})
         }));
+        const named = route.map(zoneName);
+        const more = MORE_ZONES[faction].filter((zone) => !named.includes(zoneName(zone))).map((zone) => ({ ...zone, more: true }));
+        return [...route, ...more].map((zone) => ({ ...zone, checked: done.includes(zone.id) }));
       }
 
       function describe(character) {
@@ -993,6 +1009,7 @@
       function saveState(msg) {
         renderDashboard();
         renderCharacters();
+        renderSpells();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
           if (msg) showToast(msg);
@@ -1378,7 +1395,10 @@
 
         if (tab === 'talents') renderTalents();
         if (tab === 'professions') renderAllProfessions();
-        if (tab === 'gold') renderGold();
+        if (tab === 'gold') {
+          renderGold();
+          renderSpells();
+        }
         if (tab === 'characters') renderCharacters();
         if (tab === 'questing') renderQuestRoute();
       }
@@ -1449,6 +1469,57 @@
         document.getElementById('stat-gold-remaining').textContent = goldExact(fund.left);
         document.getElementById('stat-sessions-left').textContent =
           fund.left === 0 ? 'Done!' : `${fund.sessions} loop${fund.sessions === 1 ? '' : 's'}`;
+      }
+
+      /* ---------- UPCOMING SPELLS ---------- */
+
+      const SPELL_VISITS = 3; // upcoming trainer visits shown before "Show all"
+      let allSpells = false;
+      let newSpellsOnly = false;
+      let spellsHtml = '';
+
+      const classQuestAt = (level) => RACES[state.race].classQuests?.[state.class]?.[level] ?? CLASSES[state.class].classQuests[level];
+
+      function renderSpells() {
+        if (activeTab !== 'gold') return;
+        const cls = CLASSES[state.class];
+        const shown = (level) => getTraining(level).filter((entry) => !newSpellsOnly || !/ \d+( \(\w+\))?$/.test(entry));
+        const visit = (level, when) => `
+          <li class="bg-obsidian/60 border border-slate-800 rounded-xl p-3 space-y-2">
+            <div class="flex justify-between gap-2 text-sm"><strong class="text-slate-100">Level ${level}</strong><span class="text-xs text-slate-400">${when}</span></div>
+            ${shown(level).length ? `<ul class="flex flex-wrap gap-1.5">${formatTraining(shown(level))}</ul>` : ''}
+            ${classQuestAt(level) ? `<p class="text-xs text-gold-300">${escapeHtml(classQuestAt(level))}</p>` : ''}
+          </li>`;
+        const { due } = getTrainingStatus();
+        const levels = [...new Set([...Object.keys(cls.training), ...Object.keys(cls.classQuests), ...Object.keys(RACES[state.race].classQuests?.[state.class] || {})].map(Number))]
+          .filter((l) => l > state.level && (shown(l).length || classQuestAt(l))).sort((a, b) => a - b);
+        const list = allSpells ? levels : levels.slice(0, SPELL_VISITS);
+        const dueShown = due.filter((l) => shown(l).length);
+
+        const html = `
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/60 pb-3.5">
+            <h2 class="font-fantasy text-lg sm:text-xl font-bold text-sky-300">Upcoming ${escapeHtml(cls.name)} Spells</h2>
+            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <input id="new-spells-only" type="checkbox" ${newSpellsOnly ? 'checked' : ''} class="w-4 h-4 cursor-pointer" /> New abilities only
+            </label>
+          </div>
+          ${dueShown.length ? `
+            <div class="space-y-2">
+              <h3 class="text-sm font-semibold text-gold-300">Ready to learn now</h3>
+              <ul class="space-y-2">${dueShown.map((l) => visit(l, 'at your trainer')).join('')}</ul>
+              <button type="button" data-spells="trained" class="px-3 py-1.5 rounded-lg bg-druid-600/80 hover:bg-druid-500 border border-druid-400/50 text-white text-xs font-bold transition cursor-pointer">Mark all as learned</button>
+            </div>` : ''}
+          <div class="space-y-2">
+            <h3 class="text-sm font-semibold text-slate-200">Coming up</h3>
+            ${list.length ? `<ul class="space-y-2">${list.map((l) => visit(l, `in ${l - state.level} level${l - state.level === 1 ? '' : 's'}`)).join('')}</ul>`
+              : `<p class="text-xs text-slate-400">${newSpellsOnly && state.level < 60 ? 'No more new abilities from your trainer.' : 'Nothing left to learn from your trainer.'}</p>`}
+            ${levels.length > SPELL_VISITS ? `<button type="button" data-spells="all" aria-expanded="${allSpells}" class="text-xs font-semibold text-gold-300 hover:text-gold-400 underline underline-offset-4 cursor-pointer">${allSpells ? 'Show fewer' : `Show all to level 60 (${levels.length - SPELL_VISITS} more visits)`}</button>` : ''}
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">Higher ranks of talent spells appear once you add that talent. Blizzard puts all class training from 1 to 60 at 206–207g. Single prices are not listed because the published ones don't match that total, so check your trainer and add what you need to Extra to save.</p>`;
+        // Redraw only on a real change: replacing a button mid-click would lose the click
+        if (html === spellsHtml) return;
+        document.getElementById('upcoming-spells').innerHTML = html;
+        spellsHtml = html;
       }
 
       /* ---------- ALL CHARACTERS ---------- */
@@ -1576,17 +1647,10 @@
 
       function renderQuestRoute() {
         document.getElementById('route-subtitle').textContent = `Recommended ${FACTIONS[RACES[state.race].faction]} leveling zones (Lv 1–60)`;
-        const list = document.getElementById('quest-route-list');
-        if (!list) return;
-        list.innerHTML = '';
-
-        let completed = 0;
-        state.questRoute.forEach((zone) => {
-          if (zone.checked) completed++;
+        const item = (zone) => {
           const [minLevel, maxLevel] = getZoneRange(zone);
           const isCurrent = !zone.checked && state.level >= minLevel && state.level <= maxLevel;
-          const li = document.createElement('li');
-          li.innerHTML = `
+          return `<li>
             <label class="flex items-start gap-3 bg-obsidian/60 hover:bg-slatecard border ${isCurrent ? 'border-gold-500' : 'border-slate-800'} rounded-xl px-3.5 py-2.5 cursor-pointer transition">
               <input type="checkbox" data-route-id="${zone.id}" ${zone.checked ? 'checked' : ''}
                 class="mt-0.5 w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0" />
@@ -1594,27 +1658,18 @@
                 <div class="text-sm font-semibold ${zone.checked ? 'line-through text-slate-500' : 'text-slate-100'}">${escapeHtml(zone.label)}${isCurrent ? ' <span class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded bg-gold-500 text-obsidian">Your level</span>' : ''}</div>
                 <div class="text-[11px] text-slate-400">${escapeHtml(zone.note)}</div>
               </div>
-            </label>
-          `;
-          list.appendChild(li);
-        });
-
-        const total = state.questRoute.length;
-        const pct = total ? (completed / total) * 100 : 0;
-        document.getElementById('route-progress-text').textContent = `${completed} / ${total} completed`;
-        document.getElementById('route-progress-bar').style.width = `${pct}%`;
-
-        list.querySelectorAll('[data-route-id]').forEach((cb) => {
-          cb.addEventListener('change', () => {
-            const id = cb.getAttribute('data-route-id');
-            const zone = state.questRoute.find((z) => z.id === id);
-            if (zone) {
-              zone.checked = cb.checked;
-              saveState();
-              renderQuestRoute();
-            }
-          });
-        });
+            </label></li>`;
+        };
+        const route = state.questRoute.filter((z) => !z.more);
+        const more = state.questRoute.filter((z) => z.more);
+        const done = (zones) => zones.filter((z) => z.checked).length;
+        document.getElementById('quest-route-list').innerHTML = route.map(item).join('');
+        document.getElementById('more-zones-list').innerHTML = more.map(item).join('');
+        document.getElementById('route-progress-text').textContent = `${done(route)} / ${route.length} completed`;
+        document.getElementById('route-progress-bar').style.width = `${(done(route) / route.length) * 100}%`;
+        document.getElementById('more-progress-text').textContent = `${done(more)} / ${more.length} completed`;
+        document.getElementById('more-zones-note').textContent =
+          `Every other zone open to you, by level. ${FACTIONS[factionOf(state) === 'horde' ? 'alliance' : 'horde']} home zones are left out.`;
       }
 
       function escapeHtml(str) {
@@ -1902,12 +1957,13 @@
 
       // Unfinished zones that fit the current level, newest first; otherwise the next one up
       function getSuggestedZones() {
+        // Recommended stops first, then the other zones
         const open = state.questRoute.filter((z) => !z.checked);
         const fits = open.filter((z) => {
           const [min, max] = getZoneRange(z);
           return state.level >= min && state.level <= max;
         });
-        if (fits.length) return fits.sort((a, b) => getZoneRange(b)[0] - getZoneRange(a)[0]);
+        if (fits.length) return fits.sort((a, b) => !!a.more - !!b.more || getZoneRange(b)[0] - getZoneRange(a)[0]);
         const ahead = open.find((z) => getZoneRange(z)[0] > state.level);
         return ahead ? [ahead] : [];
       }
@@ -1991,7 +2047,7 @@
         const quest = zones.length
           ? big(escapeHtml(zones[0].label)) + small(escapeHtml(zones[0].note)) +
             (getZoneRange(zones[0])[0] > state.level ? small(`Opens at level ${getZoneRange(zones[0])[0]}.`) : btn('finish-zone', 'Mark zone done')) +
-            (zones.length > 1 ? small(`Also fits your level: ${zones.slice(1).map((z) => escapeHtml(z.label)).join(', ')}`) : '')
+            (zones.length > 1 ? small(`Also fits your level: ${zones.slice(1, 4).map((z) => escapeHtml(z.label)).join(', ')}${zones.length > 4 ? ` and ${zones.length - 4} more` : ''}`) : '')
           : big('Nothing left on the route for your level');
 
         // Mount fund
@@ -2017,9 +2073,8 @@
         // Trainer
         const { due, next: nextVisit } = getTrainingStatus();
         const race = RACES[state.race];
-        const questFor = (l) => race.classQuests?.[state.class]?.[l] ?? CLASSES[state.class].classQuests[l];
         const listOf = (l) => `<ul class="flex flex-wrap gap-1.5">${formatTraining(getTraining(l))}</ul>` +
-          (questFor(l) ? small(escapeHtml(questFor(l))) : '');
+          (classQuestAt(l) ? small(escapeHtml(classQuestAt(l))) : '');
         const training = (due.length
           ? big('Ready to learn now') + due.map((l) => (due.length > 1 ? small(`Level ${l}`) : '') + listOf(l)).join('') + btn('trained', 'Mark all as learned')
           : big('You are up to date')) +
@@ -2044,7 +2099,7 @@
         const html =
           dashCard('Talents', 'text-druid-400', talents, 'talents', 'Open talent build') +
           dashCard('Where to quest', 'text-druid-400', quest, 'questing', 'Open questing route') +
-          dashCard('Trainer', 'text-sky-300', training) +
+          dashCard('Trainer', 'text-sky-300', training, 'gold', 'See all upcoming spells') +
           dashCard('Mount fund', 'text-gold-400', fund, 'gold', 'Open mount &amp; spells') +
           dashCard(`${escapeHtml(race.name)} racials`, 'text-gold-400', racials) +
           dashCard('Active professions', 'text-amber-300', profs, 'professions', 'Open professions');
@@ -2085,6 +2140,7 @@
         try {
           renderDashboard();
           renderCharacters();
+          renderSpells();
           renderRotations();
           renderHeader();
           renderGold();
@@ -2319,6 +2375,35 @@
         roster.shareGold = e.target.checked;
         saveState(roster.shareGold ? 'Counting gold on all characters' : 'Counting this character only');
         renderGold();
+      });
+
+      const spellsEl = document.getElementById('upcoming-spells');
+      spellsEl.addEventListener('change', (e) => {
+        if (e.target.id !== 'new-spells-only') return;
+        newSpellsOnly = e.target.checked;
+        renderSpells();
+        document.getElementById('new-spells-only').focus();
+      });
+      spellsEl.addEventListener('click', (e) => {
+        const action = e.target.closest('[data-spells]')?.dataset.spells;
+        if (action === 'all') {
+          allSpells = !allSpells;
+          renderSpells();
+          spellsEl.querySelector('[data-spells="all"]').focus();
+        } else if (action === 'trained') {
+          state.trainedLevel = state.level;
+          saveState('Training up to date');
+        }
+      });
+
+      // Quest zones
+      document.getElementById('view-questing').addEventListener('change', (e) => {
+        const zone = state.questRoute.find((z) => z.id === e.target.dataset.routeId);
+        if (!zone) return;
+        zone.checked = e.target.checked;
+        saveState();
+        renderQuestRoute();
+        document.querySelector(`[data-route-id="${zone.id}"]`).focus();
       });
 
       // All Characters
