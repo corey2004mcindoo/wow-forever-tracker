@@ -567,3 +567,29 @@ test('the All Characters page totals, sorts and opens characters', async () => {
   assert.equal((await saved()).name, 'Elfy');
   assert.ok(await page.isVisible('#dashboard-cards'));
 });
+
+test('removed or unticked characters stay out of later imports', async () => {
+  await load({ name: 'Moo Testhoof', level: 39 });
+  await pick(GAME_FILES);
+  await page.waitForSelector('#import-review:not(.hidden)');
+  await page.uncheck('[data-import-use="3"]');
+  await page.click('#btn-import-confirm');
+  const names = async () => (await roster()).characters.map((c) => c.name);
+  assert.deepEqual(await names(), ['Moo Testhoof', 'Grim Testbone', 'Fern Testleaf']);
+
+  await page.click('#tab-characters');
+  const fern = (await roster()).characters[2].id;
+  await page.click(`[data-remove-character="${fern}"]`);
+  assert.equal((await names()).length, 3, 'the first click only asks');
+  await page.click(`[data-remove-character="${fern}"]`);
+  assert.deepEqual(await names(), ['Moo Testhoof', 'Grim Testbone']);
+
+  await page.reload();
+  await pick(GAME_FILES);
+  await page.waitForSelector('#import-review:not(.hidden)');
+  assert.deepEqual(await page.locator('[data-import-use]').evaluateAll((els) => els.map((el) => el.checked)), [true, true, false, false]);
+  await page.check('[data-import-use="2"]');
+  await page.click('#btn-import-confirm');
+  assert.deepEqual(await names(), ['Moo Testhoof', 'Grim Testbone', 'Fern Testleaf'], 'ticking one brings it back');
+  assert.deepEqual((await roster()).skipped, ['gale testwind']);
+});

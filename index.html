@@ -741,6 +741,7 @@
       <div id="import-review" class="hidden space-y-3">
         <p id="import-when" class="text-sm text-slate-300"></p>
         <div id="import-list" class="space-y-2 overflow-y-auto pr-1" style="max-height: 50vh"></div>
+        <p class="text-xs text-slate-400">Deleted a character in the game? Untick it, and later imports will leave it out too.</p>
         <p class="text-xs text-slate-400">Talents, learned spells, finished zones, notes, riding skill and extra savings stay as they are.</p>
       </div>
 
@@ -949,6 +950,10 @@
         return character.name || CLASSES[character.class].name;
       }
 
+      function nameKey(name) {
+        return name.trim().slice(0, 24).toLowerCase();
+      }
+
       function normalizeRoster(input) {
         const characters = (Array.isArray(input?.characters) ? input.characters : []).slice(0, 50).map(normalizeState);
         if (!characters.length) characters.push(normalizeState({}));
@@ -961,6 +966,8 @@
           activeId: ids.has(input?.activeId) ? input.activeId : characters[0].id,
           lastBackupAt: toNumber(input?.lastBackupAt, 0, 8.64e15, 0),
           shareGold: input?.shareGold !== false,
+          // Names the import leaves out, such as deleted characters the addons still remember
+          skipped: [...new Set((Array.isArray(input?.skipped) ? input.skipped : []).filter((n) => typeof n === 'string' && n).map(nameKey))].slice(0, 200),
           characters
         };
       }
@@ -1448,6 +1455,7 @@
 
       let rosterSort = 'level';
       let charactersHtml = '';
+      let removing = null; // id waiting for a second click
 
       function renderCharacters() {
         if (activeTab !== 'characters') return;
@@ -1481,6 +1489,7 @@
             <td class="num" data-label="Gold"><span class="text-gold-300 font-semibold">${goldExact(c.currentGold)}</span></td>
             <td data-label="Riding"><span>${riding(c)}</span></td>
             <td data-label="Professions"><span class="text-right md:text-left">${known(c).map((p) => `<span class="whitespace-nowrap">${escapeHtml(p.name)} ${p.skill}</span>`).join(', ') || '<span class="text-slate-500">None added</span>'}</span></td>
+            <td class="num">${roster.characters.length > 1 ? `<button type="button" data-remove-character="${escapeHtml(c.id)}" aria-label="${c.id === removing ? 'Confirm removing' : 'Remove'} ${escapeHtml(characterName(c))}" class="px-2 py-0.5 text-xs font-semibold rounded-md border cursor-pointer ${c.id === removing ? 'bg-horde-600 border-horde-500 text-white' : 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-slate-300'}">${c.id === removing ? 'Confirm' : 'Remove'}</button>` : ''}</td>
           </tr>`).join('');
 
         const crafts = DEFAULT_PROGRESS.professions.primary.concat(DEFAULT_PROGRESS.professions.secondary).map(({ id, name }) => ({
@@ -1504,10 +1513,10 @@
             </div>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3">${stats}</div>
             <table class="roster-table text-sm text-slate-300">
-              <thead class="text-xs text-slate-400"><tr><th>Character</th><th class="num">Level</th><th class="num">Rested XP</th><th class="num">Gold</th><th>Riding</th><th>Professions</th></tr></thead>
+              <thead class="text-xs text-slate-400"><tr><th>Character</th><th class="num">Level</th><th class="num">Rested XP</th><th class="num">Gold</th><th>Riding</th><th>Professions</th><th><span class="sr-only">Remove</span></th></tr></thead>
               <tbody>${rows}</tbody>
             </table>
-            <p class="text-xs text-slate-400">Click a name to open that character. Rested XP is a share of the current level, as of your last import.</p>
+            <p class="text-xs text-slate-400">Click a name to open that character. Remove takes one off this tracker only, and later imports leave it out. Rested XP is a share of the current level, as of your last import.</p>
           </div>
           <div class="wow-card rounded-2xl p-5 sm:p-6 space-y-3">
             <h2 class="font-fantasy text-xl font-bold text-amber-300">Who Can Make What</h2>
@@ -2175,6 +2184,15 @@
         activeRoadmap = state.build;
       }
 
+      function removeCharacter(character) {
+        if (roster.characters.length < 2) return;
+        if (character.name) roster.skipped = [...new Set([...roster.skipped, nameKey(character.name)])];
+        roster.characters = roster.characters.filter((c) => c !== character);
+        switchCharacter(roster.activeId);
+        saveState(`${characterName(character)} removed`);
+        renderAll();
+      }
+
       const form = {
         name: document.getElementById('character-name'),
         faction: document.getElementById('character-faction'),
@@ -2242,12 +2260,8 @@
           e.target.textContent = 'Click again to delete';
           return;
         }
-        const name = characterName(editing);
-        roster.characters = roster.characters.filter((c) => c !== editing);
-        switchCharacter(roster.characters[0].id);
         toggleModal('character-modal', false);
-        saveState(`${name} deleted`);
-        renderAll();
+        removeCharacter(editing);
       });
 
       document.addEventListener('keydown', (e) => {
@@ -2315,6 +2329,17 @@
         document.getElementById('roster-sort').focus();
       });
       document.getElementById('view-characters').addEventListener('click', (e) => {
+        const removeId = e.target.closest('[data-remove-character]')?.dataset.removeCharacter;
+        if (removeId && removeId === removing) {
+          removing = null;
+          removeCharacter(roster.characters.find((c) => c.id === removeId));
+          return;
+        }
+        if (removeId || removing) {
+          removing = removeId || null;
+          renderCharacters();
+          if (removeId) document.querySelector(`[data-remove-character="${removeId}"]`).focus();
+        }
         const id = e.target.closest('[data-open-character]')?.dataset.openCharacter;
         if (!id) return;
         switchCharacter(id);
@@ -2692,7 +2717,7 @@
       function renderImportRow(i) {
         const { found, target, use } = importRows[i];
         const changes = document.getElementById(`import-changes-${i}`);
-        changes.textContent = describeChanges(target, mergeCharacter(target, found));
+        changes.textContent = (!use && !target ? 'Left out. ' : '') + describeChanges(target, mergeCharacter(target, found));
         changes.classList.toggle('opacity-50', !use);
       }
 
@@ -2753,7 +2778,9 @@
           return;
         }
         const match = matchCharacters(found);
-        importRows = found.map((c) => ({ found: c, target: match.get(c) || null, use: true }));
+        importRows = found
+          .map((c) => ({ found: c, target: match.get(c) || null, use: match.has(c) || !roster.skipped.includes(nameKey(c.name)) }))
+          .sort((a, b) => b.use - a.use);
         const when = new Date(Math.max(...files.map((f) => f.lastModified)));
         document.getElementById('import-when').textContent =
           `Found ${found.length} character${found.length === 1 ? '' : 's'}, saved by the game ${when.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}.` +
@@ -2776,7 +2803,7 @@
         const rows = importRows.filter((r) => r.use);
         const updates = rows.filter((r) => r.target);
         const added = rows.length - updates.length;
-        if (!rows.length) return importError('Tick at least one character.');
+        if (!rows.length && importRows.every((r) => r.target)) return importError('Tick at least one character.');
         const twice = updates.find((r, i) => updates.findIndex((o) => o.target === r.target) !== i);
         if (twice) return importError(`Two characters would update ${characterName(twice.target)}. Change one of them.`);
         if (roster.characters.length + added > MAX_CHARACTERS) return importError(`The tracker holds ${MAX_CHARACTERS} characters. Untick some first.`);
@@ -2785,9 +2812,15 @@
           if (target) roster.characters[roster.characters.indexOf(target)] = merged;
           else roster.characters.push(merged);
         });
+        const skipped = new Set(roster.skipped);
+        importRows.forEach(({ found, target, use }) => {
+          if (use) skipped.delete(nameKey(found.name));
+          else if (!target) skipped.add(nameKey(found.name));
+        });
+        roster.skipped = [...skipped];
         switchCharacter(roster.activeId);
         toggleModal('import-modal', false);
-        saveState([updates.length && `${updates.length} updated`, added && `${added} added`].filter(Boolean).join(', '));
+        saveState([updates.length && `${updates.length} updated`, added && `${added} added`].filter(Boolean).join(', ') || 'Choices saved');
         renderAll();
       });
 
