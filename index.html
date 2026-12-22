@@ -679,12 +679,13 @@
         <p>Reads level, gold and professions from files your addons save on this computer. You need <strong class="text-slate-100">Syndicator</strong> or <strong class="text-slate-100">Mastercraft</strong> installed. The files are read in your browser and are not uploaded.</p>
         <ol class="list-decimal pl-5 space-y-2">
           <li>Log out of your character, or type <code class="text-gold-300">/reload</code> in chat. The game only saves then.</li>
-          <li>Press Choose files and go to this folder, then open your account folder and <strong class="text-slate-100">SavedVariables</strong>:
+          <li>Press Choose files, paste this folder into the File name box and press Enter:
             <span class="mt-1 flex flex-wrap items-center gap-2">
               <code id="import-path" class="text-xs text-gold-300 break-all">C:\Program Files (x86)\World of Warcraft\_forever_\WTF\Account</code>
               <button id="btn-import-copy" type="button" class="px-2 py-0.5 text-xs font-semibold rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 cursor-pointer">Copy</button>
             </span>
           </li>
+          <li>Open the folder named after <strong class="text-slate-100">your account</strong> (letters and numbers), then <strong class="text-slate-100">SavedVariables</strong> inside it. Skip the SavedVariables folder you see first, next to your account: it is the wrong one.</li>
           <li>Press Ctrl+A to select everything, then Open. Only the files it needs are read.</li>
         </ol>
         <input id="import-file" type="file" accept=".lua" multiple class="hidden" aria-label="Choose addon save files" />
@@ -2480,7 +2481,7 @@
         if (!found.length) {
           importError(unreadable.length
             ? `Could not read ${unreadable.join(', ')}. Log out in the game and try again.`
-            : 'No characters found. Look for Syndicator.lua or Mastercraft.lua in the SavedVariables folder of your account, not of a character.');
+            : 'No characters found. Open the folder named after your account first, then the SavedVariables folder inside it. It should hold Syndicator.lua or Mastercraft.lua.');
           return;
         }
         const match = matchCharacters(found);
