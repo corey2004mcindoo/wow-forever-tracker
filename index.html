@@ -767,8 +767,9 @@
           <div id="auto-off" class="space-y-2">
             <p class="text-xs text-slate-400">Set this up once and the tracker updates by itself. Browsers can't open the game's own folder, so a small helper copies your addon files into Documents.</p>
             <ol class="list-decimal pl-5 space-y-1 text-xs">
-              <li><a href="helper/wow-tracker-sync.cmd" download class="text-gold-300 underline underline-offset-4">Download the helper</a>, open it, type S and press Enter.</li>
-              <li>Press Set up auto-refresh and choose the <strong class="text-slate-100">WoW Tracker</strong> folder in your Documents.</li>
+              <li><a href="helper/wow-tracker-sync.cmd" download class="text-gold-300 underline underline-offset-4">Download the helper</a>, open it, type S and press Enter. If Windows blocks it, right-click the file, choose Properties, tick Unblock and press OK.</li>
+              <li>Press Set up auto-refresh. Paste the folder path the helper shows into the <strong class="text-slate-100">Folder</strong> box, then press Select Folder. If you use OneDrive, this is not the Documents folder Windows shows you first.</li>
+              <li>The folder looks empty in that window. That is normal: it only lists other folders, not files.</li>
               <li>Next time you open the tracker, if your browser asks, choose Allow on every visit.</li>
             </ol>
             <button id="btn-auto-on" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-druid-600/80 hover:bg-druid-500 border border-druid-400/50 text-white cursor-pointer">Set up auto-refresh</button>
@@ -3157,7 +3158,7 @@
           return;
         }
         const files = await filesIn(folder);
-        if (!files.length) return importError('No addon files in that folder. Run the helper first, then choose the WoW Tracker folder in your Documents.');
+        if (!files.length) return importError('No addon files in that folder. Run the helper first, then paste the folder path it shows into the Folder box.');
         gameFolder = folder;
         try {
           await folderStore('readwrite', (store) => store.put(folder, 'game'));

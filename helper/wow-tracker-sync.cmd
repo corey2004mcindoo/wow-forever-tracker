@@ -37,8 +37,13 @@ if not exist "%STARTUP%" goto failed
 call :sync
 start /min cmd /c "%SELF%" run
 echo.
-echo  Done. In the tracker, press Import from game, then Set up auto-refresh,
-echo  and choose the WoW Tracker folder in your Documents.
+<nul set /p "=%DEST%" | clip 2>nul
+echo  Done. In the tracker, press Import from game, then Set up auto-refresh.
+echo  Paste this path into the Folder box and press Select Folder. It is already copied:
+echo.
+echo    %DEST%
+echo.
+echo  The folder looks empty in that window. That is normal.
 echo.
 pause
 exit /b 0
