@@ -33,4 +33,4 @@ World of Warcraft is a trademark of Blizzard Entertainment. This fan project is 
 ## Quest data
 
 The files in `data/quests` are made from forever-db (https://github.com/foreverfraddons/forever-db) and QuestieDB
-(https://github.com/Questie/QuestieDB) and are licensed under the GNU GPL v3. See `data/quests/README.md`.
+(https://github.com/Questie/QuestieDB), with quest types from Questie (https://github.com/Questie/Questie), and are licensed under the GNU GPL v3. See `data/quests/README.md`.

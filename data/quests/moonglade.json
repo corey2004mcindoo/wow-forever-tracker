@@ -30,9 +30,9 @@
 {"i":93773,"n":"The Pact","l":58,"m":54,"g":["Dendrite Starblaze",56,31,"Nighthaven"],"e":["Ketharas",[73,82,"","Mount Hyjal"]],"p":[95006]},
 {"i":95006,"n":"Stolen Power","l":58,"m":54,"g":["Orokai",41,44],"o":[["e","",null,[41,43]]],"e":["Dendrite Starblaze",[56,31,"Nighthaven"]],"p":[96209]},
 {"i":96209,"n":"The Ancient, Orokai","l":58,"m":54,"g":["Dendrite Starblaze",56,31,"Nighthaven"],"e":["Orokai",[41,44]],"p":[92612]},
-{"i":5526,"n":"Shards of the Felvine","l":60,"m":56,"g":["Rabine Saturna",52,45,"Nighthaven"],"o":[["g","Sealed Reliquary of Purity",null,null,[]]],"p":[5527]},
+{"i":5526,"n":"Shards of the Felvine","l":60,"m":56,"g":["Rabine Saturna",52,45,"Nighthaven"],"o":[["g","Sealed Reliquary of Purity",null,null,[]]],"p":[5527],"t":"d"},
 {"i":5527,"n":"A Reliquary of Purity","l":60,"m":56,"g":["Rabine Saturna",52,45,"Nighthaven"],"o":[["g","Reliquary of Purity",null,[63,55,"Southwind Village","Silithus"],["Dusty Reliquary"]]]},
-{"i":8735,"n":"The Nightmare's Corruption","l":60,"m":60,"g":["Keeper Remulos",36,42,"Shrine of Remulos"],"o":[["d","Fragment of the Nightmare's Corruption",null,[65,28,"Seradane","The Hinterlands"],["Verdantine Boughguard","Verdantine Oracle","Verdantine Tree Warder"]]],"p":[8734],"el":1},
-{"i":8736,"n":"The Nightmare Manifests","l":60,"m":60,"g":["Keeper Remulos",36,42,"Shrine of Remulos"],"o":[["e","",null,[52,36,"Nighthaven"]]],"p":[8735]},
+{"i":8735,"n":"The Nightmare's Corruption","l":60,"m":60,"g":["Keeper Remulos",36,42,"Shrine of Remulos"],"o":[["d","Fragment of the Nightmare's Corruption",null,[65,28,"Seradane","The Hinterlands"],["Verdantine Boughguard","Verdantine Oracle","Verdantine Tree Warder"]]],"p":[8734],"t":"r"},
+{"i":8736,"n":"The Nightmare Manifests","l":60,"m":60,"g":["Keeper Remulos",36,42,"Shrine of Remulos"],"o":[["e","",null,[52,36,"Nighthaven"]]],"p":[8735],"t":"r"},
 {"i":8741,"n":"The Champion Returns","l":60,"m":60,"g":["Keeper Remulos",36,42,"Shrine of Remulos"],"e":["Anachronos",[65,50,"Caverns of Time","Tanaris"]],"p":[8736]}
 ]}

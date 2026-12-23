@@ -940,7 +940,9 @@ test('quest files are complete and consistent', () => {
       seen.add(q.i);
       assert.ok(q.n && q.l >= 1 && q.l <= 60 && q.m >= 1 && q.g[0] && q.g[1] >= 0 && q.g[1] <= 100 && q.g[2] >= 0 && q.g[2] <= 100, where);
       [...(q.p || []), ...(q.pa || [])].forEach((id) => assert.ok(ids.has(id) || names[id], `${where} needs unknown quest ${id}`));
-      (q.o || []).forEach(([kind, name]) => assert.ok('kdgtenu'.includes(kind) && (name || kind === 'e'), where));
+      assert.ok(q.t === undefined || 'edrp'.includes(q.t), `${where} type`);
+      assert.ok(!(q.t && q.el), `${where} has one difficulty tag`);
+      (q.o || []).forEach(([kind, name]) => assert.ok('kdgtenuw'.includes(kind) && (name || kind === 'e') && !/credit|marker|doodad|[<>]/i.test(name), `${where}: ${name}`));
     }
   }
   assert.ok(seen.size > 4000);
@@ -976,6 +978,29 @@ test('a zone lists quests with pick-up, steps and turn-in, and follows progress'
   assert.match(await page.innerText('[data-zone-panel]'), /After /);
   await page.click('[data-zone-quests="mulgore-durotar"]');
   assert.equal(await page.locator('[data-zone-panel]').count(), 0);
+});
+
+test('quests are marked Elite, Dungeon, Raid or PvP', async () => {
+  await load({ class: 'warrior', race: 'orc', level: 60 });
+  const all = questFiles.map((f) => JSON.parse(read(`../data/quests/${f}`))).flatMap((f) => f.quests);
+  const count = (type) => all.filter((q) => q.t === type).length;
+  assert.ok(count('e') > 200 && count('d') > 300 && count('r') > 100 && count('p') > 80);
+  assert.ok(all.filter((q) => q.n.startsWith('A Donation of')).every((q) => !q.t && !q.el), 'cloth donations are not elite');
+  await page.click('#tab-questing');
+  for (const zone of ['tanaris', 'stranglethorn-vale', 'durotar']) {
+    const { zone: name, quests } = JSON.parse(read(`../data/quests/${zone}.json`));
+    const id = await page.locator('[data-zone-quests]').evaluateAll((els, n) => els.find((e) => e.closest('li').textContent.includes(n))?.dataset.zoneQuests, name);
+    await page.click(`[data-zone-quests="${id}"]`);
+    await page.waitForSelector(`[data-zone-panel="${name}"]`);
+    await page.locator('[data-quest-view="all"]').first().click();
+    for (const [type, label] of [['e', 'Elite'], ['d', 'Dungeon'], ['r', 'Raid'], ['p', 'PvP']]) {
+      for (const q of quests.filter((x) => x.t === type)) {
+        const box = page.locator(`[data-quest-id="${q.i}"]`);
+        if (await box.count()) assert.ok((await box.locator('xpath=..//span').allInnerTexts()).includes(label), `${q.n} says ${label}`);
+      }
+    }
+    await page.click(`[data-zone-quests="${id}"]`);
+  }
 });
 
 test('finishing a later quest also finishes the ones before it', async () => {

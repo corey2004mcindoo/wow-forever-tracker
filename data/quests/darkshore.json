@@ -59,7 +59,7 @@
 {"i":995,"n":"Escape Through Stealth","l":20,"m":10,"g":["Volcor",45,85,"Blackwood Den"],"o":[["e","",null,[45,85,"Blackwood Den"]]],"e":["Terenthis",[39,44,"Auberdine"]],"r":"A","p":[993],"x":[994]},
 {"i":951,"n":"Mathystra Relics","l":20,"m":12,"g":["Onu",44,76,"Grove of the Ancients"],"o":[["g","Mathystra Relic",6,[59,20,"Ruins of Mathystra"],["Mathystra Relic"]]],"r":"A","p":[950]},
 {"i":98013,"n":"Swelling Forces","l":20,"m":12,"g":["Arbal",44,76,"Grove of the Ancients"],"o":[["k","Stormscale Myrmidon",12,[59,21,"Ruins of Mathystra"]],["k","Stormscale Sorceress",8,[60,21,"Ruins of Mathystra"]],["k","Stormscale Warrior",6,[61,20,"Ruins of Mathystra"]]],"r":"A","p":[950]},
-{"i":2078,"n":"Gyromast's Revenge","l":20,"m":14,"g":["Gelkak Gyromast",57,14,"Mist's Edge"],"o":[["t","The Threshwackonator 4100",null,[56,18,"Mist's Edge"]]],"r":"A","p":[2098],"el":1},
+{"i":2078,"n":"Gyromast's Revenge","l":20,"m":14,"g":["Gelkak Gyromast",57,14,"Mist's Edge"],"o":[["t","The Threshwackonator 4100",null,[56,18,"Mist's Edge"]]],"r":"A","p":[2098],"t":"e"},
 {"i":2098,"n":"Gyromast's Retrieval","l":20,"m":14,"g":["Gelkak Gyromast",57,14,"Mist's Edge"],"o":[["d","Top of Gelkak's Key",null,[39,92,"Twilight Vale"],["Giant Foreststrider"]],["d","Middle of Gelkak's Key",null,[31,86,"Twilight Shore"],["Greymist Oracle","Greymist Tidehunter"]],["d","Bottom of Gelkak's Key",null,[56,16,"Mist's Edge"],["Raging Reef Crawler","Encrusted Tide Crawler"]]],"r":"A"},
 {"i":729,"n":"The Absent Minded Prospector","l":20,"m":15,"g":["Archaeologist Hollee",37,42,"Auberdine"],"e":["Prospector Remtravel",[36,84,"Remtravel's Excavation"]],"r":"A"},
 {"i":731,"n":"The Absent Minded Prospector","l":20,"m":15,"g":["Prospector Remtravel",36,84,"Remtravel's Excavation"],"o":[["e","",null,[36,84,"Remtravel's Excavation"]]],"e":["Archaeologist Hollee",[37,42,"Auberdine"]],"r":"A","p":[729]},
@@ -69,7 +69,7 @@
 {"i":98028,"n":"Baron Marinous","l":21,"m":17,"g":["Baron Marinous",59,23,"Ruins of Mathystra"],"e":["Onu",[44,76,"Grove of the Ancients"]],"si":"Clouded Water Globe","r":"A"},
 {"i":98461,"n":"Unrequited Love","l":21,"m":18,"g":["Archaeologist Hollee",37,42,"Auberdine"],"e":["Tarrel Rockweaver",[12,52,"Menethil Bay","Wetlands"]],"r":"A"},
 {"i":994,"n":"Escape Through Force","l":22,"m":10,"g":["Volcor",45,85,"Blackwood Den"],"o":[["e","",null,[42,82,"Twilight Vale"]]],"e":["Terenthis",[39,44,"Auberdine"]],"r":"A","p":[993],"x":[995]},
-{"i":1275,"n":"Researching the Corruption","l":24,"m":18,"g":["Gershala Nightwhisper",38,43,"Auberdine"],"o":[["d","Corrupted Brain Stem",null,[32,93,"Twilight Shore"],["Blackfathom Oracle","Fallenroot Rogue","Blackfathom Tide Priestess"]]],"r":"A","el":1},
+{"i":1275,"n":"Researching the Corruption","l":24,"m":18,"g":["Gershala Nightwhisper",38,43,"Auberdine"],"o":[["d","Corrupted Brain Stem",null,[32,93,"Twilight Shore"],["Blackfathom Oracle","Fallenroot Rogue","Blackfathom Tide Priestess"]]],"r":"A","t":"d"},
 {"i":981,"n":"The Tower of Althalaxx","l":31,"m":13,"g":["Balthule Shadowstrike",55,25],"e":["Delgren the Purifier",[26,39,"Maestra's Post","Ashenvale"]],"r":"A","p":[1143]},
 {"i":1143,"n":"The Tower of Althalaxx","l":31,"m":13,"g":["Balthule Shadowstrike",55,25],"o":[["d","Athrikus Narassin's Head",null,[57,26,"Tower of Althalaxx"],["Athrikus Narassin"]]],"r":"A","p":[1167]}
 ]}

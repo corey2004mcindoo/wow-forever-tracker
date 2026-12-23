@@ -1692,7 +1692,7 @@
 
       /* ---------- ZONE QUESTS ---------- */
 
-      const QUEST_VERSION = 'c64f5727b5';
+      const QUEST_VERSION = 'c2063c6342';
       // Route stops that cover more than one zone, or part of one
       const STOP_ZONES = {
         'The Barrens — North': ['The Barrens'],
@@ -1758,6 +1758,7 @@
         const steps = (q.o || []).map(([kind, name, count, spot, from = []]) => {
           const what = `${count ? `${count} × ` : ''}${name}`;
           const others = from.filter((n) => n !== name);
+          if (kind === 'w') return name;
           if (kind === 'k') return `Kill ${what}${at(spot)}`;
           if (kind === 'd') return `Collect ${what}${others.length ? `, dropped by ${orList(others)}` : ''}${at(spot)}`;
           if (kind === 'g') return `Collect ${what}${others.length ? `, from ${orList(others)}` : ''}${at(spot)}`;
@@ -1769,6 +1770,14 @@
         if (!steps.length && !q.e) steps.push('Follow the steps in your quest log');
         return steps;
       }
+
+      // The game's own quest types; "Has elites" is for quests it doesn't label but that need an elite kill
+      const QUEST_TYPES = {
+        e: ['Elite', 'border-amber-500/50 text-amber-300'],
+        d: ['Dungeon', 'border-purple-500/50 text-purple-300'],
+        r: ['Raid', 'border-orange-500/50 text-orange-300'],
+        p: ['PvP', 'border-red-500/50 text-red-300'],
+      };
 
       function questCard(q, file, status) {
         const [giver, x, y, area, city] = q.g;
@@ -1785,6 +1794,7 @@
                 <span class="quest-name text-sm font-semibold ${status.state === 'done' ? 'line-through text-slate-500' : 'text-slate-100'}">${escapeHtml(q.n)}</span>
                 ${tag(`Lv ${q.l}`, 'border-slate-600 text-slate-300')}
                 ${q.c ? tag('Class quest', 'border-sky-500/50 text-sky-300') : ''}
+                ${q.t ? tag(...QUEST_TYPES[q.t]) : ''}
                 ${q.d ? tag(q.d, 'border-purple-500/50 text-purple-300') : ''}
                 ${q.el ? tag('Has elites', 'border-amber-500/50 text-amber-300') : ''}
               </span>

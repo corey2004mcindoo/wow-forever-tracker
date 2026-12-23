@@ -1,7 +1,7 @@
 {"zone":"Blasted Lands","names":{"2721":"Kirith","2990":"Thadius Grimshade","93684":"The Found One","96797":"The Orphan"},"quests":[
-{"i":2991,"n":"Nekrum's Medallion","l":47,"m":40,"g":["Thadius Grimshade",67,20,"Nethergarde Keep"],"o":[["d","Nekrum's Medallion",null,null,["Nekrum Gutchewer"]]],"r":"A","p":[2990],"el":1},
+{"i":2991,"n":"Nekrum's Medallion","l":47,"m":40,"g":["Thadius Grimshade",67,20,"Nethergarde Keep"],"o":[["d","Nekrum's Medallion",null,null,["Nekrum Gutchewer"]]],"r":"A","p":[2990],"t":"d"},
 {"i":2992,"n":"The Divination","l":47,"m":40,"g":["Thadius Grimshade",67,20,"Nethergarde Keep"],"o":[["t","Thadius Grimshade",null,[67,20,"Nethergarde Keep"]]],"r":"A","p":[2991]},
-{"i":2993,"n":"Return to the Hinterlands","l":47,"m":40,"g":["Thadius Grimshade",67,20,"Nethergarde Keep"],"e":["Gryphon Master Talonaxe",[10,45,"Aerie Peak","The Hinterlands"]],"r":"A","p":[2992]},
+{"i":2993,"n":"Return to the Hinterlands","l":47,"m":40,"g":["Thadius Grimshade",67,20,"Nethergarde Keep"],"e":["Gryphon Master Talonaxe",[10,45,"Aerie Peak","The Hinterlands"]],"r":"A","p":[2992],"t":"e"},
 {"i":2581,"n":"Snickerfang Jowls","l":50,"m":45,"g":["Bloodmage Drazial",51,14,"Dreadmaul Hold"],"o":[["d","Snickerfang Jowl",3,[47,21,"Dreadmaul Hold"],["Starving Snickerfang","Snickerfang Hyena","Ravage"]],["d","Blasted Boar Lung",2,[49,37],["Helboar","Ashmane Boar","Grunter"]],["d","Scorpok Pincer",null,[47,20,"Dreadmaul Hold"],["Scorpok Stinger","Clack the Reaver"]]]},
 {"i":2583,"n":"A Boar's Vitality","l":50,"m":45,"g":["Bloodmage Drazial",51,14,"Dreadmaul Hold"],"o":[["d","Blasted Boar Lung",3,[49,37],["Helboar","Ashmane Boar","Grunter"]],["d","Scorpok Pincer",2,[47,20,"Dreadmaul Hold"],["Scorpok Stinger","Clack the Reaver"]],["d","Basilisk Brain",null,[48,37,"Dreadmaul Post"],["Redstone Crystalhide","Redstone Basilisk","Deatheye"]]]},
 {"i":2585,"n":"The Decisive Striker","l":50,"m":45,"g":["Bloodmage Drazial",51,14,"Dreadmaul Hold"],"o":[["d","Blasted Boar Lung",null,[49,37],["Helboar","Ashmane Boar","Grunter"]],["d","Scorpok Pincer",3,[47,20,"Dreadmaul Hold"],["Scorpok Stinger","Clack the Reaver"]],["d","Vulture Gizzard",2,[48,18,"Dreadmaul Hold"],["Black Slayer","Spiteflayer"]]]},
@@ -12,16 +12,16 @@
 {"i":96799,"n":"A Heavy Responsibility","l":54,"m":45,"g":["Lieutenant Connar",66,19,"Nethergarde Keep"],"e":["Sergeant Danneth",[65,15,"Nethergarde Keep"]],"r":"A","p":[96811]},
 {"i":96811,"n":"Escaping the Shadows","l":54,"m":45,"g":["Sergeant Danneth",67,32,"Serpent's Coil"],"e":["Lieutenant Connar",[66,19,"Nethergarde Keep"]],"s":1,"r":"A","p":[96798]},
 {"i":96812,"n":"Thicker Than Water","l":54,"m":45,"g":["Sergeant Danneth",65,15,"Nethergarde Keep"],"e":["Orphan Matron Aria",[22,73,"Dalaran","Alterac Mountains"]],"r":"A","p":[96799]},
-{"i":2521,"n":"To Serve Kum'isha","l":55,"m":45,"g":["Kum'isha the Collector",52,36,"Rise of the Defiler"],"o":[["d","Flawless Draenethyst Sphere",null,[53,40],["Teremus the Devourer"]]],"el":1},
+{"i":2521,"n":"To Serve Kum'isha","l":55,"m":45,"g":["Kum'isha the Collector",52,36,"Rise of the Defiler"],"o":[["d","Flawless Draenethyst Sphere",null,[53,40],["Teremus the Devourer"]]]},
 {"i":3501,"n":"Everything Counts In Large Amounts","l":55,"m":45,"g":["Kum'isha the Collector",52,36,"Rise of the Defiler"],"o":[["d","Imperfect Draenethyst Fragment",null,[47,20,"Dreadmaul Hold"],["Scorpok Stinger","Shadowsworn Cultist","Black Slayer"]]]},
 {"i":87451,"n":"Memories of Rockard","l":55,"m":45,"g":["Dreadmaul Ogre",43,13,"Dreadmaul Hold"],"e":["Dispatch Commander Ruag",[48,55,"Stonard","Swamp of Sorrows"]],"si":"Carved Stone Trinket","r":"H"},
 {"i":93572,"n":"To Serve The Draenei","l":55,"m":45,"g":["Kum'isha the Collector",52,36,"Rise of the Defiler"],"p":[93685]},
-{"i":93685,"n":"To Serve Kum'isha","l":55,"m":45,"g":["Kum'isha the Collector",52,36,"Rise of the Defiler"],"o":[["d","Flawless Draenethyst Sphere",null,[53,40],["Teremus the Devourer"]]],"p":[93684],"el":1},
-{"i":4128,"n":"Ragnar Thunderbrew","l":55,"m":50,"g":["Enohar Thunderbrew",64,21,"Nethergarde Keep"],"e":["Ragnar Thunderbrew",[47,52,"Kharanos","Dun Morogh"]],"r":"A"},
+{"i":93685,"n":"To Serve Kum'isha","l":55,"m":45,"g":["Kum'isha the Collector",52,36,"Rise of the Defiler"],"o":[["d","Flawless Draenethyst Sphere",null,[53,40],["Teremus the Devourer"]]],"p":[93684]},
+{"i":4128,"n":"Ragnar Thunderbrew","l":55,"m":50,"g":["Enohar Thunderbrew",64,21,"Nethergarde Keep"],"e":["Ragnar Thunderbrew",[47,52,"Kharanos","Dun Morogh"]],"r":"A","t":"d"},
 {"i":91882,"n":"The Grand Alliance","l":55,"m":55,"g":["Ambassador Ardalan",68,19,"Nethergarde Keep"],"e":["Sefira Everbright",[16,55,"Elderwild","Mount Hyjal"]],"r":"A"},
 {"i":2783,"n":"Petty Squabbles","l":57,"m":50,"g":["Ambassador Ardalan",68,19,"Nethergarde Keep"],"e":["Fallen Hero of the Horde",[34,66,"","Swamp of Sorrows"]],"r":"A"},
 {"i":2743,"n":"The Cover of Darkness","l":60,"m":45,"g":["Spirit of Kirith",69,31],"e":["Fallen Hero of the Horde",[34,66,"","Swamp of Sorrows"]],"p":[2721]},
-{"i":7581,"n":"The Prison's Bindings","l":60,"m":60,"g":["Daio the Decrepit",34,50,"The Tainted Scar"],"o":[["d","Satyr Blood",15,null,["Wildspawn Satyr","Wildspawn Rogue","Wildspawn Trickster"]]],"c":["warlock"],"el":1},
-{"i":7582,"n":"The Prison's Casing","l":60,"m":60,"g":["Daio the Decrepit",34,50,"The Tainted Scar"],"o":[["d","Tears of the Hederine",5,[57,83,"Darkwhisper Gorge","Winterspring"],["Hederine Initiate","Hederine Manastalker","Hederine Slayer"]]],"c":["warlock"],"el":1},
-{"i":7583,"n":"Suppression","l":60,"m":60,"g":["Daio the Decrepit",34,50,"The Tainted Scar"],"o":[["g","Imprisoned Doomguard",null,[35,134,"South Seas","Tanaris"],["Imprisoned Doomguard"]]],"c":["warlock"],"pa":[7581,7582]}
+{"i":7581,"n":"The Prison's Bindings","l":60,"m":60,"g":["Daio the Decrepit",34,50,"The Tainted Scar"],"o":[["d","Satyr Blood",15,null,["Wildspawn Satyr","Wildspawn Rogue","Wildspawn Trickster"]]],"c":["warlock"],"t":"d"},
+{"i":7582,"n":"The Prison's Casing","l":60,"m":60,"g":["Daio the Decrepit",34,50,"The Tainted Scar"],"o":[["d","Tears of the Hederine",5,[57,83,"Darkwhisper Gorge","Winterspring"],["Hederine Initiate","Hederine Manastalker","Hederine Slayer"]]],"c":["warlock"],"t":"e"},
+{"i":7583,"n":"Suppression","l":60,"m":60,"g":["Daio the Decrepit",34,50,"The Tainted Scar"],"o":[["g","Imprisoned Doomguard",null,[35,134,"South Seas","Tanaris"],["Imprisoned Doomguard"]]],"c":["warlock"],"pa":[7581,7582],"t":"e"}
 ]}
