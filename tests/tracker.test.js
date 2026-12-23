@@ -770,3 +770,122 @@ test('the rotation follows level, build and talents', async () => {
   assert.match(mine.text, /^Fury/);
   assert.ok(!mine.steps.includes('Bloodthirst'));
 });
+
+// Folder access needs a secure page. The browser's private storage stands in for the helper's folder.
+const SECURE = 'https://tracker.test/';
+Object.keys(FILES).forEach((url) => { FILES[url.replace(URL, SECURE)] = FILES[url]; });
+const writeGame = (files) => page.evaluate(async (list) => {
+  const folder = await navigator.storage.getDirectory();
+  for (const [name, text] of list) {
+    const file = await (await folder.getFileHandle(name, { create: true })).createWritable();
+    await file.write(text);
+    await file.close();
+  }
+}, files);
+const fakePicker = () => page.addInitScript(() => { window.showDirectoryPicker = () => navigator.storage.getDirectory(); });
+const status = () => page.innerText('#refresh-status');
+const lookAgain = () => page.evaluate(() => window.dispatchEvent(new Event('focus')));
+
+test('auto-refresh updates characters on opening and while open', async () => {
+  await fakePicker();
+  await page.goto(SECURE);
+  await load({ name: 'Moo Testhoof', level: 39, currentGold: 46, talents: { ferocity: 5 } });
+  await page.click('#btn-import');
+  await page.click('#btn-auto-on');
+  await page.waitForFunction(() => /No addon files/.test(document.getElementById('import-error').textContent));
+
+  await writeGame([['Syndicator.lua', SYNDICATOR], ['Mastercraft.lua', MASTERCRAFT]]);
+  await page.click('#btn-auto-on');
+  await page.waitForSelector('#import-review:not(.hidden)');
+  for (const i of [1, 2]) await page.uncheck(`[data-import-use="${i}"]`);
+  await page.click('#btn-import-confirm');
+  assert.deepEqual((await roster()).characters.map((c) => [c.name, c.level]), [['Moo Testhoof', 40], ['Gale Testwind', 8]]);
+  assert.match(await status(), /Auto-refresh on • Last game save/);
+
+  // An edit made here stays until the game saves again
+  await setLevel(41);
+  await page.reload();
+  await page.waitForFunction(() => /Last game save/.test(document.getElementById('refresh-status').textContent));
+  await lookAgain();
+  assert.equal((await saved()).level, 41);
+
+  await writeGame([['Syndicator.lua', SYNDICATOR.replaceAll('::::::::40:', '::::::::42:').replace('212784', '300000')]]);
+  await lookAgain();
+  await page.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).characters[0].level === 42, KEY);
+  assert.deepEqual([(await saved()).currentGold, (await saved()).talents], [30, { ferocity: 5 }]);
+  assert.equal(await page.inputValue('#level-input'), '42', 'the page shows the new level');
+  assert.ok(await page.isHidden('#btn-refresh'), 'characters left out before are not offered again');
+
+  // A save made while the tracker was closed
+  await writeGame([['Syndicator.lua', SYNDICATOR.replaceAll('::::::::40:', '::::::::43:').replace('"Characters"] = {', `"Characters"] = {\n${syndicatorChar('New Testling', 'MAGE', 'Troll', 'Horde', 5, 3)}`)]]);
+  await page.reload();
+  await page.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).characters[0].level === 43, KEY);
+  assert.equal((await roster()).characters.length, 2, 'new characters are not added without asking');
+  await page.waitForSelector('#btn-refresh:not(.hidden)');
+  assert.equal(await page.innerText('#btn-refresh'), 'Review 1 new character');
+  await page.click('#btn-import');
+  await page.click('#btn-auto-off');
+  await page.waitForFunction(() => document.getElementById('toast-msg').textContent === 'Auto-refresh turned off');
+  await page.reload();
+  assert.ok(await page.isHidden('#refresh-status'));
+});
+
+test('auto-refresh waits while someone is typing and ignores half-written files', async () => {
+  await fakePicker();
+  await page.goto(SECURE);
+  await load({ name: 'Moo Testhoof', level: 39 });
+  await writeGame([['Syndicator.lua', SYNDICATOR]]);
+  await page.click('#btn-import');
+  await page.click('#btn-auto-on');
+  await page.waitForSelector('#import-review:not(.hidden)');
+  await page.click('#btn-import-confirm');
+  await writeGame([['Syndicator.lua', SYNDICATOR.replaceAll('::::::::40:', '::::::::42:').slice(0, 500)]]);
+  await lookAgain();
+  await page.waitForTimeout(200);
+  assert.equal((await saved()).level, 40);
+  await writeGame([['Syndicator.lua', SYNDICATOR.replaceAll('::::::::40:', '::::::::42:')]]);
+  await page.focus('#current-gold, #level-input');
+  await lookAgain();
+  await page.waitForTimeout(200);
+  assert.equal((await saved()).level, 40, 'nothing changes while a box is being edited');
+  await page.evaluate(() => document.activeElement.blur());
+  await lookAgain();
+  await page.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).characters[0].level === 42, KEY);
+});
+
+test('auto-refresh asks when the browser needs permission, and explains itself elsewhere', async () => {
+  await fakePicker();
+  await page.addInitScript(() => {
+    let state = localStorage.getItem('deny') ? 'prompt' : 'granted';
+    FileSystemHandle.prototype.queryPermission = async () => state;
+    FileSystemHandle.prototype.requestPermission = async () => (state = 'granted');
+  });
+  await page.goto(SECURE);
+  await load({ name: 'Moo Testhoof', level: 39 });
+  await writeGame([['Syndicator.lua', SYNDICATOR]]);
+  await page.click('#btn-import');
+  await page.click('#btn-auto-on');
+  await page.waitForSelector('#import-review:not(.hidden)');
+  await page.click('#btn-import-cancel');
+  await page.evaluate(() => localStorage.setItem('deny', '1'));
+  await page.reload();
+  await page.waitForSelector('#btn-refresh:not(.hidden)');
+  assert.match(await status(), /Allow on every visit/);
+  await page.click('#btn-refresh');
+  await page.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).characters[0].level === 40, KEY);
+
+  await page.addInitScript(() => { delete window.showDirectoryPicker; delete Window.prototype.showDirectoryPicker; });
+  await page.reload();
+  await page.click('#btn-import');
+  assert.ok(await page.isVisible('#auto-unsupported'));
+  assert.ok(await page.isHidden('#auto-off'));
+});
+
+test('the helper is a Windows script that only copies files out of the game folder', () => {
+  const cmd = read('../helper/wow-tracker-sync.cmd');
+  assert.ok(cmd.split('\n').slice(0, -1).every((l) => l.endsWith('\r')), 'Windows line endings');
+  const labels = [...cmd.matchAll(/^:(\w+)/gm)].map((m) => m[1]);
+  for (const [, name] of cmd.matchAll(/(?:goto|call) :?(\w+)/g)) assert.ok(labels.includes(name) || name === 'find', name);
+  assert.match(cmd, /xcopy \/d \/y "%SRC%\\%%F.lua" "%DEST%\\"/);
+  assert.doesNotMatch(cmd, /\/MIR|\/MOV|\/PURGE|curl|http|powershell|del "%SRC/i);
+});

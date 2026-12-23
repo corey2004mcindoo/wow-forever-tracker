@@ -205,6 +205,9 @@
                 class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-druid-600/80 hover:bg-druid-500 border border-druid-400/50 text-white transition cursor-pointer">+ New character</button>
               <button id="btn-import" type="button"
                 class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slatecard hover:bg-slate-700 border border-gold-500/50 text-gold-300 transition cursor-pointer">Import from game</button>
+              <button id="btn-refresh" type="button"
+                class="hidden px-2.5 py-1 text-xs font-semibold rounded-lg bg-gold-500 hover:bg-gold-400 text-obsidian transition cursor-pointer">Refresh from game</button>
+              <p id="refresh-status" class="hidden w-full text-xs text-sky-300"></p>
             </div>
             <p class="text-xs text-slate-400">
               Auto-saved in this browser • <span id="last-backup">No backup yet</span>
@@ -758,6 +761,23 @@
           <li>Open the folder named after <strong class="text-slate-100">your account</strong> (letters and numbers), then <strong class="text-slate-100">SavedVariables</strong> inside it. Skip the SavedVariables folder you see first, next to your account: it is the wrong one.</li>
           <li>Press Ctrl+A to select everything, then Open. Only the files it needs are read.</li>
         </ol>
+        <div id="auto-refresh" class="border-t border-slate-700/60 pt-3 space-y-2">
+          <h4 class="font-semibold text-slate-100">Auto-refresh</h4>
+          <p id="auto-unsupported" class="hidden text-xs text-slate-400">Auto-refresh needs Chrome or Edge on the PC you play on.</p>
+          <div id="auto-off" class="space-y-2">
+            <p class="text-xs text-slate-400">Set this up once and the tracker updates by itself. Browsers can't open the game's own folder, so a small helper copies your addon files into Documents.</p>
+            <ol class="list-decimal pl-5 space-y-1 text-xs">
+              <li><a href="helper/wow-tracker-sync.cmd" download class="text-gold-300 underline underline-offset-4">Download the helper</a>, open it, type S and press Enter.</li>
+              <li>Press Set up auto-refresh and choose the <strong class="text-slate-100">WoW Tracker</strong> folder in your Documents.</li>
+              <li>Next time you open the tracker, if your browser asks, choose Allow on every visit.</li>
+            </ol>
+            <button id="btn-auto-on" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-druid-600/80 hover:bg-druid-500 border border-druid-400/50 text-white cursor-pointer">Set up auto-refresh</button>
+          </div>
+          <div id="auto-on" class="hidden flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs text-druid-400">On. Characters you already track update by themselves.</p>
+            <button id="btn-auto-off" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 cursor-pointer">Turn off</button>
+          </div>
+        </div>
         <input id="import-file" type="file" accept=".lua" multiple class="hidden" aria-label="Choose addon save files" />
       </div>
 
@@ -993,6 +1013,7 @@
           activeId: ids.has(input?.activeId) ? input.activeId : characters[0].id,
           lastBackupAt: toNumber(input?.lastBackupAt, 0, 8.64e15, 0),
           shareGold: input?.shareGold !== false,
+          gameSavedAt: toNumber(input?.gameSavedAt, 0, 8.64e15, 0), // newest game save already used
           // Names the import leaves out, such as deleted characters the addons still remember
           skipped: [...new Set((Array.isArray(input?.skipped) ? input.skipped : []).filter((n) => typeof n === 'string' && n).map(nameKey))].slice(0, 200),
           characters
@@ -2974,11 +2995,9 @@
         }
       });
 
-      importInput.addEventListener('change', async () => {
-        const picked = [...importInput.files];
-        importInput.value = ''; // lets the same files be picked again
-        if (!picked.length) return;
-        const files = picked.filter((f) => IMPORT_FILES.includes(f.name.toLowerCase()));
+      // Reads the addon files among those given
+      async function readGameFiles(list) {
+        const files = list.filter((f) => IMPORT_FILES.includes(f.name.toLowerCase()));
         const saves = {};
         const unreadable = [];
         for (const file of files) {
@@ -2988,7 +3007,13 @@
             unreadable.push(file.name);
           }
         }
-        const found = readGameCharacters(saves);
+        return { found: readGameCharacters(saves), unreadable, savedAt: Math.max(0, ...files.map((f) => f.lastModified)) };
+      }
+
+      const savedTime = (ms) => new Date(ms).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+      let importSavedAt = 0;
+
+      function reviewImport({ found, unreadable, savedAt }) {
         if (!found.length) {
           importError(unreadable.length
             ? `Could not read ${unreadable.join(', ')}. Log out in the game and try again.`
@@ -2996,18 +3021,171 @@
           return;
         }
         const match = matchCharacters(found);
+        importSavedAt = savedAt;
         importRows = found
           .map((c) => ({ found: c, target: match.get(c) || null, use: match.has(c) || !roster.skipped.includes(nameKey(c.name)) }))
           .sort((a, b) => b.use - a.use);
-        const when = new Date(Math.max(...files.map((f) => f.lastModified)));
         document.getElementById('import-when').textContent =
-          `Found ${found.length} character${found.length === 1 ? '' : 's'}, saved by the game ${when.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}.` +
+          `Found ${found.length} character${found.length === 1 ? '' : 's'}, saved by the game ${savedTime(savedAt)}.` +
           (unreadable.length ? ` Could not read ${unreadable.join(', ')}, so some details may be missing.` : '');
         renderImportList();
         showImportStep(true);
         importList.scrollTop = 0;
         document.getElementById('btn-import-confirm').focus();
+      }
+
+      importInput.addEventListener('change', async () => {
+        const picked = [...importInput.files];
+        importInput.value = ''; // lets the same files be picked again
+        if (picked.length) reviewImport(await readGameFiles(picked));
       });
+
+      /* ---------- AUTO-REFRESH ---------- */
+
+      // Reads the folder the helper copies addon files into. The browser keeps the folder in IndexedDB.
+      const canAutoRefresh = 'showDirectoryPicker' in window && 'indexedDB' in window;
+      const REFRESH_EVERY = 30000;
+      let gameFolder = null;
+      let refreshing = false;
+      let checkedOnce = false; // the first look also finds new characters
+      let unknownNames = []; // characters in the game files that the tracker doesn't have
+
+      function folderStore(mode, run) {
+        return new Promise((resolve, reject) => {
+          const open = indexedDB.open('wow_forever_tracker', 1);
+          open.onupgradeneeded = () => open.result.createObjectStore('handles');
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const tx = open.result.transaction('handles', mode);
+            const request = run(tx.objectStore('handles'));
+            tx.oncomplete = () => { open.result.close(); resolve(request.result); };
+            tx.onerror = tx.onabort = () => { open.result.close(); reject(tx.error); };
+          };
+        });
+      }
+
+      async function filesIn(folder) {
+        const files = [];
+        for await (const entry of folder.values()) {
+          if (entry.kind === 'file' && IMPORT_FILES.includes(entry.name.toLowerCase())) files.push(await entry.getFile());
+        }
+        return files;
+      }
+
+      function showRefresh(status, button) {
+        const text = document.getElementById('refresh-status');
+        text.textContent = status;
+        text.classList.toggle('hidden', !status);
+        const refresh = document.getElementById('btn-refresh');
+        refresh.textContent = button || '';
+        refresh.classList.toggle('hidden', !button);
+        document.getElementById('auto-unsupported').classList.toggle('hidden', canAutoRefresh);
+        document.getElementById('auto-off').classList.toggle('hidden', !canAutoRefresh || !!gameFolder);
+        document.getElementById('auto-on').classList.toggle('hidden', !gameFolder);
+      }
+
+      function showRefreshed() {
+        const news = unknownNames.length ? `Review ${unknownNames.length} new character${unknownNames.length === 1 ? '' : 's'}` : '';
+        showRefresh(roster.gameSavedAt ? `Auto-refresh on • Last game save ${savedTime(roster.gameSavedAt)}` : 'Auto-refresh on • Waiting for the game to save', news);
+      }
+
+      // Someone typing or using a window should not have the page change under them
+      const isBusy = () =>
+        [...document.querySelectorAll('.fixed.inset-0')].some((el) => !el.classList.contains('hidden')) ||
+        !!document.activeElement?.matches('input:not([type="checkbox"]), select, textarea');
+
+      async function refreshFromGame() {
+        if (!gameFolder || refreshing || document.hidden || isBusy()) return;
+        refreshing = true;
+        try {
+          if (await gameFolder.queryPermission({ mode: 'read' }) !== 'granted') {
+            showRefresh('Auto-refresh needs your OK. Choose Allow on every visit to skip this next time.', 'Refresh from game');
+            return;
+          }
+          const files = await filesIn(gameFolder);
+          const newest = Math.max(0, ...files.map((f) => f.lastModified));
+          if (newest <= roster.gameSavedAt && checkedOnce) return showRefreshed();
+          const { found, unreadable, savedAt } = await readGameFiles(files);
+          if (unreadable.length || isBusy()) return; // a file may be half copied, so try again later
+          checkedOnce = true;
+          const matched = found.map((c) => [c, roster.characters.find((t) => t.class === c.class && nameKey(t.name) === nameKey(c.name))]);
+          unknownNames = matched.filter(([c, target]) => !target && !roster.skipped.includes(nameKey(c.name))).map(([c]) => c.name);
+          // Only a newer save may change anything, so edits made here since then are kept
+          if (savedAt > roster.gameSavedAt) {
+            let changed = 0;
+            matched.forEach(([c, target]) => {
+              if (!target) return;
+              const merged = mergeCharacter(target, c);
+              if (JSON.stringify(merged) === JSON.stringify(normalizeState(target))) return;
+              roster.characters[roster.characters.indexOf(target)] = merged;
+              changed++;
+            });
+            roster.gameSavedAt = savedAt;
+            switchCharacter(roster.activeId);
+            saveState(changed ? `${changed} character${changed === 1 ? '' : 's'} updated from the game` : undefined);
+            if (changed) renderAll();
+          }
+          showRefreshed();
+        } catch (err) {
+          showRefresh('Auto-refresh cannot open the WoW Tracker folder. Set it up again under Import from game.', '');
+        } finally {
+          refreshing = false;
+        }
+      }
+
+      document.getElementById('btn-refresh').addEventListener('click', async (e) => {
+        e.currentTarget.blur();
+        try {
+          if (await gameFolder.requestPermission({ mode: 'read' }) !== 'granted') return;
+          if (unknownNames.length) {
+            showImportStep(false);
+            toggleModal('import-modal', true);
+            reviewImport(await readGameFiles(await filesIn(gameFolder)));
+          } else await refreshFromGame();
+        } catch (err) {
+          showRefresh('Auto-refresh cannot open the WoW Tracker folder. Set it up again under Import from game.', '');
+        }
+      });
+
+      document.getElementById('btn-auto-on').addEventListener('click', async () => {
+        importError('');
+        let folder;
+        try {
+          folder = await window.showDirectoryPicker({ id: 'wow-tracker', mode: 'read', startIn: 'documents' });
+        } catch (err) {
+          if (err.name !== 'AbortError') importError('Your browser would not open that folder.');
+          return;
+        }
+        const files = await filesIn(folder);
+        if (!files.length) return importError('No addon files in that folder. Run the helper first, then choose the WoW Tracker folder in your Documents.');
+        gameFolder = folder;
+        try {
+          await folderStore('readwrite', (store) => store.put(folder, 'game'));
+        } catch (err) {
+          importError('This works until you close the page, but your browser would not remember the folder.');
+        }
+        showRefreshed();
+        reviewImport(await readGameFiles(files));
+      });
+
+      document.getElementById('btn-auto-off').addEventListener('click', async () => {
+        gameFolder = null;
+        unknownNames = [];
+        showRefresh('', '');
+        await folderStore('readwrite', (store) => store.delete('game')).catch(() => {});
+        showToast('Auto-refresh turned off');
+      });
+
+      async function startAutoRefresh() {
+        showRefresh('', '');
+        if (!canAutoRefresh) return;
+        gameFolder = await folderStore('readonly', (store) => store.get('game')).catch(() => null) || null;
+        if (gameFolder) showRefreshed();
+        await refreshFromGame();
+        document.addEventListener('visibilitychange', refreshFromGame);
+        window.addEventListener('focus', refreshFromGame);
+        setInterval(refreshFromGame, REFRESH_EVERY);
+      }
 
       importList.addEventListener('change', (e) => {
         const { importUse, importTarget } = e.target.dataset;
@@ -3036,8 +3214,11 @@
           else if (!target) skipped.add(nameKey(found.name));
         });
         roster.skipped = [...skipped];
+        roster.gameSavedAt = Math.max(roster.gameSavedAt, importSavedAt);
+        unknownNames = [];
         switchCharacter(roster.activeId);
         toggleModal('import-modal', false);
+        if (gameFolder) showRefreshed();
         saveState([updates.length && `${updates.length} updated`, added && `${added} added`].filter(Boolean).join(', ') || 'Choices saved');
         renderAll();
       });
@@ -3064,6 +3245,7 @@
 
       // Initialize
       renderAll();
+      startAutoRefresh();
     })();
   </script>
 </body>
