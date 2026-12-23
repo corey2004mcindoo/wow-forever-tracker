@@ -914,6 +914,7 @@ test('the helper is a Windows script that only copies files out of the game fold
   const labels = [...cmd.matchAll(/^:(\w+)/gm)].map((m) => m[1]);
   for (const [, name] of cmd.matchAll(/(?:goto|call) :?(\w+)/g)) assert.ok(labels.includes(name) || name === 'find', name);
   assert.match(cmd, /xcopy \/d \/y "%SRC%\\%%F.lua" "%DEST%\\"/);
+  assert.match(cmd, /WScript\.Shell"\)\.Run .* run""", 0, False/, 'starts with Windows without a window');
   assert.doesNotMatch(cmd, /\/MIR|\/MOV|\/PURGE|curl|http|powershell|del "%SRC/i);
 });
 
