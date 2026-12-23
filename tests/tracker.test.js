@@ -1,7 +1,9 @@
 import { test, before, after, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { chromium } from 'playwright';
 
 const KEY = 'wow_forever_tracker_v3';
@@ -27,9 +29,8 @@ let errors;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser?.close(); });
 
-beforeEach(async () => {
-  page = await browser.newPage();
-  errors = [];
+const openPage = async (context) => {
+  page = await context.newPage();
   page.on('pageerror', (err) => errors.push(err.message));
   page.on('console', (msg) => {
     if (msg.type() === 'error' && !msg.text().includes('Failed to load resource')) errors.push(msg.text());
@@ -37,6 +38,11 @@ beforeEach(async () => {
   await page.route('**/*', (route) =>
     FILES[route.request().url()] ? route.fulfill(FILES[route.request().url()]) : route.abort());
   await page.goto(URL);
+};
+
+beforeEach(async () => {
+  errors = [];
+  await openPage(browser);
 });
 
 afterEach(async () => {
@@ -782,12 +788,24 @@ const writeGame = (files) => page.evaluate(async (list) => {
     await file.close();
   }
 }, files);
-const fakePicker = () => page.addInitScript(() => { window.showDirectoryPicker = () => navigator.storage.getDirectory(); });
+// Remembering a folder is tested in a normal profile, as people use it. Test pages are private windows
+// otherwise, and Chrome 153 crashes there when it loads a remembered folder.
+const useFolder = async (t) => {
+  const profile = mkdtempSync(join(tmpdir(), 'tracker-'));
+  const context = await chromium.launchPersistentContext(profile);
+  t.after(async () => {
+    await context.close();
+    rmSync(profile, { recursive: true, force: true });
+  });
+  await page.close();
+  await openPage(context);
+  await page.addInitScript(() => { window.showDirectoryPicker = () => navigator.storage.getDirectory(); });
+};
 const status = () => page.innerText('#refresh-status');
 const lookAgain = () => page.evaluate(() => window.dispatchEvent(new Event('focus')));
 
-test('auto-refresh updates characters on opening and while open', async () => {
-  await fakePicker();
+test('auto-refresh updates characters on opening and while open', async (t) => {
+  await useFolder(t);
   await page.goto(SECURE);
   await load({ name: 'Moo Testhoof', level: 39, currentGold: 46, talents: { ferocity: 5 } });
   await page.click('#btn-import');
@@ -830,8 +848,8 @@ test('auto-refresh updates characters on opening and while open', async () => {
   assert.ok(await page.isHidden('#refresh-status'));
 });
 
-test('auto-refresh waits while someone is typing and ignores half-written files', async () => {
-  await fakePicker();
+test('auto-refresh waits while someone is typing and ignores half-written files', async (t) => {
+  await useFolder(t);
   await page.goto(SECURE);
   await load({ name: 'Moo Testhoof', level: 39 });
   await writeGame([['Syndicator.lua', SYNDICATOR]]);
@@ -853,8 +871,8 @@ test('auto-refresh waits while someone is typing and ignores half-written files'
   await page.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).characters[0].level === 42, KEY);
 });
 
-test('auto-refresh asks when the browser needs permission, and explains itself elsewhere', async () => {
-  await fakePicker();
+test('auto-refresh asks when the browser needs permission, and explains itself elsewhere', async (t) => {
+  await useFolder(t);
   await page.addInitScript(() => {
     let state = localStorage.getItem('deny') ? 'prompt' : 'granted';
     FileSystemHandle.prototype.queryPermission = async () => state;
