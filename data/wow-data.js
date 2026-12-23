@@ -141,29 +141,229 @@ window.WOW_DATA = {
         {
           "name": "Cat Form (Feral DPS)",
           "role": "Melee DPS",
-          "steps": ["Faerie Fire", "Rake", "Shred / Claw", "Rip", "Ferocious Bite"],
-          "tips": ["Use Shifting Power (8s CD) on cooldown to convert mana into Energy.", "Keep Rake and Rip up to maximize Rend and Tear bleed bonus.", "Shift out for Regrowth / Rejuvenation when low; Furor regenerates Energy out of Cat Form."],
+          "builds": ["solo", "alt"],
+          "trees": ["feral"],
+          "rows": [
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Wrath", "level": 1, "until": 20},
+                {"name": "Moonfire", "level": 4, "until": 20},
+                {"name": "Bear Form", "level": 10, "until": 20},
+                {"name": "Cat Form", "level": 20},
+                {"name": "Prowl", "level": 20},
+                {"name": "Ravage", "level": 32, "note": "from behind"}
+              ]
+            },
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Auto attack", "level": 1, "until": 10},
+                {"name": "Demoralizing Roar", "level": 10, "until": 20},
+                {"name": "Maul", "level": 10, "until": 20},
+                {"name": "Faerie Fire", "level": 18},
+                {"name": "Rake", "level": 24},
+                {"name": "Shred", "level": 20, "note": "from behind"},
+                {"name": "Claw", "level": 20, "note": "from the front"},
+                {"name": "Rip", "level": 20},
+                {"name": "Ferocious Bite", "level": 24},
+                {"name": "Shifting Power", "talent": "shifting-power"}
+              ]
+            },
+            {
+              "label": "Two or more enemies",
+              "steps": [
+                {"name": "Bear Form", "level": 10, "until": 40},
+                {"name": "Dire Bear Form", "level": 40},
+                {"name": "Demoralizing Roar", "level": 10},
+                {"name": "Swipe", "level": 16},
+                {"name": "Maul", "level": 10}
+              ]
+            },
+            {
+              "label": "Heal up",
+              "steps": [
+                {"name": "Healing Touch", "level": 1, "until": 4},
+                {"name": "Rejuvenation", "level": 4},
+                {"name": "Regrowth", "level": 12}
+              ]
+            }
+          ],
+          "tips": [
+            {
+              "from": 1,
+              "to": 9,
+              "text": "You have no form yet. Cast as they run in, then hit them with your weapon."
+            },
+            {
+              "from": 10,
+              "to": 19,
+              "text": "Pull with a spell, then fight in Bear Form until you learn Cat Form at 20."
+            },
+            {
+              "from": 20,
+              "to": 60,
+              "text": "Finish with Rip on enemies that will live a while, or Ferocious Bite on ones about to die."
+            },
+            {
+              "from": 30,
+              "to": 60,
+              "text": "Keep Rake and Rip up: Rend and Tear makes you hit bleeding targets harder."
+            },
+            {"from": 20, "to": 60, "text": "Save enough Mana to leave Cat Form, heal and shift back."}
+          ],
           "stats": "Strength & Agility → Hit / Crit → Attack Power"
         },
         {
           "name": "Bear / Dire Bear Form (Tank)",
           "role": "Tank",
-          "steps": ["Faerie Fire", "Primal Bite", "Lacerate (5x)", "Maul", "Swipe"],
-          "tips": ["Primal Bite (6s CD, 2.1× threat) is your top single-target snap-threat button.", "Maintain Demoralizing Roar on groups and stack Lacerate on bosses.", "Use Feral Charge and Bash for interrupts; Natural Reaction feeds Rage on dodge."],
+          "builds": ["tank"],
+          "trees": ["feral"],
+          "rows": [
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Wrath", "level": 1, "until": 10},
+                {"name": "Moonfire", "level": 4, "until": 10},
+                {"name": "Bear Form", "level": 10, "until": 40},
+                {"name": "Dire Bear Form", "level": 40},
+                {"name": "Enrage", "level": 12},
+                {"name": "Feral Charge", "talent": "feral-charge"}
+              ]
+            },
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Auto attack", "level": 1, "until": 10},
+                {"name": "Faerie Fire", "level": 18},
+                {"name": "Primal Bite", "talent": "primal-bite"},
+                {"name": "Lacerate", "talent": "lacerate", "note": "stack to 5"},
+                {"name": "Maul", "level": 10}
+              ]
+            },
+            {
+              "label": "Two or more enemies",
+              "steps": [
+                {"name": "Demoralizing Roar", "level": 10},
+                {"name": "Swipe", "level": 16}
+              ]
+            },
+            {
+              "label": "In trouble",
+              "steps": [
+                {"name": "Bash", "level": 14},
+                {"name": "Frenzied Regeneration", "level": 36}
+              ]
+            }
+          ],
+          "tips": [
+            {
+              "from": 1,
+              "to": 9,
+              "text": "You have no form yet. Cast as they run in, then hit them with your weapon."
+            },
+            {"from": 10, "to": 60, "text": "Use Growl on anything that turns on your group."},
+            {"from": 14, "to": 60, "text": "Bash and, once you have it, Feral Charge can interrupt casters."},
+            {
+              "from": 10,
+              "to": 60,
+              "text": "Maul spends your extra Rage. Hold it back if you need Rage for something else."
+            }
+          ],
           "stats": "Stamina & Armor → Agility (Dodge/Crit) → Strength & Hit"
         },
         {
           "name": "Moonkin / Caster Form (Balance)",
           "role": "Ranged DPS",
-          "steps": ["Faerie Fire", "Moonfire", "Insect Swarm", "Wrath / Starfire"],
-          "tips": ["Cast Wrath to build Eclipse charges, then spend them on faster Starfire casts.", "Keep Moonfire and Insect Swarm rolling for periodic damage bonuses.", "Save Innervate for long fights (benefits yourself as well if you have Dreamstate)."],
+          "builds": [],
+          "trees": ["balance"],
+          "rows": [
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Moonkin Form", "talent": "moonkin-form"},
+                {"name": "Wrath", "level": 1, "until": 20},
+                {"name": "Starfire", "level": 20, "note": "from full range"}
+              ]
+            },
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Faerie Fire", "level": 18},
+                {"name": "Moonfire", "level": 4},
+                {"name": "Insect Swarm", "talent": "insect-swarm"},
+                {"name": "Wrath", "level": 1},
+                {"name": "Starfire", "level": 20}
+              ]
+            },
+            {
+              "label": "Two or more enemies",
+              "steps": [
+                {"name": "Entangling Roots", "level": 8, "note": "hold one"},
+                {"name": "Hurricane", "level": 40}
+              ]
+            },
+            {
+              "label": "In trouble",
+              "steps": [
+                {"name": "Barkskin", "level": 44},
+                {"name": "Healing Touch", "level": 1, "until": 12},
+                {"name": "Regrowth", "level": 12}
+              ]
+            }
+          ],
+          "tips": [
+            {"from": 1, "to": 19, "text": "Wrath is your main spell. Finish with your weapon to save Mana."},
+            {"from": 20, "to": 60, "text": "Cast Wrath to build Eclipse, then spend it on faster Starfires."},
+            {"from": 40, "to": 60, "text": "Save Innervate for long fights."}
+          ],
           "stats": "Spell Hit → Spell Power & Crit → Intellect / Spirit"
         },
         {
           "name": "Restoration (Healing)",
           "role": "Healer",
-          "steps": ["Rejuvenation", "Regrowth", "Wild Growth", "Swiftmend"],
-          "tips": ["Let Rejuvenation and Regrowth expire naturally when possible to trigger Bloom.", "Use Wild Growth (6s CD) on party-wide damage spikes.", "Pair Nature's Swiftness + Healing Touch for instant emergency saves."],
+          "builds": [],
+          "trees": ["restoration"],
+          "rows": [
+            {
+              "label": "Heal",
+              "steps": [
+                {"name": "Rejuvenation", "level": 4},
+                {"name": "Regrowth", "level": 12},
+                {"name": "Wild Growth", "talent": "wild-growth"},
+                {"name": "Swiftmend", "talent": "swiftmend"},
+                {"name": "Healing Touch", "level": 1}
+              ]
+            },
+            {
+              "label": "Emergency",
+              "steps": [
+                {"name": "Nature's Swiftness", "talent": "natures-swiftness"},
+                {"name": "Healing Touch", "level": 1}
+              ]
+            },
+            {
+              "label": "Solo",
+              "steps": [
+                {"name": "Moonfire", "level": 4},
+                {"name": "Wrath", "level": 1},
+                {"name": "Insect Swarm", "talent": "insect-swarm"}
+              ]
+            }
+          ],
+          "tips": [
+            {
+              "from": 1,
+              "to": 11,
+              "text": "Healing Touch is slow, so start it early. Rejuvenation helps from level 4."
+            },
+            {
+              "from": 12,
+              "to": 60,
+              "text": "Put Rejuvenation on first, then use Regrowth when someone drops quickly."
+            },
+            {"from": 40, "to": 60, "text": "Use Wild Growth when the whole party is hurt."}
+          ],
           "stats": "Healing Power → Spirit / MP5 → Intellect"
         }
       ],
@@ -359,22 +559,145 @@ window.WOW_DATA = {
         {
           "name": "Beast Mastery",
           "role": "Ranged damage",
-          "steps": ["Hunter's Mark", "Send your pet", "Serpent Sting", "Summon Hawk", "Multi-Shot", "Aimed Shot"],
-          "tips": ["Give your pet a moment to build threat before you open up.", "Keep Mend Pet running in longer fights.", "Bestial Wrath at 40 is your burst for tough enemies."],
+          "builds": ["beast-mastery"],
+          "trees": ["beast-mastery"],
+          "rows": [
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Hunter's Mark", "level": 6},
+                {"name": "Send your pet", "level": 10},
+                {"name": "Serpent Sting", "level": 4}
+              ]
+            },
+            {
+              "label": "Shoot",
+              "steps": [
+                {"name": "Auto Shot", "level": 1},
+                {"name": "Summon Hawk", "talent": "summon-hawk"},
+                {"name": "Arcane Shot", "level": 6},
+                {"name": "Multi-Shot", "level": 18},
+                {"name": "Aimed Shot", "level": 20}
+              ]
+            },
+            {
+              "label": "Up close",
+              "steps": [
+                {"name": "Raptor Strike", "level": 1},
+                {"name": "Mongoose Bite", "level": 16},
+                {"name": "Wing Clip", "level": 12, "note": "then step back"}
+              ]
+            },
+            {
+              "label": "Burst",
+              "steps": [
+                {"name": "Intimidation", "talent": "intimidation"},
+                {"name": "Bestial Wrath", "talent": "bestial-wrath"},
+                {"name": "Rapid Fire", "level": 26}
+              ]
+            }
+          ],
+          "tips": [
+            {"from": 1, "to": 9, "text": "You have no pet yet. Shoot from full range, then fight up close."},
+            {"from": 10, "to": 60, "text": "Give your pet a moment to hold the enemy before you shoot hard."},
+            {"from": 12, "to": 60, "text": "Keep Mend Pet running in longer fights."}
+          ],
           "stats": "Agility → Hit → Critical strike → Stamina"
         },
         {
           "name": "Marksmanship",
           "role": "Ranged damage",
-          "steps": ["Hunter's Mark", "Aimed Shot", "Serpent Sting", "Multi-Shot", "Arcane Shot", "Sniper Shot"],
-          "tips": ["Open with Aimed Shot from as far away as you can.", "Rapid Fire speeds up long fights.", "Slow enemies with Concussive Shot, then step back."],
+          "builds": ["marksmanship"],
+          "trees": ["marksmanship"],
+          "rows": [
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Hunter's Mark", "level": 6},
+                {"name": "Send your pet", "level": 10},
+                {"name": "Sniper Shot", "talent": "sniper-shot"},
+                {"name": "Aimed Shot", "level": 20},
+                {"name": "Serpent Sting", "level": 4}
+              ]
+            },
+            {
+              "label": "Shoot",
+              "steps": [
+                {"name": "Auto Shot", "level": 1},
+                {"name": "Multi-Shot", "level": 18},
+                {"name": "Arcane Shot", "level": 6},
+                {"name": "Aimed Shot", "level": 20}
+              ]
+            },
+            {
+              "label": "Up close",
+              "steps": [
+                {"name": "Scatter Shot", "talent": "scatter-shot"},
+                {"name": "Raptor Strike", "level": 1},
+                {"name": "Wing Clip", "level": 12, "note": "then step back"}
+              ]
+            },
+            {"label": "Burst", "steps": [{"name": "Rapid Fire", "level": 26}]}
+          ],
+          "tips": [
+            {"from": 1, "to": 9, "text": "You have no pet yet. Shoot from full range, then fight up close."},
+            {"from": 8, "to": 60, "text": "Slow enemies with Concussive Shot so they reach you later."},
+            {"from": 20, "to": 60, "text": "Open with Aimed Shot from as far away as you can."}
+          ],
           "stats": "Agility → Hit → Critical strike → Intellect"
         },
         {
           "name": "Survival",
           "role": "Melee and ranged damage",
-          "steps": ["Immolation Trap", "Serpent Sting", "Raptor Strike", "Mongoose Bite", "Strider Kick", "Wing Clip"],
-          "tips": ["Drop a trap before you pull.", "Keep Hunter's Mark on the target: Expose Prey needs it to enable Mongoose Bite.", "Counterattack roots an enemy after you parry."],
+          "builds": ["survival"],
+          "trees": ["survival"],
+          "rows": [
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Immolation Trap", "level": 16, "until": 34},
+                {"name": "Explosive Trap", "level": 34},
+                {"name": "Hunter's Mark", "level": 6},
+                {"name": "Send your pet", "level": 10},
+                {"name": "Serpent Sting", "level": 4}
+              ]
+            },
+            {
+              "label": "Up close",
+              "steps": [
+                {"name": "Raptor Strike", "level": 1},
+                {"name": "Mongoose Bite", "level": 16},
+                {"name": "Counterattack", "talent": "counterattack", "note": "after a parry"},
+                {"name": "Strider Kick", "talent": "strider-kick"},
+                {"name": "Wing Clip", "level": 12}
+              ]
+            },
+            {
+              "label": "Shoot",
+              "steps": [
+                {"name": "Auto Shot", "level": 1},
+                {"name": "Arcane Shot", "level": 6},
+                {"name": "Multi-Shot", "level": 18}
+              ]
+            },
+            {
+              "label": "In trouble",
+              "steps": [
+                {"name": "Deterrence", "talent": "deterrence"},
+                {"name": "Disengage", "level": 20},
+                {"name": "Feign Death", "level": 30}
+              ]
+            }
+          ],
+          "tips": [
+            {"from": 1, "to": 9, "text": "You have no pet yet. Shoot from full range, then fight up close."},
+            {"from": 16, "to": 60, "text": "Drop a trap before you pull."},
+            {
+              "from": 16,
+              "to": 60,
+              "text": "Keep Hunter's Mark on the target: Expose Prey needs it to enable Mongoose Bite."
+            }
+          ],
           "stats": "Agility → Stamina → Hit → Critical strike"
         }
       ],
@@ -561,22 +884,137 @@ window.WOW_DATA = {
         {
           "name": "Frost",
           "role": "Ranged damage",
-          "steps": ["Frostbolt", "Frost Nova", "Ice Lance", "Cone of Cold", "Fire Blast"],
-          "tips": ["Freeze with Frost Nova, step back, then use Ice Lance.", "Keep Ice Barrier up from 40.", "Blizzard with its slow lets you fight groups."],
+          "builds": ["frost"],
+          "trees": ["frost"],
+          "rows": [
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Ice Barrier", "talent": "ice-barrier"},
+                {"name": "Fireball", "level": 1, "until": 4},
+                {"name": "Frostbolt", "level": 4}
+              ]
+            },
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Fireball", "level": 1, "until": 4},
+                {"name": "Frostbolt", "level": 4},
+                {"name": "Frost Nova", "level": 10, "note": "then step back"},
+                {"name": "Ice Lance", "talent": "ice-lance", "note": "while frozen"},
+                {"name": "Fire Blast", "level": 6},
+                {"name": "Wand to finish", "level": 5}
+              ]
+            },
+            {
+              "label": "Two or more enemies",
+              "steps": [
+                {"name": "Arcane Explosion", "level": 14, "until": 20},
+                {"name": "Cone of Cold", "level": 26},
+                {"name": "Blizzard", "level": 20}
+              ]
+            },
+            {
+              "label": "In trouble",
+              "steps": [
+                {"name": "Ice Block", "talent": "ice-block"},
+                {"name": "Blink", "level": 20},
+                {"name": "Cold Snap", "talent": "cold-snap"}
+              ]
+            }
+          ],
+          "tips": [
+            {"from": 1, "to": 3, "text": "Fireball is all you have. Start from full range."},
+            {"from": 10, "to": 60, "text": "Freeze with Frost Nova and step back for free casts."},
+            {"from": 8, "to": 60, "text": "Polymorph a second enemy."}
+          ],
           "stats": "Spell Power → Spell Hit → Critical strike → Intellect"
         },
         {
           "name": "Fire",
           "role": "Ranged damage",
-          "steps": ["Pyroblast", "Fireball", "Scorch", "Fire Blast"],
-          "tips": ["Open with Pyroblast at full range.", "Cast Pyroblast again when Heating Up has stacked.", "Blast Wave slows anything that reaches you."],
+          "builds": ["fire"],
+          "trees": ["fire"],
+          "rows": [
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Pyroblast", "talent": "pyroblast"},
+                {"name": "Fireball", "level": 1}
+              ]
+            },
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Fireball", "level": 1},
+                {"name": "Scorch", "level": 22},
+                {"name": "Fire Blast", "level": 6},
+                {"name": "Wand to finish", "level": 5}
+              ]
+            },
+            {
+              "label": "Two or more enemies",
+              "steps": [
+                {"name": "Flamestrike", "level": 16},
+                {"name": "Blast Wave", "talent": "blast-wave"},
+                {"name": "Arcane Explosion", "level": 14}
+              ]
+            },
+            {"label": "Burst", "steps": [{"name": "Combustion", "talent": "combustion"}]}
+          ],
+          "tips": [
+            {"from": 1, "to": 9, "text": "Fireball from full range, then finish with your wand."},
+            {"from": 10, "to": 60, "text": "Freeze with Frost Nova and step back."},
+            {"from": 25, "to": 60, "text": "Cast Pyroblast again when Heating Up has stacked."}
+          ],
           "stats": "Spell Power → Critical strike → Spell Hit → Intellect"
         },
         {
           "name": "Arcane",
           "role": "Ranged damage",
-          "steps": ["Arcane Blast", "Arcane Missiles", "Arcane Wrath", "Fire Blast"],
-          "tips": ["Stop stacking Arcane Blast before it drains your Mana.", "Use Arcane Missiles when Missile Barrage makes it free.", "Evocation refills your Mana on long fights."],
+          "builds": ["arcane"],
+          "trees": ["arcane"],
+          "rows": [
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Fireball", "level": 1, "until": 4},
+                {"name": "Frostbolt", "level": 4, "untilTalent": "arcane-blast"},
+                {"name": "Arcane Blast", "talent": "arcane-blast"}
+              ]
+            },
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Fireball", "level": 1, "until": 4},
+                {"name": "Frostbolt", "level": 4, "untilTalent": "arcane-blast"},
+                {"name": "Arcane Blast", "talent": "arcane-blast"},
+                {"name": "Arcane Missiles", "level": 8},
+                {"name": "Arcane Wrath", "talent": "arcane-wrath"},
+                {"name": "Fire Blast", "level": 6},
+                {"name": "Wand to finish", "level": 5}
+              ]
+            },
+            {
+              "label": "Two or more enemies",
+              "steps": [
+                {"name": "Arcane Explosion", "level": 14},
+                {"name": "Frost Nova", "level": 10}
+              ]
+            },
+            {
+              "label": "Burst",
+              "steps": [
+                {"name": "Presence of Mind", "talent": "presence-of-mind"},
+                {"name": "Arcane Power", "talent": "arcane-power"}
+              ]
+            }
+          ],
+          "tips": [
+            {"from": 1, "to": 19, "text": "Level with Frostbolt until you get Arcane Blast."},
+            {"from": 20, "to": 60, "text": "Stop stacking Arcane Blast before it drains your Mana."},
+            {"from": 20, "to": 60, "text": "Use Evocation to refill your Mana."}
+          ],
           "stats": "Spell Power → Intellect → Spell Hit → Critical strike"
         }
       ],
@@ -755,22 +1193,139 @@ window.WOW_DATA = {
         {
           "name": "Retribution",
           "role": "Melee damage",
-          "steps": ["Seal of Command", "Judgement", "Holy Strike", "Consecration", "Hammer of Wrath"],
-          "tips": ["Use Seal of Righteousness until Seal of Command at 20.", "Judge right away, then put your Seal back up.", "Hammer of Justice buys time for a heal."],
+          "builds": ["retribution"],
+          "trees": ["retribution"],
+          "rows": [
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Blessing of Might", "level": 4},
+                {"name": "Seal of Righteousness", "level": 1, "untilTalent": "seal-of-command"},
+                {"name": "Seal of Command", "talent": "seal-of-command"},
+                {"name": "Judgement", "level": 4}
+              ]
+            },
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Auto attack", "level": 1},
+                {"name": "Holy Strike", "level": 6},
+                {"name": "Judgement", "level": 4, "note": "then renew your Seal"},
+                {"name": "Exorcism", "level": 20, "note": "undead and demons"},
+                {"name": "Hammer of Wrath", "level": 44, "note": "to finish"}
+              ]
+            },
+            {"label": "Two or more enemies", "steps": [{"name": "Consecration", "level": 20}]},
+            {
+              "label": "In trouble",
+              "steps": [
+                {"name": "Hammer of Justice", "level": 8, "note": "then heal"},
+                {"name": "Divine Protection", "level": 6, "until": 34},
+                {"name": "Divine Shield", "level": 34},
+                {"name": "Lay on Hands", "level": 10}
+              ]
+            }
+          ],
+          "tips": [
+            {"from": 1, "to": 3, "text": "Put up your Seal and swing."},
+            {"from": 4, "to": 60, "text": "Judge right away, then put your Seal back up."},
+            {"from": 8, "to": 60, "text": "Hammer of Justice buys time for a heal."}
+          ],
           "stats": "Strength → Hit → Critical strike → Intellect"
         },
         {
           "name": "Protection",
           "role": "Tank",
-          "steps": ["Righteous Fury", "Seal of Righteousness", "Judgement", "Holy Shield", "Consecration", "Holy Strike"],
-          "tips": ["Keep Righteous Fury on whenever you tank.", "Consecration and Holy Shield hold groups best.", "Stun casters with Hammer of Justice."],
+          "builds": ["protection"],
+          "trees": ["protection"],
+          "rows": [
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Righteous Fury", "level": 10},
+                {"name": "Seal of Righteousness", "level": 1},
+                {"name": "Judgement", "level": 4}
+              ]
+            },
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Auto attack", "level": 1},
+                {"name": "Holy Shield", "talent": "holy-shield"},
+                {"name": "Holy Strike", "level": 6},
+                {"name": "Judgement", "level": 4, "note": "then renew your Seal"},
+                {"name": "Swift Judgement", "talent": "swift-judgement"}
+              ]
+            },
+            {
+              "label": "Two or more enemies",
+              "steps": [
+                {"name": "Consecration", "level": 20},
+                {"name": "Holy Shield", "talent": "holy-shield"},
+                {"name": "Holy Wrath", "level": 50, "note": "undead and demons"}
+              ]
+            },
+            {
+              "label": "In trouble",
+              "steps": [
+                {"name": "Templar's Bulwark", "talent": "templars-bulwark"},
+                {"name": "Hammer of Justice", "level": 8},
+                {"name": "Lay on Hands", "level": 10}
+              ]
+            }
+          ],
+          "tips": [
+            {"from": 1, "to": 9, "text": "You have no threat ability yet, so play it like Retribution."},
+            {"from": 10, "to": 60, "text": "Keep Righteous Fury on whenever you tank."},
+            {"from": 8, "to": 60, "text": "Stun casters with Hammer of Justice."}
+          ],
           "stats": "Stamina & Armor → Defense → Block → Strength"
         },
         {
           "name": "Holy",
           "role": "Healer",
-          "steps": ["Oath of Light", "Light's Vigil", "Holy Shock", "Holy Light", "Flash of Light"],
-          "tips": ["Put Oath of Light on the tank.", "Use Flash of Light for small top-ups to save Mana.", "Pair Divine Favor with a big Holy Light in an emergency."],
+          "builds": ["holy"],
+          "trees": ["holy"],
+          "rows": [
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Oath of Light", "talent": "oath-of-light", "note": "on the tank"},
+                {"name": "Light's Vigil", "talent": "lights-vigil"},
+                {"name": "Blessing of Wisdom", "level": 14}
+              ]
+            },
+            {
+              "label": "Heal",
+              "steps": [
+                {"name": "Holy Shock", "talent": "holy-shock"},
+                {"name": "Flash of Light", "level": 20, "note": "small hits"},
+                {"name": "Holy Light", "level": 1, "note": "big hits"}
+              ]
+            },
+            {
+              "label": "Emergency",
+              "steps": [
+                {"name": "Divine Favor", "talent": "divine-favor"},
+                {"name": "Lay on Hands", "level": 10},
+                {"name": "Blessing of Protection", "level": 10}
+              ]
+            },
+            {
+              "label": "Solo",
+              "steps": [
+                {"name": "Seal of Righteousness", "level": 1},
+                {"name": "Judgement", "level": 4},
+                {"name": "Holy Strike", "level": 6},
+                {"name": "Exorcism", "level": 20, "note": "undead and demons"}
+              ]
+            }
+          ],
+          "tips": [
+            {"from": 1, "to": 19, "text": "Holy Light is your only heal, so start it early."},
+            {"from": 20, "to": 60, "text": "Use Flash of Light for small top-ups to save Mana."},
+            {"from": 20, "to": 60, "text": "Pair Divine Favor with a big Holy Light in an emergency."}
+          ],
           "stats": "Healing Power → Intellect → Critical strike → Mana regeneration"
         }
       ],
@@ -947,22 +1502,146 @@ window.WOW_DATA = {
         {
           "name": "Shadow",
           "role": "Ranged damage",
-          "steps": ["Vampiric Embrace", "Shadow Word: Pain", "Devouring Plague", "Mind Blast", "Mind Flay"],
-          "tips": ["Shield yourself before the pull so you keep casting.", "Finish enemies with a wand to save Mana and keep Spirit Tap going.", "Use Shadow Word: Death on nearly dead targets."],
+          "builds": ["shadow"],
+          "trees": ["shadow"],
+          "rows": [
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Shadowform", "talent": "shadowform"},
+                {"name": "Power Word: Shield", "level": 6},
+                {"name": "Smite", "level": 1, "until": 10},
+                {"name": "Mind Blast", "level": 10}
+              ]
+            },
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Vampiric Embrace", "talent": "vampiric-embrace"},
+                {"name": "Shadow Word: Pain", "level": 4},
+                {"name": "Devouring Plague", "level": 20},
+                {"name": "Mind Blast", "level": 10},
+                {"name": "Mind Flay", "talent": "mind-flay"},
+                {"name": "Smite", "level": 1, "untilTalent": "mind-flay"},
+                {"name": "Wand to finish", "level": 5}
+              ]
+            },
+            {"label": "Finish", "steps": [{"name": "Shadow Word: Death", "level": 32}]},
+            {
+              "label": "In trouble",
+              "steps": [
+                {"name": "Psychic Scream", "level": 14},
+                {"name": "Silence", "talent": "silence"},
+                {"name": "Fade", "level": 8}
+              ]
+            }
+          ],
+          "tips": [
+            {"from": 1, "to": 3, "text": "Smite from full range, then hit with your weapon."},
+            {"from": 6, "to": 60, "text": "Shield yourself before the pull so you keep casting."},
+            {
+              "from": 5,
+              "to": 60,
+              "text": "Let Shadow Word: Pain tick while you finish with a wand. It saves a lot of Mana."
+            }
+          ],
           "stats": "Spell Power → Spell Hit → Spirit → Intellect"
         },
         {
           "name": "Discipline",
           "role": "Healer",
-          "steps": ["Power Word: Shield", "Penance", "Prayer of Mending", "Flash Heal", "Greater Heal"],
-          "tips": ["Renewed Hope boosts heals on targets you have shielded.", "Solo, open with Holy Fire, then Smite and Penance.", "Use Inner Focus with your most expensive heal."],
+          "builds": ["discipline"],
+          "trees": ["discipline"],
+          "rows": [
+            {
+              "label": "Heal",
+              "steps": [
+                {"name": "Power Word: Shield", "level": 6},
+                {"name": "Penance", "talent": "penance"},
+                {"name": "Lesser Heal", "level": 1, "until": 16},
+                {"name": "Heal", "level": 16, "until": 20},
+                {"name": "Flash Heal", "level": 20},
+                {"name": "Greater Heal", "level": 40}
+              ]
+            },
+            {
+              "label": "Emergency",
+              "steps": [
+                {"name": "Inner Focus", "talent": "inner-focus"},
+                {"name": "Power Infusion", "talent": "power-infusion"}
+              ]
+            },
+            {
+              "label": "Group",
+              "steps": [
+                {"name": "Prayer of Healing", "level": 30},
+                {"name": "Holy Nova", "talent": "holy-nova"}
+              ]
+            },
+            {
+              "label": "Solo",
+              "steps": [
+                {"name": "Holy Fire", "level": 20},
+                {"name": "Shadow Word: Pain", "level": 4},
+                {"name": "Smite", "level": 1},
+                {"name": "Penance", "talent": "penance"},
+                {"name": "Wand to finish", "level": 5}
+              ]
+            }
+          ],
+          "tips": [
+            {
+              "from": 6,
+              "to": 60,
+              "text": "Shield first: Renewed Hope boosts heals on targets you have shielded."
+            },
+            {"from": 20, "to": 60, "text": "Use Inner Focus with your most expensive heal."}
+          ],
           "stats": "Healing Power → Intellect → Spirit → Critical strike"
         },
         {
           "name": "Holy",
           "role": "Healer",
-          "steps": ["Prayer of Mending", "Renew", "Flash Heal", "Greater Heal", "Prayer of Healing"],
-          "tips": ["Switch between different heals to get Mana back from Litany of Light.", "Use Renew and Prayer of Mending while you move.", "Solo, use Holy Fire and Smite."],
+          "builds": ["holy"],
+          "trees": ["holy"],
+          "rows": [
+            {
+              "label": "Heal",
+              "steps": [
+                {"name": "Prayer of Mending", "talent": "prayer-of-mending"},
+                {"name": "Renew", "level": 8},
+                {"name": "Lesser Heal", "level": 1, "until": 16},
+                {"name": "Heal", "level": 16, "until": 20},
+                {"name": "Flash Heal", "level": 20},
+                {"name": "Greater Heal", "level": 40}
+              ]
+            },
+            {
+              "label": "Group",
+              "steps": [
+                {"name": "Holy Nova", "talent": "holy-nova"},
+                {"name": "Prayer of Healing", "level": 30}
+              ]
+            },
+            {
+              "label": "Solo",
+              "steps": [
+                {"name": "Holy Fire", "level": 20},
+                {"name": "Shadow Word: Pain", "level": 4},
+                {"name": "Smite", "level": 1},
+                {"name": "Wand to finish", "level": 5}
+              ]
+            }
+          ],
+          "tips": [
+            {"from": 1, "to": 7, "text": "Lesser Heal is slow to help, so start it early."},
+            {"from": 8, "to": 60, "text": "Use Renew while you move."},
+            {
+              "from": 40,
+              "to": 60,
+              "text": "Switch between different heals to get Mana back from Litany of Light."
+            }
+          ],
           "stats": "Healing Power → Spirit → Intellect → Critical strike"
         }
       ],
@@ -1139,22 +1818,130 @@ window.WOW_DATA = {
         {
           "name": "Combat",
           "role": "Melee damage",
-          "steps": ["Sinister Strike", "Slice and Dice", "Shank", "Eviscerate"],
-          "tips": ["Keep Slice and Dice up, then spend the rest on Eviscerate.", "Blade Flurry shines against two enemies.", "Riposte after a parry disarms the target."],
+          "builds": ["combat"],
+          "trees": ["combat"],
+          "rows": [
+            {"label": "Start", "steps": [{"name": "Stealth", "level": 1}, {"name": "Cheap Shot", "level": 26}]},
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Sinister Strike", "level": 1, "note": "build points"},
+                {"name": "Riposte", "talent": "riposte", "note": "after a parry"},
+                {"name": "Slice and Dice", "level": 10, "note": "keep up"},
+                {"name": "Shank", "level": 24},
+                {"name": "Eviscerate", "level": 1}
+              ]
+            },
+            {
+              "label": "Burst",
+              "steps": [
+                {"name": "Blade Flurry", "talent": "blade-flurry", "note": "two enemies"},
+                {"name": "Adrenaline Rush", "talent": "adrenaline-rush"}
+              ]
+            },
+            {
+              "label": "In trouble",
+              "steps": [
+                {"name": "Evasion", "level": 8},
+                {"name": "Gouge", "level": 6},
+                {"name": "Vanish", "level": 22}
+              ]
+            }
+          ],
+          "tips": [
+            {"from": 1, "to": 9, "text": "Build points with Sinister Strike, then spend them on Eviscerate."},
+            {"from": 10, "to": 60, "text": "Keep Slice and Dice up, then spend the rest on Eviscerate."},
+            {"from": 12, "to": 60, "text": "Kick interrupts casters."}
+          ],
           "stats": "Hit → Agility → Strength → Critical strike"
         },
         {
           "name": "Assassination",
           "role": "Melee damage",
-          "steps": ["Mutilate", "Slice and Dice", "Shank", "Eviscerate"],
-          "tips": ["Keep poisons on both weapons: Mutilate hits poisoned targets harder.", "Use Backstab from behind until Mutilate at 40.", "Cold Blood guarantees a crit on your next Eviscerate."],
+          "builds": ["assassination"],
+          "trees": ["assassination"],
+          "rows": [
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Stealth", "level": 1},
+                {"name": "Garrote", "level": 14, "until": 18},
+                {"name": "Ambush", "level": 18, "note": "with a dagger"}
+              ]
+            },
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Sinister Strike", "level": 1, "untilTalent": "mutilate"},
+                {"name": "Backstab", "level": 4, "untilTalent": "mutilate", "note": "from behind"},
+                {"name": "Mutilate", "talent": "mutilate"},
+                {"name": "Slice and Dice", "level": 10, "note": "keep up"},
+                {"name": "Shank", "level": 24},
+                {"name": "Eviscerate", "level": 1}
+              ]
+            },
+            {
+              "label": "Burst",
+              "steps": [
+                {"name": "Cold Blood", "talent": "cold-blood", "note": "then Eviscerate"}
+              ]
+            },
+            {
+              "label": "In trouble",
+              "steps": [
+                {"name": "Evasion", "level": 8},
+                {"name": "Gouge", "level": 6},
+                {"name": "Vanish", "level": 22}
+              ]
+            }
+          ],
+          "tips": [
+            {"from": 1, "to": 9, "text": "Build points with Sinister Strike, then spend them on Eviscerate."},
+            {"from": 4, "to": 39, "text": "Use Backstab whenever you are behind the target."},
+            {"from": 20, "to": 60, "text": "Keep poisons on both weapons."}
+          ],
           "stats": "Agility → Hit → Critical strike → Attack Power"
         },
         {
           "name": "Subtlety",
           "role": "Melee damage",
-          "steps": ["Premeditation", "Ambush", "Hemorrhage", "Rupture", "Death Mark", "Eviscerate"],
-          "tips": ["Start fights from Stealth whenever you can.", "Hemorrhage makes your Rupture and Garrote hurt more.", "Preparation resets Vanish and Evasion when a pull goes wrong."],
+          "builds": ["subtlety"],
+          "trees": ["subtlety"],
+          "rows": [
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Stealth", "level": 1},
+                {"name": "Premeditation", "talent": "premeditation"},
+                {"name": "Ambush", "level": 18, "note": "with a dagger"},
+                {"name": "Cheap Shot", "level": 26, "note": "instead, without one"}
+              ]
+            },
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Sinister Strike", "level": 1, "untilTalent": "hemorrhage"},
+                {"name": "Hemorrhage", "talent": "hemorrhage"},
+                {"name": "Ghostly Strike", "talent": "ghostly-strike"},
+                {"name": "Slice and Dice", "level": 10, "untilTalent": "death-mark"},
+                {"name": "Rupture", "level": 20},
+                {"name": "Death Mark", "talent": "death-mark"},
+                {"name": "Eviscerate", "level": 1}
+              ]
+            },
+            {
+              "label": "In trouble",
+              "steps": [
+                {"name": "Evasion", "level": 8},
+                {"name": "Vanish", "level": 22},
+                {"name": "Preparation", "talent": "preparation", "note": "resets both"}
+              ]
+            }
+          ],
+          "tips": [
+            {"from": 1, "to": 60, "text": "Start fights from Stealth whenever you can."},
+            {"from": 32, "to": 60, "text": "Hemorrhage makes your Rupture and Garrote hurt more."}
+          ],
           "stats": "Agility → Critical strike → Hit → Stamina"
         }
       ],
@@ -1336,36 +2123,259 @@ window.WOW_DATA = {
         {
           "name": "Enhancement",
           "role": "Melee damage",
-          "steps": ["Strength of Earth Totem", "Stormstrike", "Lightning Bolt", "Flame Shock", "Earth Shock"],
-          "tips": ["Use Flametongue Weapon from 10 and switch to Windfury Weapon at 30.", "Cast Lightning Bolt when Maelstrom Weapon has stacked up.", "Earth Shock can interrupt casters."],
+          "builds": ["enhancement"],
+          "trees": ["enhancement"],
+          "rows": [
+            {
+              "label": "Before the fight",
+              "steps": [
+                {"name": "Rockbiter Weapon", "level": 1, "until": 10},
+                {"name": "Flametongue Weapon", "level": 10, "until": 30},
+                {"name": "Windfury Weapon", "level": 30},
+                {"name": "Lightning Shield", "level": 8}
+              ]
+            },
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Lightning Bolt", "level": 1},
+                {"name": "Strength of Earth Totem", "level": 10},
+                {"name": "Searing Totem", "level": 10, "until": 32},
+                {"name": "Windfury Totem", "level": 32}
+              ]
+            },
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Auto attack", "level": 1},
+                {"name": "Stormstrike", "talent": "stormstrike"},
+                {"name": "Flame Shock", "level": 10},
+                {"name": "Earth Shock", "level": 4},
+                {"name": "Lightning Bolt", "level": 1, "untilTalent": "maelstrom-weapon"}
+              ]
+            },
+            {
+              "label": "With 5 stacks",
+              "steps": [
+                {"name": "Maelstrom Weapon", "talent": "maelstrom-weapon", "note": "then Lightning Bolt"}
+              ]
+            },
+            {"label": "Burst", "steps": [{"name": "Rage of the Farseer", "talent": "rage-of-the-farseer"}]}
+          ],
+          "tips": [
+            {"from": 1, "to": 3, "text": "Lightning Bolt as they run in, then swing."},
+            {"from": 4, "to": 60, "text": "Earth Shock can interrupt casters, so save it for them."},
+            {"from": 10, "to": 29, "text": "Use Flametongue Weapon until you learn Windfury Weapon at 30."}
+          ],
           "stats": "Strength → Hit → Agility → Intellect"
         },
         {
           "name": "Elemental",
           "role": "Ranged damage",
-          "steps": ["Searing Totem", "Flame Shock", "Chain Lightning", "Lightning Bolt", "Fire Nova"],
-          "tips": ["Pull with Lightning Bolt from full range.", "Slow runners with Frost Shock or Earthbind Totem.", "Lightning Mastery at 40 is your burst."],
+          "builds": ["elemental"],
+          "trees": ["elemental"],
+          "rows": [
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Searing Totem", "level": 10},
+                {"name": "Lightning Bolt", "level": 1, "note": "from full range"}
+              ]
+            },
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Flame Shock", "level": 10},
+                {"name": "Chain Lightning", "level": 32},
+                {"name": "Lightning Bolt", "level": 1},
+                {"name": "Earth Shock", "level": 4, "until": 10}
+              ]
+            },
+            {
+              "label": "Two or more enemies",
+              "steps": [
+                {"name": "Chain Lightning", "level": 32},
+                {"name": "Fire Nova", "level": 12},
+                {"name": "Magma Totem", "level": 26}
+              ]
+            },
+            {"label": "Burst", "steps": [{"name": "Lightning Mastery", "talent": "lightning-mastery"}]},
+            {
+              "label": "In trouble",
+              "steps": [
+                {"name": "Frost Shock", "level": 20},
+                {"name": "Earthbind Totem", "level": 6},
+                {"name": "Healing Wave", "level": 1, "until": 20},
+                {"name": "Lesser Healing Wave", "level": 20}
+              ]
+            }
+          ],
+          "tips": [
+            {
+              "from": 1,
+              "to": 9,
+              "text": "Pull with Lightning Bolt from full range, then finish with your weapon."
+            },
+            {"from": 20, "to": 60, "text": "Slow runners with Frost Shock."}
+          ],
           "stats": "Spell Power → Spell Hit → Critical strike → Intellect"
         },
         {
           "name": "Restoration",
           "role": "Healer",
-          "steps": ["Water Shield", "Riptide", "Healing Wave", "Chain Heal", "Lesser Healing Wave"],
-          "tips": ["Use Chain Heal on a target with Riptide when several people are hurt.", "Nature's Swiftness plus Healing Wave is your emergency heal.", "Drop Mana Tide Totem before your group runs dry."],
+          "builds": ["restoration"],
+          "trees": ["restoration"],
+          "rows": [
+            {
+              "label": "Before the fight",
+              "steps": [
+                {"name": "Lightning Shield", "level": 8, "untilTalent": "water-shield"},
+                {"name": "Water Shield", "talent": "water-shield"},
+                {"name": "Mana Spring Totem", "level": 26},
+                {"name": "Healing Stream Totem", "level": 20, "until": 26}
+              ]
+            },
+            {
+              "label": "Heal",
+              "steps": [
+                {"name": "Riptide", "talent": "riptide"},
+                {"name": "Healing Wave", "level": 1},
+                {"name": "Chain Heal", "level": 40, "note": "several hurt"},
+                {"name": "Lesser Healing Wave", "level": 20, "note": "quick"}
+              ]
+            },
+            {
+              "label": "Emergency",
+              "steps": [
+                {"name": "Nature's Swiftness", "talent": "natures-swiftness", "note": "then Healing Wave"},
+                {"name": "Mana Tide Totem", "talent": "mana-tide-totem", "note": "low Mana"}
+              ]
+            },
+            {
+              "label": "Solo",
+              "steps": [
+                {"name": "Lightning Bolt", "level": 1},
+                {"name": "Flame Shock", "level": 10},
+                {"name": "Earth Shock", "level": 4}
+              ]
+            }
+          ],
+          "tips": [
+            {"from": 1, "to": 19, "text": "Healing Wave is slow, so start it early."},
+            {"from": 20, "to": 60, "text": "Use Lesser Healing Wave when someone needs it now."},
+            {"from": 40, "to": 60, "text": "Chain Heal works best on a target with Riptide."}
+          ],
           "stats": "Healing Power → Mana regeneration → Intellect → Critical strike"
         },
         {
           "name": "Spellhance",
           "role": "Melee and spell damage",
-          "steps": ["Strength of Earth Totem", "Flame Shock", "Stormstrike", "Earth Shock", "Lightning Bolt", "Fire Nova"],
-          "tips": ["Use a staff with Flametongue Weapon.", "Cast Lightning Bolt only right after a swing, so it never delays the next one.", "With two or more enemies, use Fire Nova; with three, add Chain Lightning.", "Works best in a melee group. Alone, you play like Enhancement until about level 40."],
+          "builds": ["spellhance"],
+          "trees": ["elemental", "enhancement"],
+          "rows": [
+            {
+              "label": "Before the fight",
+              "steps": [
+                {"name": "Rockbiter Weapon", "level": 1, "until": 10},
+                {"name": "Flametongue Weapon", "level": 10},
+                {"name": "Lightning Shield", "level": 8}
+              ]
+            },
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Lightning Bolt", "level": 1},
+                {"name": "Strength of Earth Totem", "level": 10},
+                {"name": "Searing Totem", "level": 10}
+              ]
+            },
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Auto attack", "level": 1},
+                {"name": "Flame Shock", "level": 10},
+                {"name": "Stormstrike", "talent": "stormstrike"},
+                {"name": "Earth Shock", "level": 4},
+                {"name": "Lightning Bolt", "level": 1, "note": "right after a swing"}
+              ]
+            },
+            {
+              "label": "Two or more enemies",
+              "steps": [
+                {"name": "Fire Nova", "level": 12},
+                {"name": "Chain Lightning", "level": 32, "note": "three or more"}
+              ]
+            }
+          ],
+          "tips": [
+            {
+              "from": 1,
+              "to": 39,
+              "text": "You play like Enhancement for now. The spell side comes together around level 40."
+            },
+            {"from": 20, "to": 60, "text": "Use a staff with Flametongue Weapon."},
+            {"from": 40, "to": 60, "text": "Works best in a melee group."}
+          ],
           "stats": "Spell Hit → Spell Power → Intellect & Critical strike → Haste"
         },
         {
           "name": "Tank",
           "role": "Dungeon tank",
-          "steps": ["Rockbiter Weapon", "Lightning Shield", "Lightning Bolt", "Stormstrike", "Earth Shock", "Fire Nova"],
-          "tips": ["Carry a shield and keep Rockbiter Weapon on: Spirit Weapons only raises your threat while it is active.", "Drop your Fire Totem in the middle of the pack, then use Fire Nova to hold it.", "You have no taunt. Use Earth Shock on anything that runs for your healer.", "Good for dungeons, but not as the main tank in raids."],
+          "builds": ["tank"],
+          "trees": ["enhancement"],
+          "rows": [
+            {
+              "label": "Before the fight",
+              "steps": [
+                {"name": "Rockbiter Weapon", "level": 1},
+                {"name": "Lightning Shield", "level": 8},
+                {"name": "Shield equipped", "level": 1}
+              ]
+            },
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Lightning Bolt", "level": 1},
+                {"name": "Stoneskin Totem", "level": 4, "until": 10},
+                {"name": "Strength of Earth Totem", "level": 10},
+                {"name": "Searing Totem", "level": 10, "until": 26},
+                {"name": "Magma Totem", "level": 26}
+              ]
+            },
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Auto attack", "level": 1},
+                {"name": "Stormstrike", "talent": "stormstrike"},
+                {"name": "Earth Shock", "level": 4},
+                {"name": "Flame Shock", "level": 10}
+              ]
+            },
+            {
+              "label": "Two or more enemies",
+              "steps": [
+                {"name": "Fire Nova", "level": 12},
+                {"name": "Chain Lightning", "level": 32}
+              ]
+            },
+            {
+              "label": "In trouble",
+              "steps": [
+                {"name": "Stoneclaw Totem", "level": 8},
+                {"name": "Healing Wave", "level": 1, "until": 20},
+                {"name": "Lesser Healing Wave", "level": 20}
+              ]
+            }
+          ],
+          "tips": [
+            {"from": 1, "to": 60, "text": "Keep Rockbiter Weapon on."},
+            {
+              "from": 4,
+              "to": 60,
+              "text": "You have no taunt. Use Earth Shock on anything that runs for your healer."
+            },
+            {"from": 15, "to": 60, "text": "Good for dungeons, but not as the main tank in raids."}
+          ],
           "stats": "Stamina & Armor → Agility → Defense & Dodge → Hit → Strength"
         }
       ],
@@ -1562,22 +2572,132 @@ window.WOW_DATA = {
         {
           "name": "Affliction",
           "role": "Ranged damage",
-          "steps": ["Corruption", "Bane of Agony", "Siphon Life", "Wrack", "Shadow Bolt"],
-          "tips": ["Let your damage effects tick while you use Drain Life to heal.", "Use Life Tap for Mana when your health is high.", "Finish with Drain Soul to collect a Soul Shard."],
+          "builds": ["affliction"],
+          "trees": ["affliction"],
+          "rows": [
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Send your demon", "level": 1},
+                {"name": "Shadow Bolt", "level": 1, "until": 4},
+                {"name": "Corruption", "level": 4}
+              ]
+            },
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Bane of Agony", "level": 8},
+                {"name": "Immolate", "level": 1, "untilTalent": "siphon-life"},
+                {"name": "Siphon Life", "talent": "siphon-life"},
+                {"name": "Wrack", "talent": "wrack"},
+                {"name": "Drain Life", "level": 14},
+                {"name": "Shadow Bolt", "level": 1},
+                {"name": "Wand to finish", "level": 5}
+              ]
+            },
+            {"label": "Finish", "steps": [{"name": "Drain Soul", "level": 10, "note": "for a Soul Shard"}]},
+            {
+              "label": "In trouble",
+              "steps": [
+                {"name": "Fear", "level": 8},
+                {"name": "Death Coil", "level": 42},
+                {"name": "Howl of Terror", "level": 40}
+              ]
+            }
+          ],
+          "tips": [
+            {"from": 1, "to": 3, "text": "Immolate, then Shadow Bolt from full range."},
+            {"from": 6, "to": 60, "text": "Use Life Tap for Mana when your health is high."},
+            {"from": 14, "to": 60, "text": "Let your damage effects tick while Drain Life heals you."}
+          ],
           "stats": "Spell Power → Spell Hit → Stamina → Intellect"
         },
         {
           "name": "Demonology",
           "role": "Ranged damage",
-          "steps": ["Corruption", "Bane of Agony", "Immolate", "Shadow Bolt"],
-          "tips": ["Let the Voidwalker hold the enemy before you cast hard.", "From 40, Demonic Pact keeps your sacrifice bonus with a different demon out.", "Keep the demon alive with Health Funnel."],
+          "builds": ["demonology"],
+          "trees": ["demonology"],
+          "rows": [
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Send your demon", "level": 1},
+                {"name": "Corruption", "level": 4}
+              ]
+            },
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Bane of Agony", "level": 8},
+                {"name": "Immolate", "level": 1},
+                {"name": "Shadow Bolt", "level": 1},
+                {"name": "Wand to finish", "level": 5}
+              ]
+            },
+            {
+              "label": "Two or more enemies",
+              "steps": [
+                {"name": "Rain of Fire", "level": 20},
+                {"name": "Hellfire", "level": 30}
+              ]
+            },
+            {
+              "label": "Look after your demon",
+              "steps": [
+                {"name": "Health Funnel", "level": 12},
+                {"name": "Soul Link", "talent": "soul-link"},
+                {"name": "Fel Domination", "talent": "fel-domination", "note": "if it dies"}
+              ]
+            }
+          ],
+          "tips": [
+            {"from": 1, "to": 9, "text": "Your Imp cannot hold enemies, so start from full range."},
+            {"from": 10, "to": 60, "text": "Let the Voidwalker hold the enemy before you cast hard."},
+            {
+              "from": 40,
+              "to": 60,
+              "text": "Demonic Pact keeps your sacrifice bonus with a different demon out."
+            }
+          ],
           "stats": "Spell Power → Stamina → Spell Hit → Intellect"
         },
         {
           "name": "Destruction",
           "role": "Ranged damage",
-          "steps": ["Immolate", "Conflagrate", "Incinerate", "Shadow Bolt", "Shadowburn"],
-          "tips": ["Use Conflagrate after Immolate is up: it uses the Immolate.", "Shadowburn finishes enemies and can return its Soul Shard.", "Use Bane of Havoc when fighting two enemies."],
+          "builds": ["destruction"],
+          "trees": ["destruction"],
+          "rows": [
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Send your demon", "level": 1},
+                {"name": "Immolate", "level": 1}
+              ]
+            },
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Corruption", "level": 4, "untilTalent": "conflagrate"},
+                {"name": "Conflagrate", "talent": "conflagrate", "note": "uses up Immolate"},
+                {"name": "Incinerate", "talent": "incinerate"},
+                {"name": "Shadow Bolt", "level": 1},
+                {"name": "Wand to finish", "level": 5}
+              ]
+            },
+            {"label": "Finish", "steps": [{"name": "Shadowburn", "talent": "shadowburn"}]},
+            {
+              "label": "Two or more enemies",
+              "steps": [
+                {"name": "Bane of Havoc", "talent": "bane-of-havoc"},
+                {"name": "Rain of Fire", "level": 20}
+              ]
+            }
+          ],
+          "tips": [
+            {"from": 1, "to": 60, "text": "Immolate goes on first."},
+            {"from": 6, "to": 60, "text": "Use Life Tap for Mana when your health is high."},
+            {"from": 20, "to": 60, "text": "Shadowburn can return its Soul Shard if the enemy dies."}
+          ],
           "stats": "Spell Power → Spell Hit → Critical strike → Intellect"
         }
       ],
@@ -1757,22 +2877,137 @@ window.WOW_DATA = {
         {
           "name": "Arms",
           "role": "Melee damage",
-          "steps": ["Charge", "Rend", "Mortal Strike", "Overpower", "Slam", "Execute"],
-          "tips": ["Keep Rend up: Bloodthrill lets your swings enable Overpower while it lasts.", "Use Execute once the target drops to 20% health.", "Dump extra Rage into Heroic Strike, or Cleave on two or more enemies."],
+          "builds": ["arms"],
+          "trees": ["arms"],
+          "rows": [
+            {"label": "Start", "steps": [{"name": "Battle Shout", "level": 1}, {"name": "Charge", "level": 4}]},
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Auto attack", "level": 1},
+                {"name": "Rend", "level": 4},
+                {"name": "Mortal Strike", "talent": "mortal-strike"},
+                {"name": "Overpower", "level": 12},
+                {"name": "Spearing Strike", "talent": "spearing-strike"},
+                {"name": "Slam", "level": 20},
+                {"name": "Heroic Strike", "level": 1, "note": "extra Rage"}
+              ]
+            },
+            {"label": "Finish", "steps": [{"name": "Execute", "level": 24, "note": "under 20% health"}]},
+            {
+              "label": "Two or more enemies",
+              "steps": [
+                {"name": "Thunder Clap", "level": 6},
+                {"name": "Sweeping Strikes", "talent": "sweeping-strikes"},
+                {"name": "Cleave", "level": 20},
+                {"name": "Demoralizing Shout", "level": 14}
+              ]
+            }
+          ],
+          "tips": [
+            {"from": 1, "to": 3, "text": "Save Rage for Heroic Strike."},
+            {"from": 4, "to": 60, "text": "Start every fight with Charge for free Rage."},
+            {"from": 20, "to": 60, "text": "Use Victory Rush after a kill if you have it ready."}
+          ],
           "stats": "Strength → Hit → Critical strike → Stamina"
         },
         {
           "name": "Fury",
           "role": "Melee damage",
-          "steps": ["Charge", "Battle Shout", "Bloodthirst", "Whirlwind", "Execute", "Heroic Strike"],
-          "tips": ["Before Bloodthirst at 40, spend Rage on Heroic Strike and Slam.", "Whirlwind needs Berserker Stance, which you get at 30.", "Save Death Wish and Recklessness for hard fights."],
+          "builds": ["fury"],
+          "trees": ["fury"],
+          "rows": [
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Battle Shout", "level": 1},
+                {"name": "Charge", "level": 4},
+                {"name": "Bloodrage", "level": 10}
+              ]
+            },
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Auto attack", "level": 1},
+                {"name": "Rend", "level": 4, "untilTalent": "bloodthirst"},
+                {"name": "Bloodthirst", "talent": "bloodthirst"},
+                {"name": "Whirlwind", "level": 36, "note": "Berserker Stance"},
+                {"name": "Slam", "level": 20, "untilTalent": "bloodthirst"},
+                {"name": "Heroic Strike", "level": 1, "note": "extra Rage"}
+              ]
+            },
+            {"label": "Finish", "steps": [{"name": "Execute", "level": 24, "note": "under 20% health"}]},
+            {
+              "label": "Two or more enemies",
+              "steps": [
+                {"name": "Cleave", "level": 20},
+                {"name": "Whirlwind", "level": 36}
+              ]
+            },
+            {
+              "label": "Burst",
+              "steps": [
+                {"name": "Death Wish", "talent": "death-wish"},
+                {"name": "Reckless Swings", "talent": "reckless-swings"},
+                {"name": "Recklessness", "level": 50}
+              ]
+            }
+          ],
+          "tips": [
+            {"from": 1, "to": 3, "text": "Save Rage for Heroic Strike."},
+            {"from": 4, "to": 60, "text": "Start every fight with Charge for free Rage."},
+            {"from": 30, "to": 60, "text": "Whirlwind needs Berserker Stance."}
+          ],
           "stats": "Hit → Strength → Critical strike → Agility"
         },
         {
           "name": "Protection",
           "role": "Tank",
-          "steps": ["Charge", "Thunder Clap", "Shield Slam", "Revenge", "Sunder Armor", "Heroic Strike"],
-          "tips": ["Fight in Defensive Stance and use Shield Block to enable Revenge.", "Use Thunder Clap and Demoralizing Shout on groups.", "Taunt anything that turns on your group."],
+          "builds": ["protection"],
+          "trees": ["protection"],
+          "rows": [
+            {
+              "label": "Start",
+              "steps": [
+                {"name": "Battle Shout", "level": 1},
+                {"name": "Charge", "level": 4},
+                {"name": "Defensive Stance", "level": 10},
+                {"name": "Bloodrage", "level": 10}
+              ]
+            },
+            {
+              "label": "Fight",
+              "steps": [
+                {"name": "Auto attack", "level": 1},
+                {"name": "Shield Slam", "talent": "shield-slam"},
+                {"name": "Shield Block", "level": 16},
+                {"name": "Revenge", "level": 14, "note": "after a block"},
+                {"name": "Sunder Armor", "level": 10},
+                {"name": "Heroic Strike", "level": 1, "note": "extra Rage"}
+              ]
+            },
+            {
+              "label": "Two or more enemies",
+              "steps": [
+                {"name": "Thunder Clap", "level": 6},
+                {"name": "Demoralizing Shout", "level": 14},
+                {"name": "Cleave", "level": 20}
+              ]
+            },
+            {
+              "label": "In trouble",
+              "steps": [
+                {"name": "Concussion Blow", "talent": "concussion-blow"},
+                {"name": "Last Stand", "talent": "last-stand"},
+                {"name": "Shield Wall", "level": 28}
+              ]
+            }
+          ],
+          "tips": [
+            {"from": 1, "to": 9, "text": "You have no Defensive Stance yet, so play it like Arms."},
+            {"from": 10, "to": 60, "text": "Taunt anything that turns on your group."},
+            {"from": 16, "to": 60, "text": "Shield Block sets up Revenge."}
+          ],
           "stats": "Stamina & Armor → Defense → Block → Strength"
         }
       ],

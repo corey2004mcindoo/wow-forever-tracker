@@ -708,3 +708,65 @@ test('the macros page follows the character and copies text', async () => {
   assert.equal(await page.innerText('#macros-title'), 'Warrior Macros');
   assert.equal(await page.locator('#general-macros-list li').count(), 4);
 });
+
+const rotation = async (i = 0) => {
+  const card = page.locator('#rotations-list > div').nth(i);
+  return { text: await card.innerText(), steps: (await card.locator('ol li:not([aria-hidden])').allInnerTexts()).map((s) => s.trim()) };
+};
+
+test('every rotation only shows abilities known at that level', async () => {
+  const { classes } = await data();
+  for (const [id, cls] of Object.entries(classes)) {
+    const talents = cls.trees.flatMap((t) => t.talents);
+    for (const spec of cls.rotations) {
+      spec.builds.forEach((b) => assert.ok(cls.builds.some((x) => x.id === b), `${id}: ${b}`));
+      spec.trees.forEach((t) => assert.ok(cls.trees.some((x) => x.id === t), `${id}: ${t}`));
+      for (const step of spec.rows.flatMap((r) => r.steps)) {
+        assert.ok(step.talent ? talents.some((t) => t.id === step.talent) : step.level >= 1 && step.level <= 60, `${id} ${spec.name}: ${step.name}`);
+        if (step.untilTalent) assert.ok(talents.some((t) => t.id === step.untilTalent));
+        if (step.level && step.until) assert.ok(step.until > step.level, `${id} ${spec.name}: ${step.name} never shows`);
+      }
+    }
+    cls.builds.forEach((b) => assert.ok(cls.rotations.some((r) => r.builds.includes(b.id)), `${id}: no rotation for ${b.id}`));
+  }
+});
+
+test('every spec has something to do at every level', async () => {
+  const { classes, races } = await data();
+  for (const cls of Object.keys(classes)) {
+    await load({ class: cls, race: Object.keys(races).find((r) => races[r].classes.includes(cls)), level: 1 });
+    await page.click('#tab-rotations');
+    for (const level of [1, 2, 5, 9, 10, 15, 19, 20, 25, 30, 38, 40, 45, 50, 60]) {
+      await setLevel(level);
+      const counts = await page.locator('#rotations-list > div').evaluateAll((cards) => cards.map((c) => [c.querySelector('h3').textContent, c.querySelectorAll('ol li:not([aria-hidden])').length, c.querySelectorAll('ul li').length]));
+      assert.equal(counts.length, classes[cls].rotations.length);
+      counts.forEach(([name, steps]) => assert.ok(steps >= (level < 10 ? 1 : 3), `${cls} ${name} at ${level}: ${steps}`));
+    }
+  }
+});
+
+test('the rotation follows level, build and talents', async () => {
+  await load({ level: 9 });
+  await page.click('#tab-rotations');
+  let mine = await rotation();
+  assert.match(mine.text, /Cat Form \(Feral DPS\)[\s\S]*Your spec/);
+  assert.ok(mine.steps.includes('Wrath') && !mine.steps.includes('Maul'));
+  assert.match(mine.text, /Coming up:[^\n]*level 10: [^\n]*Bear Form/);
+  await setLevel(15);
+  mine = await rotation();
+  assert.ok(mine.steps.includes('Maul') && !mine.steps.includes('Rake'));
+  await setLevel(24);
+  mine = await rotation();
+  assert.ok(mine.steps.includes('Rake') && !mine.steps.includes('Wrath'));
+  assert.match(await page.innerText('#rotations-note'), /assume the recommended build/);
+
+  await load({ class: 'warrior', race: 'orc', level: 40, build: 'fury' });
+  await page.click('#tab-rotations');
+  assert.ok((await rotation()).steps.includes('Bloodthirst'), 'assumes the build when no talents are added');
+  // Own talents decide once there are any
+  await load({ class: 'warrior', race: 'orc', level: 40, build: 'arms', talents: { cruelty: 5 } });
+  await page.click('#tab-rotations');
+  mine = await rotation();
+  assert.match(mine.text, /^Fury/);
+  assert.ok(!mine.steps.includes('Bloodthirst'));
+});

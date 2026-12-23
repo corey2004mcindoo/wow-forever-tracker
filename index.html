@@ -471,7 +471,8 @@
     <section id="view-rotations" class="hidden space-y-6">
       <div class="wow-card rounded-2xl p-5 sm:p-6">
         <h2 id="rotations-title" class="font-fantasy text-xl sm:text-2xl font-bold text-gold-400"></h2>
-        <p class="text-xs text-slate-400 mt-1">Ability order and stat tips. Skip anything you haven't learned yet.</p>
+        <p class="text-xs text-slate-400 mt-1">These change with your level and only show what you can use now.</p>
+        <p id="rotations-note" class="text-xs text-slate-400 mt-1"></p>
       </div>
       <div id="rotations-list" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <!-- Rendered dynamically -->
@@ -788,7 +789,7 @@
   </div>
 
   <!-- Change ?v= whenever the data file changes, so browsers fetch the new copy (npm test prints the value) -->
-  <script src="data/wow-data.js?v=fa835f5b2f"></script>
+  <script src="data/wow-data.js?v=70517fe68c"></script>
   <script>
     (function () {
       const STORAGE_KEY = 'wow_forever_tracker_v3';
@@ -1021,6 +1022,7 @@
         renderCharacters();
         renderSpells();
         renderMacros();
+        renderRotations();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
           if (msg) showToast(msg);
@@ -1411,7 +1413,10 @@
           renderSpells();
         }
         if (tab === 'characters') renderCharacters();
-        if (tab === 'rotations') renderMacros();
+        if (tab === 'rotations') {
+          renderRotations();
+          renderMacros();
+        }
         if (tab === 'questing') renderQuestRoute();
       }
 
@@ -2161,24 +2166,92 @@
         document.getElementById('general-macros-list').innerHTML = GENERAL_MACROS.map((macro, i) => card(macro, `general-${i}`)).join('');
       }
 
-      function renderRotations() {
+      let rotationsHtml = '';
+
+      const hasTalents = () => Object.keys(state.talents).length > 0;
+
+      // The spec the character plays: the tree with most points, or the chosen build before any are added
+      function getMySpec() {
+        const specs = CLASSES[state.class].rotations;
+        const followed = specs.filter((spec) => spec.builds.includes(state.build));
+        if (!hasTalents()) return followed[0] || specs[0];
+        const points = (tree) => tree.talents.reduce((sum, t) => sum + (state.talents[t.id] || 0), 0);
+        const top = [...CLASSES[state.class].trees].sort((a, b) => points(b) - points(a))[0].id;
+        return followed.find((spec) => spec.trees.includes(top)) || specs.find((spec) => spec.trees[0] === top) || specs[0];
+      }
+
+      // The level a spec's build first takes a talent, or the earliest it could if there is no build
+      function talentLevel(spec, id) {
         const cls = CLASSES[state.class];
-        document.getElementById('rotations-title').textContent = `${cls.name} Rotations`;
-        document.getElementById('rotations-list').innerHTML = cls.rotations.map((spec, i) => {
-          const look = TREE_LOOKS[i % TREE_LOOKS.length];
+        const build = cls.builds.find((b) => b.id === (spec.builds.includes(state.build) ? state.build : spec.builds[0]));
+        if (!build) return 10 + cls.trees.flatMap((tree) => tree.talents).find((t) => t.id === id).tier * 5;
+        let level = 10;
+        for (const [talent, pts] of build.steps) {
+          if (talent === id) return level;
+          level += pts;
+        }
+        return Infinity;
+      }
+
+      // Splits a spec's steps into what works now and what comes later
+      function getRotation(spec, mine) {
+        const useOwn = mine && hasTalents();
+        const known = (level, talent) => (talent ? (useOwn ? !!state.talents[talent] : talentLevel(spec, talent) <= state.level) : level <= state.level);
+        const later = new Map();
+        const rows = spec.rows.map(({ label, steps }) => ({
+          label,
+          steps: steps.filter((step) => {
+            const replaced = (step.until || step.untilTalent) && known(step.until, step.untilTalent);
+            if (replaced) return false;
+            if (known(step.level, step.talent)) return true;
+            const level = step.talent ? talentLevel(spec, step.talent) : step.level;
+            if (level > state.level && level <= 60) later.set(step.name, { level, talent: !!step.talent });
+            return false;
+          })
+        })).filter((row) => row.steps.length);
+        const next = [...later].map(([name, x]) => ({ name, ...x })).sort((x, y) => x.level - y.level);
+        return { rows, next, tips: spec.tips.filter((tip) => state.level >= tip.from && state.level <= tip.to) };
+      }
+
+      function renderRotations() {
+        if (activeTab !== 'rotations') return;
+        const cls = CLASSES[state.class];
+        const mySpec = getMySpec();
+        const specs = [mySpec, ...cls.rotations.filter((spec) => spec !== mySpec)];
+        const html = specs.map((spec) => {
+          const mine = spec === mySpec;
+          const look = TREE_LOOKS[cls.rotations.indexOf(spec) % TREE_LOOKS.length];
+          const { rows, next, tips } = getRotation(spec, mine);
+          const levels = [...new Set(next.map((x) => x.level))].slice(0, 3);
           return `
-            <div class="wow-card rounded-2xl p-5 space-y-3 border ${look.border}">
-              <div class="flex items-center justify-between gap-2 border-b border-slate-700/60 pb-2.5">
+            <div class="wow-card rounded-2xl p-5 space-y-3 border ${mine ? 'border-gold-500 lg:col-span-2' : look.border}">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/60 pb-2.5">
                 <h3 class="font-fantasy text-lg font-bold ${look.accent}">${escapeHtml(spec.name)}</h3>
-                <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full border ${look.badge}">${escapeHtml(spec.role)}</span>
+                <div class="flex items-center gap-2">
+                  ${mine ? '<span class="px-2 py-0.5 text-xs font-bold rounded bg-gold-500 text-obsidian">Your spec</span>' : ''}
+                  <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full border ${look.badge}">${escapeHtml(spec.role)}</span>
+                </div>
               </div>
-              <ol class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">${spec.steps
-                .map((step) => `<li class="px-2 py-1 rounded bg-obsidian/70 text-slate-200 border border-slate-700">${escapeHtml(step)}</li>`)
-                .join('<li class="text-slate-500" aria-hidden="true">→</li>')}</ol>
-              <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside leading-relaxed">${spec.tips.map((tip) => `<li>${escapeHtml(tip)}</li>`).join('')}</ul>
-              <p class="text-[11px] text-slate-400 pt-1"><strong class="text-gold-400">Stats:</strong> ${escapeHtml(spec.stats)}</p>
+              ${rows.map((row) => `
+                <div class="space-y-1.5">
+                  <h4 class="text-xs font-semibold text-slate-400">${escapeHtml(row.label)}</h4>
+                  <ol class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">${row.steps
+                    .map((step) => `<li class="px-2 py-1 rounded bg-obsidian/70 text-slate-200 border border-slate-700">${escapeHtml(step.name)}${step.note ? ` <span class="font-normal text-slate-400">${escapeHtml(step.note)}</span>` : ''}</li>`)
+                    .join('<li class="text-slate-500" aria-hidden="true">→</li>')}</ol>
+                </div>`).join('')}
+              ${tips.length ? `<ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-4 leading-relaxed">${tips.map((tip) => `<li>${escapeHtml(tip.text)}</li>`).join('')}</ul>` : ''}
+              ${levels.length ? `<p class="text-xs text-sky-300 leading-relaxed"><strong>Coming up:</strong> ${levels.map((l) => `level ${l}: ${next.filter((x) => x.level === l).map((x) => escapeHtml(x.name) + (x.talent ? ' (talent)' : '')).join(', ')}`).join(' • ')}</p>` : ''}
+              <p class="text-xs text-slate-400"><strong class="text-gold-400">Stats:</strong> ${escapeHtml(spec.stats)}</p>
             </div>`;
         }).join('');
+        const title = `${cls.name} Rotations at Level ${state.level}`;
+        // Redraw only on a real change
+        if (title + mySpec.name + html === rotationsHtml) return;
+        rotationsHtml = title + mySpec.name + html;
+        document.getElementById('rotations-title').textContent = title;
+        document.getElementById('rotations-note').textContent = state.level < 10 || hasTalents()
+          ? '' : 'You have not added your talents yet, so these assume the recommended build. Add them in Talent Build for an exact match.';
+        document.getElementById('rotations-list').innerHTML = html;
       }
 
       function renderAll() {
