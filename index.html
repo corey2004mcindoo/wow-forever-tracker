@@ -292,7 +292,7 @@
       </button>
       <button id="tab-rotations" type="button" data-tab="rotations"
         class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-sky-500/60 hover:text-sky-300">
-        Rotations
+        Rotations &amp; Macros
       </button>
       <button id="tab-professions" type="button" data-tab="professions"
         class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slatecard text-slate-300 border border-slate-700 hover:border-amber-500/60 hover:text-amber-300 flex items-center gap-2">
@@ -475,6 +475,16 @@
       </div>
       <div id="rotations-list" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <!-- Rendered dynamically -->
+      </div>
+
+      <div class="wow-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 id="macros-title" class="font-fantasy text-xl sm:text-2xl font-bold text-sky-300"></h2>
+          <p class="text-xs text-slate-400 mt-1 leading-relaxed">In the game, type <code class="text-gold-300">/macro</code> and press New. Pick a name and the red question mark icon, paste the macro in, then drag it to your action bar. Spell names are in English, so your game must be too.</p>
+        </div>
+        <ul id="macros-list" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></ul>
+        <h3 class="font-fantasy text-lg font-bold text-gold-300 border-t border-slate-700/60 pt-4">For Any Class</h3>
+        <ul id="general-macros-list" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></ul>
       </div>
     </section>
 
@@ -778,13 +788,13 @@
   </div>
 
   <!-- Change ?v= whenever the data file changes, so browsers fetch the new copy (npm test prints the value) -->
-  <script src="data/wow-data.js?v=d7396879b2"></script>
+  <script src="data/wow-data.js?v=fa835f5b2f"></script>
   <script>
     (function () {
       const STORAGE_KEY = 'wow_forever_tracker_v3';
       const DRUID_ONLY_KEY = 'wow_forever_druid_tracker_v2'; // saves from before there were characters
 
-      const { classes: CLASSES, races: RACES, routes: ROUTES, moreZones: MORE_ZONES, talentVersion: TALENT_VERSION } = window.WOW_DATA;
+      const { classes: CLASSES, races: RACES, routes: ROUTES, moreZones: MORE_ZONES, generalMacros: GENERAL_MACROS, talentVersion: TALENT_VERSION } = window.WOW_DATA;
       const FACTIONS = { horde: 'Horde', alliance: 'Alliance' };
       const START_ZONES = ['mulgore-durotar', 'start'];
       const CITIES = {
@@ -1010,6 +1020,7 @@
         renderDashboard();
         renderCharacters();
         renderSpells();
+        renderMacros();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
           if (msg) showToast(msg);
@@ -1400,6 +1411,7 @@
           renderSpells();
         }
         if (tab === 'characters') renderCharacters();
+        if (tab === 'rotations') renderMacros();
         if (tab === 'questing') renderQuestRoute();
       }
 
@@ -2116,6 +2128,39 @@
           : 'No backup yet';
       }
 
+      let macrosHtml = '';
+
+      function renderMacros() {
+        if (activeTab !== 'rotations') return;
+        const cls = CLASSES[state.class];
+        const talents = cls.trees.flatMap((tree) => tree.talents);
+        const card = (macro, id) => {
+          const talent = macro.talent && talents.find((t) => t.name === macro.talent);
+          const missing = talent && !state.talents[talent.id] ? `Needs the ${talent.name} talent`
+            : state.level < macro.level ? `At level ${macro.level}` : '';
+          return `
+            <li class="min-w-0 flex flex-col gap-2 bg-obsidian/60 border border-slate-800 rounded-xl p-3.5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <h4 class="text-sm font-semibold text-slate-100">${escapeHtml(macro.name)}</h4>
+                  ${missing ? `<p class="text-xs font-semibold text-amber-300">${escapeHtml(missing)}</p>` : ''}
+                </div>
+                <button type="button" data-copy-macro="${id}" aria-label="Copy ${escapeHtml(macro.name)}"
+                  class="shrink-0 px-2.5 py-1 text-xs font-bold rounded-md bg-druid-600/80 hover:bg-druid-500 border border-druid-400/50 text-white cursor-pointer">Copy</button>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(macro.why)}</p>
+              <pre class="mt-auto text-xs text-gold-300 bg-slate-900 rounded-lg p-2.5 whitespace-pre-wrap" style="overflow-wrap: anywhere">${escapeHtml(macro.text)}</pre>
+            </li>`;
+        };
+        const html = cls.macros.map((macro, i) => card(macro, `class-${i}`)).join('');
+        // Redraw only on a real change: replacing a button mid-click would lose the click
+        if (html === macrosHtml) return;
+        macrosHtml = html;
+        document.getElementById('macros-title').textContent = `${cls.name} Macros`;
+        document.getElementById('macros-list').innerHTML = html;
+        document.getElementById('general-macros-list').innerHTML = GENERAL_MACROS.map((macro, i) => card(macro, `general-${i}`)).join('');
+      }
+
       function renderRotations() {
         const cls = CLASSES[state.class];
         document.getElementById('rotations-title').textContent = `${cls.name} Rotations`;
@@ -2141,6 +2186,7 @@
           renderDashboard();
           renderCharacters();
           renderSpells();
+          renderMacros();
           renderRotations();
           renderHeader();
           renderGold();
@@ -2393,6 +2439,20 @@
         } else if (action === 'trained') {
           state.trainedLevel = state.level;
           saveState('Training up to date');
+        }
+      });
+
+      // Macros
+      document.getElementById('view-rotations').addEventListener('click', async (e) => {
+        const button = e.target.closest('[data-copy-macro]');
+        if (!button) return;
+        const code = button.closest('li').querySelector('pre');
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          showToast('Macro copied');
+        } catch (err) {
+          getSelection().selectAllChildren(code);
+          showToast('Could not copy. The text is selected, so press Ctrl+C');
         }
       });
 

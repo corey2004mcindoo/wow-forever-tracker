@@ -168,7 +168,64 @@ window.WOW_DATA = {
         }
       ],
       "classQuests": {},
-      "baseline": "Nature's Grasp (Lv 10) • Omen of Clarity (Lv 20) • Faerie Fire in Cat/Bear (6s CD)"
+      "baseline": "Nature's Grasp (Lv 10) • Omen of Clarity (Lv 20) • Faerie Fire in Cat/Bear (6s CD)",
+      "macros": [
+        {
+          "name": "Heal from any form",
+          "level": 4,
+          "why": "Leaves your form and casts Rejuvenation on whoever you point at, your target, or yourself. If you only change form, press again.",
+          "text": "#showtooltip Rejuvenation\n/cancelform\n/cast [@mouseover,help,nodead][help,nodead][@player] Rejuvenation"
+        },
+        {
+          "name": "Maul and swing",
+          "level": 10,
+          "why": "Keeps you attacking while you use Maul in Bear Form.",
+          "text": "#showtooltip Maul\n/startattack\n/cast Maul"
+        },
+        {
+          "name": "Growl under your mouse",
+          "level": 10,
+          "why": "Taunts the enemy you point at without losing your target. Bear Form only.",
+          "text": "#showtooltip Growl\n/cast [@mouseover,harm,nodead][harm,nodead] Growl"
+        },
+        {
+          "name": "Cat Form, or shift out of a slow",
+          "level": 20,
+          "why": "Goes to Cat Form from any form. In Cat Form it leaves and comes back, which breaks slows and roots but costs Mana.",
+          "text": "#showtooltip Cat Form\n/cancelform [form]\n/cast Cat Form"
+        },
+        {
+          "name": "Bring back a friend in combat",
+          "level": 20,
+          "why": "Leaves your form and casts Rebirth on the dead ally you point at or target.",
+          "text": "#showtooltip Rebirth\n/cancelform\n/cast [@mouseover,help,dead][help,dead] Rebirth"
+        },
+        {
+          "name": "Best travel form",
+          "level": 30,
+          "why": "Aquatic Form in water, Cat Form indoors, and Travel Form everywhere else.",
+          "text": "#showtooltip\n/cast [swimming] Aquatic Form; [indoors] Cat Form; Travel Form"
+        },
+        {
+          "name": "Instant big heal",
+          "level": 30,
+          "talent": "Nature's Swiftness",
+          "why": "Uses Nature's Swiftness, then Healing Touch. If only one fires, press again.",
+          "text": "#showtooltip Healing Touch\n/cancelform\n/cast Nature's Swiftness\n/cast [@mouseover,help,nodead][help,nodead][@player] Healing Touch"
+        },
+        {
+          "name": "Ravage or Shred",
+          "level": 32,
+          "why": "Ravage while you are Prowling, Shred when you are not. Stand behind the target.",
+          "text": "#showtooltip\n/startattack [nostealth]\n/cast [stealth] Ravage; Shred"
+        },
+        {
+          "name": "Innervate from any form",
+          "level": 40,
+          "why": "Leaves your form and gives Innervate to whoever you point at, your target, or yourself.",
+          "text": "#showtooltip Innervate\n/cancelform\n/cast [@mouseover,help,nodead][help,nodead][@player] Innervate"
+        }
+      ]
     },
     "hunter": {
       "name": "Hunter",
@@ -321,7 +378,51 @@ window.WOW_DATA = {
           "stats": "Agility → Stamina → Hit → Critical strike"
         }
       ],
-      "classQuests": {"10": "Your first pet: Taming the Beast, from a hunter trainer."}
+      "classQuests": {"10": "Your first pet: Taming the Beast, from a hunter trainer."},
+      "macros": [
+        {
+          "name": "Mark and send your pet",
+          "level": 10,
+          "why": "Puts Hunter's Mark on your target and sends your pet in.",
+          "text": "#showtooltip Hunter's Mark\n/petattack\n/cast [harm,nodead] Hunter's Mark"
+        },
+        {
+          "name": "Sting, pet and Auto Shot",
+          "level": 10,
+          "why": "A one-button opener. Pressing it again never turns Auto Shot off.",
+          "text": "#showtooltip Serpent Sting\n/petattack\n/cast Serpent Sting\n/cast !Auto Shot"
+        },
+        {
+          "name": "Send or recall your pet",
+          "level": 10,
+          "why": "Sends your pet at your target. Hold Shift to call it back.",
+          "text": "/petfollow [mod:shift]\n/petattack [nomod:shift,harm,nodead]"
+        },
+        {
+          "name": "One button for your pet",
+          "level": 12,
+          "why": "Heals your pet, calls it if it is away, or revives it if it is dead. If its body is too far away, hold Shift to revive.",
+          "text": "#showtooltip\n/cast [@pet,dead][nopet,mod:shift] Revive Pet; [nopet] Call Pet; Mend Pet"
+        },
+        {
+          "name": "Fight or run aspect",
+          "level": 20,
+          "why": "Aspect of the Hawk for damage. Hold Shift for Aspect of the Cheetah to run faster.",
+          "text": "#showtooltip\n/cast [mod:shift] Aspect of the Cheetah; Aspect of the Hawk"
+        },
+        {
+          "name": "Safe Freezing Trap",
+          "level": 20,
+          "why": "Stops your attack and recalls your pet so neither breaks the trap.",
+          "text": "#showtooltip\n/stopattack\n/petfollow\n/cast Freezing Trap"
+        },
+        {
+          "name": "Feign Death with pet recall",
+          "level": 30,
+          "why": "Stops everything and brings your pet back before you play dead.",
+          "text": "#showtooltip\n/stopattack\n/stopcasting\n/petfollow\n/cast Feign Death"
+        }
+      ]
     },
     "mage": {
       "name": "Mage",
@@ -479,7 +580,52 @@ window.WOW_DATA = {
           "stats": "Spell Power → Intellect → Spell Hit → Critical strike"
         }
       ],
-      "classQuests": {}
+      "classQuests": {},
+      "macros": [
+        {
+          "name": "Wand without stopping",
+          "level": 5,
+          "why": "Starts your wand. Pressing it again never turns it off, so you can tap it freely. Needs a wand.",
+          "text": "#showtooltip Shoot\n/cast !Shoot"
+        },
+        {
+          "name": "Make water or food",
+          "level": 6,
+          "why": "Conjures water. Hold Shift for food.",
+          "text": "#showtooltip\n/cast [mod:shift] Conjure Food; Conjure Water"
+        },
+        {
+          "name": "Polymorph your focus",
+          "level": 8,
+          "why": "Sheeps your focus again while you keep fighting your target.",
+          "text": "#showtooltip\n/cast [@focus,harm,nodead][harm,nodead] Polymorph"
+        },
+        {
+          "name": "Remove a curse",
+          "level": 18,
+          "why": "Cleans the ally you point at, your target, or yourself.",
+          "text": "#showtooltip\n/cast [@mouseover,help,nodead][help,nodead][@player] Remove Lesser Curse"
+        },
+        {
+          "name": "Blink right now",
+          "level": 20,
+          "why": "Stops your cast so Blink goes off at once.",
+          "text": "#showtooltip\n/stopcasting\n/cast Blink"
+        },
+        {
+          "name": "Counterspell your focus",
+          "level": 24,
+          "why": "Stops your cast and interrupts your focus, or else your target.",
+          "text": "#showtooltip\n/stopcasting\n/cast [@focus,harm,nodead][harm,nodead] Counterspell"
+        },
+        {
+          "name": "Ice Block on and off",
+          "level": 25,
+          "talent": "Ice Block",
+          "why": "Puts you in Ice Block at once. Press again to come out early.",
+          "text": "#showtooltip Ice Block\n/cancelaura Ice Block\n/stopcasting\n/cast Ice Block"
+        }
+      ]
     },
     "paladin": {
       "name": "Paladin",
@@ -632,7 +778,45 @@ window.WOW_DATA = {
         "12": "Redemption: a quest from your paladin trainer.",
         "20": "Alliance: The Tome of Valor starts the chain for Verigan's Fist. Undead paladins have their own weapon chain.",
         "40": "Your class mount: ask a paladin trainer for the quest."
-      }
+      },
+      "macros": [
+        {
+          "name": "Judge and keep swinging",
+          "level": 4,
+          "why": "Uses Judgement and makes sure you are attacking.",
+          "text": "#showtooltip\n/startattack\n/cast Judgement"
+        },
+        {
+          "name": "Stun under your mouse",
+          "level": 8,
+          "why": "Stops your cast and stuns the enemy you point at, or your target.",
+          "text": "#showtooltip\n/stopcasting\n/cast [@mouseover,harm,nodead][harm,nodead] Hammer of Justice"
+        },
+        {
+          "name": "Remove poison or disease",
+          "level": 8,
+          "why": "Cleans the ally you point at, your target, or yourself. Swap Purify for Cleanse at level 42.",
+          "text": "#showtooltip\n/cast [@mouseover,help,nodead][help,nodead][@player] Purify"
+        },
+        {
+          "name": "Save an ally",
+          "level": 10,
+          "why": "Lay on Hands on the ally you point at, your target, or yourself.",
+          "text": "#showtooltip\n/stopcasting\n/cast [@mouseover,help,nodead][help,nodead][@player] Lay on Hands"
+        },
+        {
+          "name": "Heal under your mouse",
+          "level": 20,
+          "why": "Holy Light on whoever you point at, your target, or yourself. Hold Shift for the quicker Flash of Light.",
+          "text": "#showtooltip\n/cast [mod:shift,@mouseover,help,nodead][mod:shift,help,nodead][mod:shift,@player] Flash of Light; [@mouseover,help,nodead][help,nodead][@player] Holy Light"
+        },
+        {
+          "name": "Divine Shield panic button",
+          "level": 34,
+          "why": "Stops your cast and shields you at once.",
+          "text": "#showtooltip\n/stopcasting\n/cast Divine Shield"
+        }
+      ]
     },
     "priest": {
       "name": "Priest",
@@ -782,7 +966,47 @@ window.WOW_DATA = {
           "stats": "Healing Power → Spirit → Intellect → Critical strike"
         }
       ],
-      "classQuests": {}
+      "classQuests": {},
+      "macros": [
+        {
+          "name": "Wand without stopping",
+          "level": 5,
+          "why": "Starts your wand. Pressing it again never turns it off, so you can tap it freely. Needs a wand.",
+          "text": "#showtooltip Shoot\n/cast !Shoot"
+        },
+        {
+          "name": "Shield under your mouse",
+          "level": 6,
+          "why": "Power Word: Shield on whoever you point at, your target, or yourself.",
+          "text": "#showtooltip\n/cast [@mouseover,help,nodead][help,nodead][@player] Power Word: Shield"
+        },
+        {
+          "name": "Dispel friend or enemy",
+          "level": 18,
+          "why": "Removes harmful magic from an ally you point at, or a buff from an enemy. With no target it cleans you.",
+          "text": "#showtooltip\n/cast [@mouseover,help,nodead][@mouseover,harm,nodead][help,nodead][harm,nodead][@player] Dispel Magic"
+        },
+        {
+          "name": "Heal under your mouse",
+          "level": 20,
+          "why": "Flash Heal on whoever you point at, your target, or yourself. Hold Shift for Renew.",
+          "text": "#showtooltip\n/cast [mod:shift,@mouseover,help,nodead][mod:shift,help,nodead][mod:shift,@player] Renew; [@mouseover,help,nodead][help,nodead][@player] Flash Heal"
+        },
+        {
+          "name": "Mind Flay without clipping",
+          "level": 20,
+          "talent": "Mind Flay",
+          "why": "Will not restart Mind Flay while you are still channeling it.",
+          "text": "#showtooltip Mind Flay\n/cast [nochanneling] Mind Flay"
+        },
+        {
+          "name": "Silence your focus",
+          "level": 30,
+          "talent": "Silence",
+          "why": "Stops your cast and silences your focus, or else your target.",
+          "text": "#showtooltip\n/stopcasting\n/cast [@focus,harm,nodead][harm,nodead] Silence"
+        }
+      ]
     },
     "rogue": {
       "name": "Rogue",
@@ -934,7 +1158,46 @@ window.WOW_DATA = {
           "stats": "Agility → Critical strike → Hit → Stamina"
         }
       ],
-      "classQuests": {}
+      "classQuests": {},
+      "macros": [
+        {
+          "name": "Sinister Strike opener",
+          "level": 1,
+          "why": "Picks a target if you have none, attacks and uses Sinister Strike.",
+          "text": "#showtooltip Sinister Strike\n/targetenemy [noharm][dead]\n/startattack\n/cast Sinister Strike"
+        },
+        {
+          "name": "Kick your focus",
+          "level": 12,
+          "why": "Interrupts your focus if you set one, or else your target.",
+          "text": "#showtooltip\n/cast [@focus,harm,nodead][harm,nodead] Kick"
+        },
+        {
+          "name": "Clean Vanish",
+          "level": 22,
+          "why": "Stops your attack first, so a swing does not pull you out of Stealth.",
+          "text": "#showtooltip\n/stopattack\n/cast Vanish"
+        },
+        {
+          "name": "Guaranteed critical Eviscerate",
+          "level": 25,
+          "talent": "Cold Blood",
+          "why": "Uses Cold Blood, then Eviscerate. If only one fires, press again.",
+          "text": "#showtooltip Eviscerate\n/cast Cold Blood\n/cast Eviscerate"
+        },
+        {
+          "name": "One button in and out of Stealth",
+          "level": 26,
+          "why": "Cheap Shot from Stealth, or Ambush while holding Shift. Out of Stealth it is Sinister Strike.",
+          "text": "#showtooltip\n/startattack [nostealth]\n/cast [stealth,mod:shift] Ambush; [stealth] Cheap Shot; Sinister Strike"
+        },
+        {
+          "name": "Blind your focus",
+          "level": 34,
+          "why": "Blinds your focus if you set one, or else your target.",
+          "text": "#showtooltip\n/cast [@focus,harm,nodead][harm,nodead] Blind"
+        }
+      ]
     },
     "shaman": {
       "name": "Shaman",
@@ -1111,7 +1374,59 @@ window.WOW_DATA = {
         "10": "Fire Totem: the quest Call of Fire.",
         "20": "Water Totem: the quest Call of Water.",
         "30": "Air Totem: the quest Call of Air."
-      }
+      },
+      "macros": [
+        {
+          "name": "Interrupt with Earth Shock",
+          "level": 4,
+          "why": "Stops your cast and shocks your target. Hold Shift to shock your focus.",
+          "text": "#showtooltip\n/stopcasting\n/cast [mod:shift,@focus,harm,nodead][harm,nodead] Earth Shock"
+        },
+        {
+          "name": "Cure poison",
+          "level": 16,
+          "why": "Cleans the ally you point at, your target, or yourself.",
+          "text": "#showtooltip\n/cast [@mouseover,help,nodead][help,nodead][@player] Cure Poison"
+        },
+        {
+          "name": "Heal under your mouse",
+          "level": 20,
+          "why": "Healing Wave on whoever you point at, your target, or yourself. Hold Shift for the quicker Lesser Healing Wave.",
+          "text": "#showtooltip\n/cast [mod:shift,@mouseover,help,nodead][mod:shift,help,nodead][mod:shift,@player] Lesser Healing Wave; [@mouseover,help,nodead][help,nodead][@player] Healing Wave"
+        },
+        {
+          "name": "Drop totems in order",
+          "level": 20,
+          "why": "Each press places the next totem. Starts over after 15 seconds. Swap in the totems you like.",
+          "text": "#showtooltip\n/castsequence reset=15 Strength of Earth Totem, Searing Totem, Healing Stream Totem"
+        },
+        {
+          "name": "Ghost Wolf, no mistakes",
+          "level": 20,
+          "why": "Turns you into a wolf, and extra presses will not turn you back.",
+          "text": "#showtooltip Ghost Wolf\n/cast [noform] Ghost Wolf"
+        },
+        {
+          "name": "Stormstrike and swing",
+          "level": 25,
+          "talent": "Stormstrike",
+          "why": "Keeps you attacking while you use Stormstrike.",
+          "text": "#showtooltip Stormstrike\n/startattack\n/cast Stormstrike"
+        },
+        {
+          "name": "Grounding Totem right now",
+          "level": 30,
+          "why": "Stops your cast and drops the totem to catch a spell.",
+          "text": "#showtooltip\n/stopcasting\n/cast Grounding Totem"
+        },
+        {
+          "name": "Instant big heal",
+          "level": 30,
+          "talent": "Nature's Swiftness",
+          "why": "Uses Nature's Swiftness, then Healing Wave. If only one fires, press again.",
+          "text": "#showtooltip Healing Wave\n/stopcasting\n/cast Nature's Swiftness\n/cast [@mouseover,help,nodead][help,nodead][@player] Healing Wave"
+        }
+      ]
     },
     "warlock": {
       "name": "Warlock",
@@ -1271,7 +1586,46 @@ window.WOW_DATA = {
         "20": "Succubus: ask a warlock trainer in your capital city.",
         "30": "Felhunter: Tome of the Cabal, from Strahad Farsan.",
         "40": "Felsteed, your class mount: from Strahad Farsan."
-      }
+      },
+      "macros": [
+        {
+          "name": "Send or recall your demon",
+          "level": 1,
+          "why": "Sends your demon at your target. Hold Shift to call it back.",
+          "text": "/petfollow [mod:shift]\n/petattack [nomod:shift,harm,nodead]"
+        },
+        {
+          "name": "Wand without stopping",
+          "level": 5,
+          "why": "Starts your wand. Pressing it again never turns it off, so you can tap it freely. Needs a wand.",
+          "text": "#showtooltip Shoot\n/cast !Shoot"
+        },
+        {
+          "name": "Fear under your mouse",
+          "level": 8,
+          "why": "Fears the enemy you point at, or your target.",
+          "text": "#showtooltip\n/cast [@mouseover,harm,nodead][harm,nodead] Fear"
+        },
+        {
+          "name": "Damage over time in order",
+          "level": 10,
+          "why": "Each press casts the next one and sends your demon in. Starts over on a new target or after 10 seconds.",
+          "text": "#showtooltip\n/petattack\n/castsequence reset=target/10 Corruption, Bane of Agony, Immolate"
+        },
+        {
+          "name": "Shadowburn finisher",
+          "level": 20,
+          "talent": "Shadowburn",
+          "why": "Stops your cast to finish a dying enemy.",
+          "text": "#showtooltip\n/stopcasting\n/cast Shadowburn"
+        },
+        {
+          "name": "Death Coil panic button",
+          "level": 42,
+          "why": "Stops your cast and uses Death Coil on the enemy you point at, or your target.",
+          "text": "#showtooltip\n/stopcasting\n/cast [@mouseover,harm,nodead][harm,nodead] Death Coil"
+        }
+      ]
     },
     "warrior": {
       "name": "Warrior",
@@ -1425,7 +1779,45 @@ window.WOW_DATA = {
       "classQuests": {
         "10": "Defensive Stance: ask a warrior trainer to start the quest.",
         "30": "Berserker Stance: The Affray, from Klannoc Macleod on Fray Island, off Ratchet."
-      }
+      },
+      "macros": [
+        {
+          "name": "Taunt under your mouse",
+          "level": 10,
+          "why": "Taunts the enemy you point at without losing your target. Switches to Defensive Stance first if needed.",
+          "text": "#showtooltip Taunt\n/cast [nostance:2] Defensive Stance; [@mouseover,harm,nodead][harm,nodead] Taunt"
+        },
+        {
+          "name": "Overpower from any stance",
+          "level": 12,
+          "why": "Switches to Battle Stance if needed. Press again to use Overpower.",
+          "text": "#showtooltip Overpower\n/startattack\n/cast [stance:1] Overpower; Battle Stance"
+        },
+        {
+          "name": "Attack with Heroic Strike or Cleave",
+          "level": 20,
+          "why": "Keeps you swinging. Hold Shift for Cleave when there are two enemies.",
+          "text": "#showtooltip\n/startattack\n/cast [mod:shift] Cleave; Heroic Strike"
+        },
+        {
+          "name": "Shield Wall panic button",
+          "level": 28,
+          "why": "Goes to Defensive Stance if needed. Press again for Shield Wall. Needs a shield.",
+          "text": "#showtooltip Shield Wall\n/cast [nostance:2] Defensive Stance; Shield Wall"
+        },
+        {
+          "name": "Charge or Intercept",
+          "level": 30,
+          "why": "Intercept in Berserker Stance, Charge in Battle Stance. From Defensive Stance it changes stance first.",
+          "text": "#showtooltip\n/startattack\n/cast [stance:3] Intercept; [stance:1] Charge; Battle Stance"
+        },
+        {
+          "name": "Interrupt a cast",
+          "level": 38,
+          "why": "Pummel in Berserker Stance, or Shield Bash with a shield on. Otherwise it switches to Berserker Stance.",
+          "text": "#showtooltip\n/cast [stance:3] Pummel; [equipped:Shields] Shield Bash; Berserker Stance"
+        }
+      ]
     }
   },
   "races": {
@@ -1689,6 +2081,32 @@ window.WOW_DATA = {
       }
     }
   },
+  "generalMacros": [
+    {
+      "name": "Attack the nearest enemy",
+      "level": 1,
+      "why": "Picks the closest enemy if you have no living target, then starts attacking.",
+      "text": "/targetenemy [noharm][dead]\n/startattack"
+    },
+    {
+      "name": "Help your tank",
+      "level": 1,
+      "why": "Targets whatever your friend is fighting. Point at them or target them first.",
+      "text": "/assist [@mouseover,help,nodead][help,nodead]\n/startattack"
+    },
+    {
+      "name": "Set your focus",
+      "level": 1,
+      "why": "Remembers one enemy so the focus macros can hit it while you fight another. Hold Shift to clear it.",
+      "text": "/clearfocus [mod:shift]\n/stopmacro [mod:shift]\n/focus [@mouseover,exists][]"
+    },
+    {
+      "name": "Use both trinkets",
+      "level": 1,
+      "why": "Uses your top trinket, then the bottom one if it is ready.",
+      "text": "#showtooltip 13\n/use 13\n/use 14"
+    }
+  ],
   "routes": {
     "horde": [
       {

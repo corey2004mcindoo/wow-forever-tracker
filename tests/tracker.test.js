@@ -659,3 +659,52 @@ test('upcoming spells work for every class at every level', async () => {
     }
   }
 });
+
+test('macros are valid and only use spells the class has by then', async () => {
+  const { classes, generalMacros } = await data();
+  const COMMANDS = ['#showtooltip', '/cast', '/castsequence', '/startattack', '/stopattack', '/stopcasting', '/stopmacro', '/cancelform', '/cancelaura', '/petattack', '/petfollow', '/targetenemy', '/assist', '/focus', '/clearfocus', '/use'];
+  // Known from level 1, or taught outside the trainer list
+  const START = { warrior: ['Heroic Strike', 'Battle Stance'], paladin: ['Holy Light'], hunter: ['Auto Shot'], priest: ['Shoot'], mage: ['Shoot'], warlock: ['Shoot', 'Immolate'], shaman: ['Healing Wave'], druid: ['Healing Touch'], rogue: ['Sinister Strike', 'Eviscerate'] };
+  for (const [id, cls] of Object.entries({ ...classes, general: { macros: generalMacros, training: {}, trees: [] } })) {
+    assert.ok(cls.macros.length >= (id === 'general' ? 4 : 6), id);
+    assert.equal(new Set(cls.macros.map((m) => m.name)).size, cls.macros.length);
+    const learned = {};
+    for (const [level, list] of Object.entries(cls.training)) {
+      for (const entry of list.map((e) => e.replace(/ \(\w+\)$/, ''))) if (!/ \d+$/.test(entry)) learned[entry] ??= Number(level);
+    }
+    const talents = cls.trees.flatMap((t) => t.talents);
+    for (const macro of cls.macros) {
+      const where = `${id}: ${macro.name}`;
+      assert.ok(macro.text.length <= 255, `${where} fits in a macro`);
+      assert.equal((macro.text.match(/\[/g) || []).length, (macro.text.match(/\]/g) || []).length, where);
+      const talent = macro.talent && talents.find((t) => t.name === macro.talent);
+      if (macro.talent) assert.equal(macro.level, 10 + talent.tier * 5, `${where} talent level`);
+      for (const line of macro.text.split('\n')) {
+        const [command] = line.split(' ');
+        assert.ok(COMMANDS.includes(command), `${where} uses ${command}`);
+        if (!/^(#showtooltip|\/cast|\/castsequence|\/cancelaura)$/.test(command)) continue;
+        const spells = line.slice(command.length).replace(/\[[^\]]*\]/g, '').replace(/reset=\S+/, '').split(/[;,]/).map((s) => s.trim().replace(/^!/, '')).filter((s) => s && !/^\d+$/.test(s));
+        for (const spell of spells) {
+          assert.ok(spell === macro.talent || START[id]?.includes(spell) || learned[spell] <= macro.level, `${where} needs ${spell} (${learned[spell]})`);
+        }
+      }
+    }
+  }
+});
+
+test('the macros page follows the character and copies text', async () => {
+  await load({ class: 'mage', race: 'troll', level: 24 });
+  await page.click('#tab-rotations');
+  const card = (name) => page.locator('#macros-list li', { hasText: name });
+  assert.doesNotMatch(await card('Counterspell your focus').innerText(), /At level/);
+  assert.match(await card('Ice Block on and off').innerText(), /Needs the Ice Block talent/);
+  await setLevel(20);
+  assert.match(await card('Counterspell your focus').innerText(), /At level 24/);
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { window.copied = text; } } }));
+  await card('Counterspell your focus').locator('button').click();
+  assert.equal(await page.evaluate(() => window.copied), '#showtooltip\n/stopcasting\n/cast [@focus,harm,nodead][harm,nodead] Counterspell');
+  await load({ class: 'warrior', race: 'orc', level: 30 });
+  await page.click('#tab-rotations');
+  assert.equal(await page.innerText('#macros-title'), 'Warrior Macros');
+  assert.equal(await page.locator('#general-macros-list li').count(), 4);
+});
