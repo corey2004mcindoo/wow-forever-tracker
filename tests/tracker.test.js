@@ -211,6 +211,7 @@ test('on a touch screen the first tap reads and the second adds', async () => {
   const phone = await context.newPage();
   await phone.route('**/*', (route) => FILES[route.request().url()] ? route.fulfill(FILES[route.request().url()]) : route.abort());
   await phone.goto(URL);
+  await phone.tap('#btn-header-tools');
   await phone.fill('#level-input', '20');
   await phone.tap('#tab-talents');
   const points = () => phone.innerText('#talent-points-spent');
@@ -539,6 +540,7 @@ test('the mount fund uses riding prices, discounts and gold on other characters'
   await page.reload();
   assert.equal((await roster()).shareGold, false);
 
+  await page.click('#tab-dashboard');
   await page.click('[data-dash="learned-riding"]');
   assert.equal((await saved()).ridingRank, 1);
   assert.match(await dashboard(), /20 levels until Journeyman Riding/);
@@ -1052,4 +1054,31 @@ test('a zone that cannot load says so and can be tried again', async () => {
   await page.click('[data-zone-quests="mulgore-durotar"]');
   await page.click('[data-zone-quests="mulgore-durotar"]');
   await page.waitForSelector('[data-zone-panel="Durotar"]');
+});
+
+test('the page stays tidy: tabs in reach, tab kept on refresh, phone header folded', async () => {
+  await load({ name: 'Moo', class: 'druid', race: 'tauren', level: 40, professions: { primary: [{ id: 'skinning', active: true, skill: 180, maxCap: 225 }, { id: 'mining', active: false, skill: 60, maxCap: 75 }], secondary: [] } });
+  await page.addScriptTag({ content: "document.head.append(Object.assign(document.createElement('style'), { textContent: '.hidden{display:none}' }))" });
+  await page.click('#tab-questing');
+  await page.evaluate(() => window.scrollTo(0, 99999));
+  assert.ok((await page.locator('#tab-bar').boundingBox()).y <= 1, 'tabs stay at the top');
+  for (const tab of ['rotations', 'talents', 'professions']) {
+    await page.evaluate(() => window.scrollTo(0, 99999));
+    await page.evaluate((id) => document.getElementById(id).click(), `tab-${tab}`);
+    const at = await page.evaluate((id) => document.getElementById(id).getBoundingClientRect().top, `view-${tab}`);
+    assert.ok(at >= 0 && at < 200, `${tab} starts at its top, not ${at}`);
+  }
+  assert.equal(await page.locator('[data-prof-skill="skinning"]').count(), 1);
+  assert.equal(await page.locator('[data-prof-skill="mining"]').count(), 0, 'professions you do not have are one line');
+  await page.check('[data-prof-active="mining"]');
+  assert.equal(await page.inputValue('[data-prof-skill="mining"]'), '60');
+  await page.reload();
+  assert.ok(await page.isVisible('#view-professions'));
+
+  assert.ok(await page.isVisible('#level-input'));
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.ok(await page.isHidden('#level-input'), 'folded on phones');
+  await page.click('#btn-header-tools');
+  assert.ok(await page.isVisible('#level-input'));
+  assert.equal(await page.getAttribute('#btn-header-tools', 'aria-expanded'), 'true');
 });

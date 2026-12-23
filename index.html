@@ -46,6 +46,31 @@
     };
   </script>
   <style>
+    html { color-scheme: dark; scrollbar-gutter: stable; }
+    :focus-visible { outline: 2px solid #f7d154; outline-offset: 2px; }
+    button:active { transform: translateY(1px); }
+
+    /* Tabs stay in reach while scrolling, in one row that slides sideways on small screens */
+    .tab-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: rgba(11, 13, 18, 0.92);
+      backdrop-filter: blur(8px);
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+    .tab-bar .tab-btn { flex-shrink: 0; white-space: nowrap; }
+
+    @media (max-width: 639px) { #header-tools:not(.open) { display: none; } }
+
+    .view-enter { animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
     body {
       background-color: #0b0d12;
       background-image:
@@ -156,8 +181,10 @@
     .roster-table tbody tr { border-top: 1px solid #1e293b; }
     @media (max-width: 767px) {
       .roster-table thead { display: none; }
-      .roster-table tr { display: block; padding: 10px 0; }
-      .roster-table td { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+      .roster-table tr { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; padding: 12px 0; }
+      .roster-table td { display: flex; gap: 8px; padding: 3px 0; }
+      .roster-table td:nth-child(6) { grid-column: 1 / -1; }
+      .roster-table td:last-child { grid-area: 1 / 2; justify-content: flex-end; align-items: flex-start; }
       .roster-table td.num { text-align: left; white-space: normal; }
       .roster-table td::before { content: attr(data-label); color: #94a3b8; flex-shrink: 0; }
       .roster-table td:first-child::before { content: none; }
@@ -170,15 +197,15 @@
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
 
     <!-- 1. HEADER / CHARACTER OVERVIEW -->
-    <header class="wow-card wow-card-horde rounded-2xl p-5 sm:p-6 relative overflow-hidden">
+    <header class="wow-card wow-card-horde rounded-2xl p-4 sm:p-6 relative overflow-hidden">
       <!-- Subtle decorative top accent bar -->
       <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-horde-600 via-gold-500 to-druid-500"></div>
 
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 sm:gap-6">
         <!-- Character Profile -->
         <div class="flex items-start sm:items-center gap-4">
           <!-- Horde / Druid Emblem Avatar -->
-          <div class="relative shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-horde-900 via-slatecard to-emerald-950 border-2 border-gold-500/50 flex items-center justify-center shadow-lg">
+          <div class="relative shrink-0 w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-horde-900 via-slatecard to-emerald-950 border-2 border-gold-500/50 flex items-center justify-center shadow-lg">
             <span id="badge-class" class="font-fantasy text-3xl sm:text-4xl font-extrabold" aria-hidden="true"></span>
             <span id="badge-level" class="absolute -bottom-2 -right-2 px-2 py-0.5 text-xs font-bold bg-gold-500 text-obsidian rounded-full border border-obsidian shadow">
               Lvl 1
@@ -187,7 +214,7 @@
 
           <div class="space-y-1.5">
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="font-fantasy text-2xl sm:text-3xl font-extrabold tracking-wide text-gold-400">
+              <h1 class="font-fantasy text-xl sm:text-3xl font-extrabold tracking-wide text-gold-400">
                 WoW Forever Tracker
               </h1>
               <span id="faction-badge"></span>
@@ -215,8 +242,10 @@
           </div>
         </div>
 
-        <!-- Level & XP Controls + Reset -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 lg:w-[460px]">
+        <!-- Level & XP Controls + Reset: folded away on phones -->
+        <button id="btn-header-tools" type="button" aria-expanded="false" aria-controls="header-tools"
+          class="sm:hidden w-full px-3 py-2 text-xs font-semibold rounded-lg bg-obsidian/70 border border-slate-700 text-slate-200 cursor-pointer">Level, XP and backup</button>
+        <div id="header-tools" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 lg:w-[460px]">
           <div class="flex-1 bg-obsidian/70 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
             <div class="flex items-center justify-between text-xs font-medium">
               <label for="level-slider" class="text-slate-300">Character Level</label>
@@ -264,7 +293,7 @@
             </button>
             <input id="restore-file" type="file" accept=".json,application/json" class="hidden" aria-label="Choose a backup file" />
             <button id="btn-reset-open" type="button"
-              class="px-4 py-2 rounded-xl bg-horde-900/70 hover:bg-horde-600/80 border border-horde-500/40 text-red-200 hover:text-white text-xs font-semibold uppercase tracking-wider transition flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+              class="px-4 py-2 rounded-xl hover:bg-horde-900/70 border border-slate-700 hover:border-horde-500/40 text-slate-400 hover:text-red-200 text-xs font-semibold uppercase tracking-wider transition flex items-center justify-center gap-2 shrink-0 cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
               </svg>
@@ -276,7 +305,7 @@
     </header>
 
     <!-- Navigation Tabs -->
-    <nav class="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3" aria-label="Dashboard sections">
+    <nav id="tab-bar" class="tab-bar flex items-center gap-2 border-b border-slate-800 py-3 -mx-4 px-4 sm:mx-0 sm:px-0" aria-label="Dashboard sections">
       <button id="tab-dashboard" type="button" data-tab="dashboard"
         class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-gold-500 text-obsidian shadow">
         Dashboard
@@ -326,7 +355,7 @@
     </section>
 
     <!-- MOUNT & SPELLS FUND VIEW -->
-    <section id="view-gold" class="hidden max-w-4xl mx-auto space-y-5">
+    <section id="view-gold" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
       <div class="wow-card rounded-2xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/60 pb-3.5">
           <div class="flex items-center gap-2.5">
@@ -434,15 +463,15 @@
     </section>
 
     <!-- QUESTING ROUTE VIEW -->
-    <section id="view-questing" class="hidden max-w-4xl mx-auto">
+    <section id="view-questing" class="hidden">
       <div class="wow-card wow-card-druid rounded-2xl p-5 sm:p-6 space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-700/60 pb-3">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-700/60 pb-3">
           <div>
             <h2 class="font-fantasy text-xl font-bold text-druid-400">Questing Suggestion Route</h2>
             <p id="route-subtitle" class="text-xs text-slate-400"></p>
           </div>
           <button id="btn-reset-route" type="button"
-            class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 transition cursor-pointer">
+            class="shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 transition cursor-pointer">
             Reset Route
           </button>
         </div>
@@ -455,7 +484,7 @@
           <div id="route-progress-bar" class="h-full bg-gradient-to-r from-emerald-600 to-druid-400 transition-all duration-300" style="width: 0%;"></div>
         </div>
 
-        <ul id="quest-route-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-2">
+        <ul id="quest-route-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 pt-2">
           <!-- Dynamically rendered -->
         </ul>
 
@@ -464,7 +493,7 @@
           <span id="more-progress-text" class="text-xs font-semibold text-druid-400"></span>
         </div>
         <p id="more-zones-note" class="text-xs text-slate-400"></p>
-        <ul id="more-zones-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+        <ul id="more-zones-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
           <!-- Dynamically rendered -->
         </ul>
       </div>
@@ -555,7 +584,7 @@
         <!-- Leatherworking Profit Checklist -->
         <div class="space-y-2">
           <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Profit Items Checklist</div>
-          <ul id="lw-checklist" class="space-y-2">
+          <ul id="lw-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <!-- Dynamically rendered -->
           </ul>
         </div>
@@ -572,7 +601,7 @@
 
       <!-- Primary Professions Grid -->
       <div class="space-y-3">
-        <div class="flex items-center justify-between px-1">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-1">
           <h3 class="font-fantasy text-lg font-bold text-amber-300">Primary Professions (9)</h3>
           <span class="text-xs text-slate-400">Standard Classic limit: 2 Active Primary</span>
         </div>
@@ -583,7 +612,7 @@
 
       <!-- Secondary Professions Grid -->
       <div class="space-y-3 pt-2">
-        <div class="flex items-center justify-between px-1">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-1">
           <h3 class="font-fantasy text-lg font-bold text-druid-400">Secondary Professions (4)</h3>
           <span class="text-xs text-slate-400">All secondary skills can be learned together</span>
         </div>
@@ -663,7 +692,7 @@
 
     <!-- Footer -->
     <footer class="text-center text-xs text-slate-500 pt-2">
-      WoW Forever Progress Tracker • Progress auto-saved to browser localStorage
+      WoW Forever Progress Tracker • Saved automatically in this browser
     </footer>
   </div>
 
@@ -893,6 +922,7 @@
       let roster = loadRoster();
       let state = roster.characters.find((c) => c.id === roster.activeId);
       let activeTab = 'dashboard';
+      const TAB_KEY = 'wow_forever_tab';
       let activeRoadmap = state.build;
       let toastTimer = null;
       let dashboardHtml = '';
@@ -1398,6 +1428,7 @@
 
       function switchTab(tab) {
         activeTab = tab;
+        const scrolled = window.scrollY;
         const views = {
           dashboard: document.getElementById('view-dashboard'),
           characters: document.getElementById('view-characters'),
@@ -1431,8 +1462,15 @@
           ? 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-gold-500 text-obsidian shadow flex items-center gap-2'
           : 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-gold-500 text-obsidian shadow';
 
-        if (views[tab]) views[tab].classList.remove('hidden');
+        if (views[tab]) {
+          views[tab].classList.remove('hidden');
+          views[tab].classList.add('view-enter');
+        }
         if (btns[tab]) btns[tab].className = activeBtnClass;
+        const bar = document.getElementById('tab-bar');
+        const btn = btns[tab];
+        if (btn) bar.scrollLeft = btn.offsetLeft - (bar.clientWidth - btn.offsetWidth) / 2;
+        try { sessionStorage.setItem(TAB_KEY, tab); } catch { /* the tab is just not remembered */ }
 
         if (tab === 'talents') renderTalents();
         if (tab === 'professions') renderAllProfessions();
@@ -1446,6 +1484,10 @@
           renderMacros();
         }
         if (tab === 'questing') renderQuestRoute();
+
+        // A new tab starts at its top, not where the last one was scrolled to
+        const header = document.querySelector('header');
+        window.scrollTo(0, Math.min(scrolled, header.offsetTop + header.offsetHeight + 12));
       }
 
       const round2 = (n) => Math.round(n * 100) / 100;
@@ -1604,7 +1646,7 @@
             <td class="num" data-label="Rested XP">${c.rested === null || c.level >= 60 ? '<span class="text-slate-500">–</span>' : `<span>${Math.round(c.rested)}%</span>`}</td>
             <td class="num" data-label="Gold"><span class="text-gold-300 font-semibold">${goldExact(c.currentGold)}</span></td>
             <td data-label="Riding"><span>${riding(c)}</span></td>
-            <td data-label="Professions"><span class="text-right md:text-left">${known(c).map((p) => `<span class="whitespace-nowrap">${escapeHtml(p.name)} ${p.skill}</span>`).join(', ') || '<span class="text-slate-500">None added</span>'}</span></td>
+            <td data-label="Professions"><span>${known(c).map((p) => `<span class="whitespace-nowrap">${escapeHtml(p.name)} ${p.skill}</span>`).join(', ') || '<span class="text-slate-500">None added</span>'}</span></td>
             <td class="num">${roster.characters.length > 1 ? `<button type="button" data-remove-character="${escapeHtml(c.id)}" aria-label="${c.id === removing ? 'Confirm removing' : 'Remove'} ${escapeHtml(characterName(c))}" class="px-2 py-0.5 text-xs font-semibold rounded-md border cursor-pointer ${c.id === removing ? 'bg-horde-600 border-horde-500 text-white' : 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-slate-300'}">${c.id === removing ? 'Confirm' : 'Remove'}</button>` : ''}</td>
           </tr>`).join('');
 
@@ -1870,14 +1912,14 @@
           const [minLevel, maxLevel] = getZoneRange(zone);
           const isCurrent = !zone.checked && state.level >= minLevel && state.level <= maxLevel;
           const open = openZones.has(zone.id);
-          return `<li class="min-w-0 ${open ? 'md:col-span-2' : ''}">
+          return `<li class="min-w-0 ${open ? 'col-span-full' : ''}">
             <div class="bg-obsidian/60 border ${isCurrent ? 'border-gold-500' : 'border-slate-800'} rounded-xl px-3.5 py-2.5 space-y-2">
               <div class="flex items-start justify-between gap-3">
                 <label class="flex items-start gap-3 cursor-pointer min-w-0">
                   <input type="checkbox" data-route-id="${zone.id}" ${zone.checked ? 'checked' : ''}
                     class="mt-0.5 w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0" />
                   <span class="block">
-                    <span class="block zone-name text-sm font-semibold ${zone.checked ? 'line-through text-slate-500' : 'text-slate-100'}">${escapeHtml(zone.label)}${isCurrent ? ' <span class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded bg-gold-500 text-obsidian">Your level</span>' : ''}</span>
+                    <span class="block zone-name text-sm font-semibold ${zone.checked ? 'line-through text-slate-500' : 'text-slate-100'}">${escapeHtml(zone.label).replace(/\(Lv[^)]*\)/, '<span class="whitespace-nowrap">$&</span>')}${isCurrent ? ' <span class="inline-block whitespace-nowrap px-1.5 py-0.5 text-[10px] font-bold rounded bg-gold-500 text-obsidian">Your level</span>' : ''}</span>
                     <span class="block text-[11px] text-slate-400">${escapeHtml(zone.note)}</span>
                   </span>
                 </label>
@@ -2037,7 +2079,7 @@
         }`;
 
         const syncTag = prof.id === 'leatherworking'
-          ? '<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-amber-950/90 text-amber-300 border border-amber-500/30">Synced</span>'
+          ? '<span class="hidden sm:inline px-1.5 py-0.5 text-[10px] font-semibold rounded bg-amber-950/90 text-amber-300 border border-amber-500/30">Synced</span>'
           : prof.id === 'tailoring'
           ? '<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-red-950/90 text-red-300 border border-red-500/30">Bag Project</span>'
           : '';
@@ -2144,6 +2186,33 @@
         return card;
       }
 
+      // Professions you don't have are one small line each; ticking one opens its full card
+      function fillProfessions(grid, profs, group) {
+        grid.innerHTML = '';
+        profs.filter((p) => p.active).forEach((prof) => grid.appendChild(createProfessionCard(prof, group)));
+        const others = profs.filter((p) => !p.active);
+        if (!others.length) return;
+        const box = document.createElement('div');
+        box.className = 'col-span-full space-y-2';
+        box.innerHTML = `
+          <p class="text-xs text-slate-400 px-1">Tick one to track it</p>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">${others.map((prof) => `
+            <label class="flex items-center gap-2 min-w-0 px-3 py-2.5 rounded-xl bg-slatecard border border-slate-800 hover:border-slate-600 text-sm font-semibold text-slate-300 cursor-pointer transition">
+              <input type="checkbox" data-prof-active="${prof.id}" data-prof-group="${group}" class="w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0" />
+              <span class="min-w-0">${escapeHtml(prof.name)}${prof.skill ? ` <span class="font-normal text-slate-400">${prof.skill}</span>` : ''}</span>
+            </label>`).join('')}
+          </div>`;
+        box.querySelectorAll('[data-prof-active]').forEach((input) => input.addEventListener('change', () => {
+          const prof = profs.find((p) => p.id === input.dataset.profActive);
+          prof.active = true;
+          saveState(`${prof.name} marked active`);
+          renderLeatherworking();
+          renderAllProfessions();
+          grid.querySelector(`[data-prof-skill="${prof.id}"]`).focus();
+        }));
+        grid.appendChild(box);
+      }
+
       function renderAllProfessions() {
         const primaryGrid = document.getElementById('primary-professions-grid');
         const secondaryGrid = document.getElementById('secondary-professions-grid');
@@ -2166,15 +2235,8 @@
           navBadge.textContent = `${activePrimaryCount} Active`;
         }
 
-        primaryGrid.innerHTML = '';
-        state.professions.primary.forEach((prof) => {
-          primaryGrid.appendChild(createProfessionCard(prof, 'primary'));
-        });
-
-        secondaryGrid.innerHTML = '';
-        state.professions.secondary.forEach((prof) => {
-          secondaryGrid.appendChild(createProfessionCard(prof, 'secondary'));
-        });
+        fillProfessions(primaryGrid, state.professions.primary, 'primary');
+        fillProfessions(secondaryGrid, state.professions.secondary, 'secondary');
       }
 
       function getZoneRange(zone) {
@@ -2428,13 +2490,13 @@
         const cls = CLASSES[state.class];
         const mySpec = getMySpec();
         const specs = [mySpec, ...cls.rotations.filter((spec) => spec !== mySpec)];
-        const html = specs.map((spec) => {
+        const html = specs.map((spec, i) => {
           const mine = spec === mySpec;
           const look = TREE_LOOKS[cls.rotations.indexOf(spec) % TREE_LOOKS.length];
           const { rows, next, tips } = getRotation(spec, mine);
           const levels = [...new Set(next.map((x) => x.level))].slice(0, 3);
           return `
-            <div class="wow-card rounded-2xl p-5 space-y-3 border ${mine ? 'border-gold-500 lg:col-span-2' : look.border}">
+            <div class="wow-card rounded-2xl p-5 space-y-3 border ${mine ? 'border-gold-500 lg:col-span-2' : look.border} ${i === specs.length - 1 && i % 2 ? 'lg:col-span-2' : ''}">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/60 pb-2.5">
                 <h3 class="font-fantasy text-lg font-bold ${look.accent}">${escapeHtml(spec.name)}</h3>
                 <div class="flex items-center gap-2">
@@ -2486,6 +2548,10 @@
       /* ---------- EVENT LISTENERS ---------- */
 
       // Tab navigation
+      document.getElementById('btn-header-tools').addEventListener('click', (e) => {
+        const open = document.getElementById('header-tools').classList.toggle('open');
+        e.currentTarget.setAttribute('aria-expanded', String(open));
+      });
       document.getElementById('tab-dashboard').addEventListener('click', () => switchTab('dashboard'));
       document.getElementById('tab-characters').addEventListener('click', () => switchTab('characters'));
       document.getElementById('tab-gold').addEventListener('click', () => switchTab('gold'));
@@ -3476,6 +3542,11 @@
 
       // Initialize
       renderAll();
+      // Refreshing the page keeps the tab that was open
+      try {
+        const last = sessionStorage.getItem(TAB_KEY);
+        if (last && last !== activeTab && document.getElementById(`tab-${last}`)) switchTab(last);
+      } catch { /* start on the dashboard */ }
       startAutoRefresh();
     })();
   </script>
