@@ -29,3 +29,8 @@ SOFTWARE.
 Leveling talent orders are adapted from the guides at https://wofwforever.com. The orders for Survival hunter, Spellhance shaman and Tank shaman are our own.
 
 World of Warcraft is a trademark of Blizzard Entertainment. This fan project is not affiliated with Blizzard.
+
+## Quest data
+
+The files in `data/quests` are made from forever-db (https://github.com/foreverfraddons/forever-db) and QuestieDB
+(https://github.com/Questie/QuestieDB) and are licensed under the GNU GPL v3. See `data/quests/README.md`.

@@ -86,7 +86,7 @@ ping -n 31 127.0.0.1 >nul
 goto loop
 
 :sync
-for %%F in (Syndicator Mastercraft CraftingAndFarmingForever MasterCrafterForever) do if exist "%SRC%\%%F.lua" xcopy /d /y "%SRC%\%%F.lua" "%DEST%\" >nul
+for %%F in (Questie Syndicator Mastercraft CraftingAndFarmingForever MasterCrafterForever) do if exist "%SRC%\%%F.lua" xcopy /d /y "%SRC%\%%F.lua" "%DEST%\" >nul
 exit /b 0
 
 :find

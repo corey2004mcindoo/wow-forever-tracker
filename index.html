@@ -749,7 +749,7 @@
       <h3 id="import-title" class="font-fantasy text-lg font-bold text-gold-400">Import From Game</h3>
 
       <div id="import-pick" class="space-y-3 text-sm text-slate-300">
-        <p>Reads level, gold and professions from files your addons save on this computer. You need <strong class="text-slate-100">Syndicator</strong> or <strong class="text-slate-100">Mastercraft</strong> installed. The files are read in your browser and are not uploaded.</p>
+        <p>Reads level, gold, professions and finished quests from files your addons save on this computer. You need <strong class="text-slate-100">Syndicator</strong> or <strong class="text-slate-100">Mastercraft</strong> installed. Finished quests come from <strong class="text-slate-100">Questie</strong>. The files are read in your browser and are not uploaded.</p>
         <ol class="list-decimal pl-5 space-y-2">
           <li>Log out of your character, or type <code class="text-gold-300">/reload</code> in chat. The game only saves then.</li>
           <li>Press Choose files, paste this folder into the File name box and press Enter:
@@ -853,6 +853,7 @@
         extraGold: 0,
         ridingRank: 0,
         honored: false,
+        questsDone: [], // quest ids
         rested: null, // % of a level, as of the last import
         avgSessionGold: 8,
         lwSkill: 0,
@@ -924,6 +925,7 @@
         out.extraGold = toNumber(src.extraGold ?? Math.max(0, (Number(src.targetGold) || 0) - RIDING[0].cost), 0, 1e6, 0);
         out.ridingRank = Math.round(toNumber(src.ridingRank, 0, RIDING.length, 0));
         out.honored = !!src.honored;
+        out.questsDone = cleanQuestIds(src.questsDone);
         out.rested = Number.isFinite(src.rested) ? toNumber(src.rested, 0, 150, 0) : null;
         out.avgSessionGold = toNumber(src.avgSessionGold, 0.5, 1e6, out.avgSessionGold);
         out.lwSkill = Math.round(toNumber(src.lwSkill, 0, 300, out.lwSkill));
@@ -996,6 +998,10 @@
 
       function characterName(character) {
         return character.name || CLASSES[character.class].name;
+      }
+
+      function cleanQuestIds(ids) {
+        return [...new Set((Array.isArray(ids) ? ids : []).filter((id) => Number.isInteger(id) && id > 0 && id < 1e6))].sort((a, b) => a - b).slice(0, 6000);
       }
 
       function nameKey(name) {
@@ -1684,20 +1690,192 @@
         });
       }
 
+      /* ---------- ZONE QUESTS ---------- */
+
+      const QUEST_VERSION = 'c64f5727b5';
+      // Route stops that cover more than one zone, or part of one
+      const STOP_ZONES = {
+        'The Barrens — North': ['The Barrens'],
+        'Southern Barrens & Stonetalon Mts': ['The Barrens', 'Stonetalon Mountains'],
+        'Thousand Needles & Shimmering Flats': ['Thousand Needles'],
+        'Stranglethorn Vale Part 2': ['Stranglethorn Vale'],
+        'Western & Eastern Plaguelands': ['Western Plaguelands', 'Eastern Plaguelands'],
+        'Plaguelands / Winterspring': ['Western Plaguelands', 'Eastern Plaguelands', 'Winterspring'],
+        'Hillsbrad Foothills / Alterac': ['Hillsbrad Foothills', 'Alterac Mountains']
+      };
+      const NO_QUESTS = ['Deadwind Pass'];
+      const QUEST_VIEWS = { ready: 'Ready now', later: 'Later', done: 'Done', all: 'All' };
+      const openZones = new Set();
+      const zoneFiles = new Map(); // zone name -> { quests, names }, 'loading' or 'failed'
+      let questView = 'ready';
+
+      function zonesOf(stop) {
+        const label = stop.label.replace(/ \(Lv.*$/, '');
+        return (STOP_ZONES[label] || label.split(' / ')).filter((z) => !NO_QUESTS.includes(z));
+      }
+
+      async function loadZone(name) {
+        if (zoneFiles.has(name) && zoneFiles.get(name) !== 'failed') return;
+        zoneFiles.set(name, 'loading');
+        try {
+          const slug = name.toLowerCase().replace(/[^a-z]+/g, '-');
+          const res = await fetch(`data/quests/${slug}.json?v=${QUEST_VERSION}`);
+          if (!res.ok) throw new Error(res.status);
+          zoneFiles.set(name, await res.json());
+        } catch (err) {
+          zoneFiles.set(name, 'failed');
+        }
+        renderQuestRoute();
+      }
+
+      const isForMe = (q, c = state) => (!q.c || q.c.includes(c.class)) &&
+        (!q.r || (typeof q.r === 'string' ? q.r === (factionOf(c) === 'horde' ? 'H' : 'A') : q.r.includes(c.race)));
+
+      // done, ready, or later with the reason
+      function questStatus(q, file, done) {
+        if (done.has(q.i)) return { state: 'done' };
+        if (q.x?.some((id) => done.has(id))) return { state: 'done', other: true };
+        const mine = (id) => { const other = file.byId.get(id); return !other || isForMe(other); };
+        const nameOf = (id) => file.byId.get(id)?.n || file.names[id];
+        const all = (q.pa || []).filter((id) => mine(id) && !done.has(id));
+        const any = (q.p || []).filter(mine);
+        const missing = all.length ? all : any.length && !any.some((id) => done.has(id)) ? any.slice(0, 1) : [];
+        if (missing.length) return { state: 'later', why: `After ${missing.map(nameOf).filter(Boolean).join(' and ')}` };
+        if (q.m > state.level) return { state: 'later', why: `From level ${q.m}` };
+        return { state: 'ready' };
+      }
+
+      const spotText = (spot) => {
+        if (!spot) return '';
+        const [x, y, area, zone] = spot;
+        const where = [area, zone].filter(Boolean).join(', ');
+        return where ? `${where} (${x}, ${y})` : `(${x}, ${y})`;
+      };
+
+      function questSteps(q) {
+        const at = (spot) => (spot ? ` • ${spotText(spot)}` : '');
+        const orList = (names) => names.join(', ').replace(/, ([^,]*)$/, ' or $1');
+        const steps = (q.o || []).map(([kind, name, count, spot, from = []]) => {
+          const what = `${count ? `${count} × ` : ''}${name}`;
+          const others = from.filter((n) => n !== name);
+          if (kind === 'k') return `Kill ${what}${at(spot)}`;
+          if (kind === 'd') return `Collect ${what}${others.length ? `, dropped by ${orList(others)}` : ''}${at(spot)}`;
+          if (kind === 'g') return `Collect ${what}${others.length ? `, from ${orList(others)}` : ''}${at(spot)}`;
+          if (kind === 't') return `Talk to ${name}${at(spot)}`;
+          if (kind === 'e') return `Go to ${spotText(spot)}`;
+          return `Find ${what}${at(spot)}`;
+        });
+        if (q.s) steps.push('Escort or protect them until the quest completes');
+        if (!steps.length && !q.e) steps.push('Follow the steps in your quest log');
+        return steps;
+      }
+
+      function questCard(q, file, status) {
+        const [giver, x, y, area, city] = q.g;
+        const from = `${giver}, ${spotText([x, y, area, city])}`;
+        const tag = (text, look) => `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded border ${look}">${escapeHtml(text)}</span>`;
+        const next = file.quests.find((n) => (n.p?.includes(q.i) || n.pa?.includes(q.i)) && isForMe(n));
+        const line = (label, text) => `<div class="flex gap-2"><dt class="shrink-0 w-14 text-slate-400">${label}</dt><dd class="min-w-0 text-slate-200">${text}</dd></div>`;
+        return `
+          <li class="rounded-lg border border-slate-800 bg-slate-900/60 p-3 space-y-2">
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input type="checkbox" data-quest-id="${q.i}" data-quest-zone="${escapeHtml(file.zone)}" ${status.state === 'done' ? 'checked' : ''} ${status.other ? 'disabled' : ''}
+                class="mt-0.5 w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0" />
+              <span class="flex flex-wrap items-center gap-1.5">
+                <span class="quest-name text-sm font-semibold ${status.state === 'done' ? 'line-through text-slate-500' : 'text-slate-100'}">${escapeHtml(q.n)}</span>
+                ${tag(`Lv ${q.l}`, 'border-slate-600 text-slate-300')}
+                ${q.c ? tag('Class quest', 'border-sky-500/50 text-sky-300') : ''}
+                ${q.d ? tag(q.d, 'border-purple-500/50 text-purple-300') : ''}
+                ${q.el ? tag('Has elites', 'border-amber-500/50 text-amber-300') : ''}
+              </span>
+            </label>
+            ${status.why ? `<p class="text-xs font-semibold text-amber-300">${escapeHtml(status.why)}</p>` : ''}
+            <dl class="text-xs space-y-1 leading-relaxed">
+              ${line('Pick up', escapeHtml(q.si ? `${q.si}, found on ${from}` : from))}
+              ${questSteps(q).length ? line('Do', questSteps(q).map((s) => `<div class="pb-1">${escapeHtml(s)}</div>`).join('')) : ''}
+              ${line('Turn in', q.e === undefined ? `Back to ${escapeHtml(giver)}` : q.e ? escapeHtml(`${q.e[0]}${q.e[1] ? `, ${spotText(q.e[1])}` : ''}`) : 'See your quest log')}
+              ${next ? line('Next', escapeHtml(next.n)) : ''}
+            </dl>
+          </li>`;
+      }
+
+      function renderZoneQuests(stop) {
+        const names = zonesOf(stop);
+        if (!names.length) return '<p class="text-xs text-slate-400">No quests start here.</p>';
+        const done = new Set(state.questsDone);
+        const note = `<p class="text-xs text-slate-400">Numbers in brackets are map coordinates. A step without an amount means your quest log has it.</p>`;
+        return note + names.map((name) => {
+          const file = zoneFiles.get(name);
+          if (!file || file === 'loading') return `<p class="text-xs text-slate-400">Loading ${escapeHtml(name)} quests…</p>`;
+          if (file === 'failed') return `<p class="text-xs text-red-300">Could not load ${escapeHtml(name)} quests. Close and open this zone to try again.</p>`;
+          file.byId ??= new Map(file.quests.map((q) => [q.i, q]));
+          const list = file.quests.filter((q) => isForMe(q)).map((q) => ({ q, status: questStatus(q, file, done) }));
+          const count = { all: list.length };
+          list.forEach(({ status }) => { count[status.state] = (count[status.state] || 0) + 1; });
+          const shown = list.filter(({ status }) => questView === 'all' || status.state === questView);
+          const hubs = new Map();
+          shown.forEach((entry) => {
+            const [, , , area, city] = entry.q.g;
+            const hub = city || area || 'Around the zone';
+            if (!hubs.has(hub)) hubs.set(hub, []);
+            hubs.get(hub).push(entry);
+          });
+          return `
+            <div class="space-y-3" data-zone-panel="${escapeHtml(name)}">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="font-fantasy text-base font-bold text-gold-400">${escapeHtml(name)} Quests</h4>
+                <div class="flex flex-wrap gap-1.5" role="group" aria-label="Which quests to show">
+                  ${Object.entries(QUEST_VIEWS).map(([id, label]) => `<button type="button" data-quest-view="${id}" aria-pressed="${id === questView}" class="px-2.5 py-1 text-xs font-semibold rounded-md border cursor-pointer ${id === questView ? 'bg-gold-500 border-gold-400 text-obsidian' : 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-slate-200'}">${label} ${count[id] || 0}</button>`).join('')}
+                </div>
+              </div>
+              ${[...hubs].map(([hub, entries]) => `
+                <section class="space-y-2">
+                  <h5 class="text-sm font-semibold text-druid-400">${escapeHtml(hub)} <span class="font-normal text-slate-400">${entries.length}</span></h5>
+                  <ul class="grid grid-cols-1 lg:grid-cols-2 gap-2">${entries.map(({ q, status }) => questCard(q, file, status)).join('')}</ul>
+                </section>`).join('') || `<p class="text-xs text-slate-400">${questView === 'ready' ? 'Nothing to pick up here right now. Check Later.' : 'Nothing here.'}</p>`}
+            </div>`;
+        }).join('');
+      }
+
+      // Finishing a quest means the ones before it in the chain are finished too
+      function finishQuest(q, file, done) {
+        if (done.has(q.i)) return;
+        done.add(q.i);
+        const before = [...(q.pa || []), ...((q.p || []).some((id) => done.has(id)) ? [] : (q.p || []).filter((id) => file.byId.has(id) && isForMe(file.byId.get(id))).slice(0, 1))];
+        before.forEach((id) => {
+          const earlier = file.byId.get(id);
+          if (earlier && isForMe(earlier)) finishQuest(earlier, file, done);
+        });
+      }
+
+      function openZone(id) {
+        const stop = state.questRoute.find((z) => z.id === id);
+        openZones.add(id);
+        zonesOf(stop).forEach(loadZone);
+      }
+
       function renderQuestRoute() {
-        document.getElementById('route-subtitle').textContent = `Recommended ${FACTIONS[RACES[state.race].faction]} leveling zones (Lv 1–60)`;
+        document.getElementById('route-subtitle').textContent = `Pick a zone and press Quests to see what to pick up. Recommended ${FACTIONS[RACES[state.race].faction]} leveling zones (Lv 1–60)`;
         const item = (zone) => {
           const [minLevel, maxLevel] = getZoneRange(zone);
           const isCurrent = !zone.checked && state.level >= minLevel && state.level <= maxLevel;
-          return `<li>
-            <label class="flex items-start gap-3 bg-obsidian/60 hover:bg-slatecard border ${isCurrent ? 'border-gold-500' : 'border-slate-800'} rounded-xl px-3.5 py-2.5 cursor-pointer transition">
-              <input type="checkbox" data-route-id="${zone.id}" ${zone.checked ? 'checked' : ''}
-                class="mt-0.5 w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0" />
-              <div>
-                <div class="text-sm font-semibold ${zone.checked ? 'line-through text-slate-500' : 'text-slate-100'}">${escapeHtml(zone.label)}${isCurrent ? ' <span class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded bg-gold-500 text-obsidian">Your level</span>' : ''}</div>
-                <div class="text-[11px] text-slate-400">${escapeHtml(zone.note)}</div>
+          const open = openZones.has(zone.id);
+          return `<li class="min-w-0 ${open ? 'md:col-span-2' : ''}">
+            <div class="bg-obsidian/60 border ${isCurrent ? 'border-gold-500' : 'border-slate-800'} rounded-xl px-3.5 py-2.5 space-y-2">
+              <div class="flex items-start justify-between gap-3">
+                <label class="flex items-start gap-3 cursor-pointer min-w-0">
+                  <input type="checkbox" data-route-id="${zone.id}" ${zone.checked ? 'checked' : ''}
+                    class="mt-0.5 w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0" />
+                  <span class="block">
+                    <span class="block zone-name text-sm font-semibold ${zone.checked ? 'line-through text-slate-500' : 'text-slate-100'}">${escapeHtml(zone.label)}${isCurrent ? ' <span class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded bg-gold-500 text-obsidian">Your level</span>' : ''}</span>
+                    <span class="block text-[11px] text-slate-400">${escapeHtml(zone.note)}</span>
+                  </span>
+                </label>
+                <button type="button" data-zone-quests="${zone.id}" aria-expanded="${open}" aria-label="${open ? 'Hide' : 'Show'} quests in ${escapeHtml(zone.label)}"
+                  class="shrink-0 px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 cursor-pointer">${open ? 'Hide quests' : 'Quests'}</button>
               </div>
-            </label></li>`;
+              ${open ? renderZoneQuests(zone) : ''}
+            </div></li>`;
         };
         const route = state.questRoute.filter((z) => !z.more);
         const more = state.questRoute.filter((z) => z.more);
@@ -2085,7 +2263,7 @@
         const zones = getSuggestedZones();
         const quest = zones.length
           ? big(escapeHtml(zones[0].label)) + small(escapeHtml(zones[0].note)) +
-            (getZoneRange(zones[0])[0] > state.level ? small(`Opens at level ${getZoneRange(zones[0])[0]}.`) : btn('finish-zone', 'Mark zone done')) +
+            (getZoneRange(zones[0])[0] > state.level ? small(`Opens at level ${getZoneRange(zones[0])[0]}.`) : btn('zone-quests', 'See quests') + ' ' + btn('finish-zone', 'Mark zone done')) +
             (zones.length > 1 ? small(`Also fits your level: ${zones.slice(1, 4).map((z) => escapeHtml(z.label)).join(', ')}${zones.length > 4 ? ` and ${zones.length - 4} more` : ''}`) : '')
           : big('Nothing left on the route for your level');
 
@@ -2553,12 +2731,38 @@
 
       // Quest zones
       document.getElementById('view-questing').addEventListener('change', (e) => {
+        const { questId, questZone } = e.target.dataset;
+        if (questId) {
+          const file = zoneFiles.get(questZone);
+          const done = new Set(state.questsDone);
+          if (e.target.checked) finishQuest(file.byId.get(Number(questId)), file, done);
+          else done.delete(Number(questId));
+          state.questsDone = cleanQuestIds([...done]);
+          saveState(e.target.checked ? 'Quest done' : 'Quest not done');
+          renderQuestRoute();
+          return;
+        }
         const zone = state.questRoute.find((z) => z.id === e.target.dataset.routeId);
         if (!zone) return;
         zone.checked = e.target.checked;
         saveState();
         renderQuestRoute();
         document.querySelector(`[data-route-id="${zone.id}"]`).focus();
+      });
+
+      document.getElementById('view-questing').addEventListener('click', (e) => {
+        const { zoneQuests, questView: view } = e.target.closest('[data-zone-quests], [data-quest-view]')?.dataset || {};
+        if (view) {
+          questView = view;
+          const panel = e.target.closest('[data-zone-panel]').dataset.zonePanel;
+          renderQuestRoute();
+          document.querySelector(`[data-zone-panel="${CSS.escape(panel)}"] [data-quest-view="${view}"]`)?.focus();
+        }
+        if (!zoneQuests) return;
+        if (openZones.has(zoneQuests)) openZones.delete(zoneQuests);
+        else openZone(zoneQuests);
+        renderQuestRoute();
+        document.querySelector(`[data-zone-quests="${zoneQuests}"]`)?.focus();
       });
 
       // All Characters
@@ -2647,6 +2851,13 @@
           state.talents[next.talent.id] = next.rank;
           saveState(`${next.talent.name} ${next.rank}/${next.talent.max}`);
           renderTalents();
+        } else if (action === 'zone-quests') {
+          const zone = getSuggestedZones()[0];
+          if (!zone) return;
+          openZone(zone.id);
+          renderQuestRoute();
+          switchTab('questing');
+          document.querySelector(`[data-zone-quests="${zone.id}"]`).scrollIntoView({ block: 'center' });
         } else if (action === 'finish-zone') {
           const zone = getSuggestedZones()[0];
           if (!zone) return;
@@ -2734,7 +2945,7 @@
       });
 
       // Import from the files WoW addons save (SavedVariables)
-      const IMPORT_FILES = ['syndicator.lua', 'mastercraft.lua', 'craftingandfarmingforever.lua', 'mastercrafterforever.lua'];
+      const IMPORT_FILES = ['questie.lua', 'syndicator.lua', 'mastercraft.lua', 'craftingandfarmingforever.lua', 'mastercrafterforever.lua'];
       const SKILL_LINES = {
         129: 'first-aid', 164: 'blacksmithing', 165: 'leatherworking', 171: 'alchemy', 182: 'herbalism', 185: 'cooking',
         186: 'mining', 197: 'tailoring', 202: 'engineering', 333: 'enchanting', 356: 'fishing', 393: 'skinning'
@@ -2863,6 +3074,12 @@
           if (!c.allProfessions) Object.entries(ch.prof || {}).forEach(([line, p]) => addSkill(c, SKILL_LINES[line], p?.rank, p?.max));
         });
 
+        // Questie lists every quest a character has finished
+        Object.entries(saves.QuestieConfig?.char || {}).forEach(([name, ch]) => {
+          const ids = Object.entries(ch?.complete || {}).filter(([, done]) => done).map(([id]) => Number(id));
+          if (ids.length) get(name.split(' - ')[0]).questsDone = cleanQuestIds(ids);
+        });
+
         return [...found.values()]
           .filter((c) => c.class && c.race && c.level && RACES[c.race].classes.includes(c.class))
           .sort((a, b) => b.level - a.level || a.name.localeCompare(b.name));
@@ -2901,6 +3118,7 @@
         merged.rested = c.rested ?? (merged.level === c.level ? merged.rested : null);
         merged.level = c.level;
         if (c.honored !== undefined) merged.honored = c.honored;
+        if (c.questsDone) merged.questsDone = cleanQuestIds([...merged.questsDone, ...c.questsDone]);
         if (c.gold !== undefined) merged.currentGold = Math.round(c.gold * 100) / 100;
         [...merged.professions.primary, ...merged.professions.secondary].forEach((prof) => {
           const game = c.professions[prof.id];
@@ -2922,10 +3140,12 @@
       function describeChanges(before, after) {
         const profs = (c) => [...c.professions.primary, ...c.professions.secondary];
         const change = (label, a, b) => (before && a === b ? '' : `${label} ${before ? `${a} → ` : ''}${b}`);
+        const newQuests = after.questsDone.length - (before?.questsDone.length || 0);
         const parts = [
           change('Level', before?.level, after.level),
           change('Gold', before?.currentGold, after.currentGold),
           after.honored && !before?.honored ? '10% off riding' : '',
+          newQuests ? `${newQuests} finished quest${newQuests === 1 ? '' : 's'}` : '',
           before && before.race !== after.race ? `Race ${RACES[before.race].name} → ${RACES[after.race].name}` : '',
           ...profs(after).map((p, i) => {
             const old = before && profs(before)[i];

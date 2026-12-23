@@ -1,7 +1,7 @@
 import { test, before, after, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -21,6 +21,12 @@ const FILES = {
   [URL]: { body: html, contentType: 'text/html' },
   [`${URL}data/wow-data.js?v=${dataVersion}`]: { body: read('../data/wow-data.js'), contentType: 'text/javascript' }
 };
+
+const questFiles = readdirSync(new globalThis.URL('../data/quests', import.meta.url)).filter((f) => f.endsWith('.json')).sort();
+const questHash = createHash('sha256');
+questFiles.forEach((f) => questHash.update(read(`../data/quests/${f}`)));
+const questVersion = questHash.digest('hex').slice(0, 10);
+questFiles.forEach((f) => { FILES[`${URL}data/quests/${f}?v=${questVersion}`] = { body: read(`../data/quests/${f}`), contentType: 'application/json' }; });
 
 let browser;
 let page;
@@ -440,6 +446,7 @@ const CRAFTING = `CraftingAndFarmingForeverDB = { ["chars"] = {
   ["Player-2"] = { ["name"] = "Grim Testbone", ["skill"] = { [186] = { ["level"] = 66, ["max"] = 150, }, }, },
 }, }`;
 const lua = (name, text) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(text) });
+const QUESTIE = `QuestieConfig = { ["char"] = { ["Moo Testhoof"] = { ["complete"] = { [784] = true, [787] = true, [788] = false, }, }, }, }`;
 const GAME_FILES = [lua('Syndicator.lua', SYNDICATOR), lua('Mastercraft.lua', MASTERCRAFT), lua('CraftingAndFarmingForever.lua', CRAFTING), lua('Auctionator.lua', 'not read')];
 const pick = async (files) => {
   await page.click('#btn-import');
@@ -610,7 +617,7 @@ test('every zone is on the questing page once, and old ticks survive', async () 
   for (const [race, { faction, startZone, classes }] of Object.entries(races)) {
     await load({ class: classes[0], race, level: 20, questRoute: [{ id: routes[faction][2].id, checked: true }] });
     await page.click('#tab-questing');
-    const names = (await page.locator('#view-questing li .font-semibold').allInnerTexts()).map((n) => n.replace(/ \(Lv.*$/s, ''));
+    const names = (await page.locator('#view-questing .zone-name').allInnerTexts()).map((n) => n.replace(/ \(Lv.*$/s, ''));
     const start = startZone.label.replace(/ \(Lv.*$/, '');
     assert.equal(names.filter((n) => n === start).length, 1, `${race} sees ${start} once`);
     assert.equal(new Set(names).size, names.length, `${race} has no repeated zone`);
@@ -906,4 +913,118 @@ test('the helper is a Windows script that only copies files out of the game fold
   for (const [, name] of cmd.matchAll(/(?:goto|call) :?(\w+)/g)) assert.ok(labels.includes(name) || name === 'find', name);
   assert.match(cmd, /xcopy \/d \/y "%SRC%\\%%F.lua" "%DEST%\\"/);
   assert.doesNotMatch(cmd, /\/MIR|\/MOV|\/PURGE|curl|http|powershell|del "%SRC/i);
+});
+
+test('the page asks for the current quest files, and every zone has one', async () => {
+  assert.ok(html.includes(`QUEST_VERSION = '${questVersion}'`), `index.html should set QUEST_VERSION to ${questVersion}`);
+  const { routes, moreZones, races } = await data();
+  const labels = [...routes.horde, ...routes.alliance, ...moreZones.horde, ...moreZones.alliance, ...Object.values(races).flatMap((r) => [r.startZone, r.secondZone].filter(Boolean))].map((z) => z.label).filter(Boolean);
+  const stops = Object.fromEntries([...html.matchAll(/^ {8}'(.+)': \[(.*)\],?$/gm)].map((m) => [m[1], m[2].split(', ').map((z) => z.slice(1, -1))]));
+  for (const label of labels) {
+    const name = label.replace(/ \(Lv.*$/, '');
+    for (const zone of stops[name] || name.split(' / ')) {
+      if (zone === 'Deadwind Pass') continue;
+      assert.ok(questFiles.includes(`${zone.toLowerCase().replace(/[^a-z]+/g, '-')}.json`), zone);
+    }
+  }
+});
+
+test('quest files are complete and consistent', () => {
+  const seen = new Set();
+  for (const file of questFiles) {
+    const { zone, names, quests } = JSON.parse(read(`../data/quests/${file}`));
+    const ids = new Set(quests.map((q) => q.i));
+    for (const q of quests) {
+      const where = `${zone}: ${q.n} (${q.i})`;
+      assert.ok(!seen.has(q.i), `${where} is in two zones`);
+      seen.add(q.i);
+      assert.ok(q.n && q.l >= 1 && q.l <= 60 && q.m >= 1 && q.g[0] && q.g[1] >= 0 && q.g[1] <= 100 && q.g[2] >= 0 && q.g[2] <= 100, where);
+      [...(q.p || []), ...(q.pa || [])].forEach((id) => assert.ok(ids.has(id) || names[id], `${where} needs unknown quest ${id}`));
+      (q.o || []).forEach(([kind, name]) => assert.ok('kdgtenu'.includes(kind) && (name || kind === 'e'), where));
+    }
+  }
+  assert.ok(seen.size > 4000);
+});
+
+const openQuests = async (zone) => {
+  await page.click('#tab-questing');
+  await page.click(`[data-zone-quests="${zone}"]`);
+  await page.waitForSelector('[data-zone-panel]');
+};
+const quest = (name) => page.locator('[data-zone-panel] li', { hasText: name });
+
+test('a zone lists quests with pick-up, steps and turn-in, and follows progress', async () => {
+  await load({ class: 'warrior', race: 'orc', level: 7 });
+  await openQuests('mulgore-durotar');
+  const card = await quest('Vanquish the Betrayers').innerText();
+  assert.match(card, /Pick up\s+Gar'Thok, Razor Hill \(52, 43\)/);
+  assert.match(card, /Kill 10 × Kul Tiras Sailor • Tiragarde Keep \(58, 56\)/);
+  assert.match(card, /Turn in\s+Back to Gar'Thok/);
+  assert.equal(await quest('Encroachment').count() > 0, true);
+
+  const id = Number(await quest('Vanquish the Betrayers').locator('input').getAttribute('data-quest-id'));
+  await quest('Vanquish the Betrayers').locator('input').click();
+  assert.ok((await saved()).questsDone.includes(id));
+  assert.equal(await quest('Vanquish the Betrayers').count(), 0, 'finished quests leave the ready list');
+  await page.click('[data-quest-view="done"]');
+  assert.equal(await quest('Vanquish the Betrayers').count(), 1);
+  await quest('Vanquish the Betrayers').locator('input').click();
+  assert.ok(!(await saved()).questsDone.includes(id));
+
+  await page.click('[data-quest-view="later"]');
+  assert.match(await page.innerText('[data-zone-panel]'), /From level \d+/);
+  assert.match(await page.innerText('[data-zone-panel]'), /After /);
+  await page.click('[data-zone-quests="mulgore-durotar"]');
+  assert.equal(await page.locator('[data-zone-panel]').count(), 0);
+});
+
+test('finishing a later quest also finishes the ones before it', async () => {
+  await load({ class: 'warrior', race: 'orc', level: 60 });
+  await openQuests('mulgore-durotar');
+  const { quests } = JSON.parse(read('../data/quests/durotar.json'));
+  const later = quests.find((q) => q.r === 'H' && !q.c && !q.x && q.p?.length === 1 && quests.some((e) => e.i === q.p[0] && e.r === 'H' && !e.c && !e.x));
+  await page.click('[data-quest-view="all"]');
+  await page.check(`[data-quest-id="${later.i}"]`);
+  const { questsDone } = await saved();
+  assert.ok(questsDone.includes(later.i) && questsDone.includes(later.p[0]));
+});
+
+test('quests fit the race and class, and every zone reads well', async () => {
+  const { races } = await data();
+  for (const [cls, race] of [['druid', 'tauren'], ['paladin', 'human']]) {
+    await load({ class: cls, race, level: 60 });
+    await page.click('#tab-questing');
+    await page.waitForSelector('[data-zone-quests]');
+    for (const id of await page.locator('[data-zone-quests]').evaluateAll((els) => els.map((e) => e.dataset.zoneQuests))) {
+      await page.click(`[data-zone-quests="${id}"]`);
+      await page.waitForFunction((z) => !/Loading/.test(document.querySelector(`[data-zone-quests="${z}"]`).closest('li').textContent), id);
+      if (!(await page.locator('[data-quest-view="all"][aria-pressed="true"]').count()) && await page.locator('[data-quest-view="all"]').count()) await page.locator('[data-quest-view="all"]').first().click();
+      const text = await page.locator(`[data-zone-quests="${id}"]`).locator('xpath=ancestor::li[1]').innerText();
+      assert.doesNotMatch(text, /undefined|null|NaN|Could not load|\(\d+\)$/m, `${race} ${id}`);
+      if (id !== 'more-deadwind-pass') assert.match(text, /Pick up/, `${race} ${id} has quests`);
+      await page.click(`[data-zone-quests="${id}"]`);
+    }
+  }
+  assert.equal(Object.keys(races).length, 10);
+});
+
+test('finished quests come in from Questie and add to ones ticked here', async () => {
+  await load({ name: 'Moo Testhoof', level: 40, questsDone: [5] });
+  await pick([...GAME_FILES, lua('Questie.lua', QUESTIE)]);
+  await page.waitForSelector('#import-review:not(.hidden)');
+  assert.match(await page.innerText('#import-changes-0'), /2 finished quests/);
+  await page.click('#btn-import-confirm');
+  assert.deepEqual((await saved()).questsDone, [5, 784, 787]);
+});
+
+test('a zone that cannot load says so and can be tried again', async () => {
+  await load({ class: 'warrior', race: 'orc', level: 7 });
+  await page.route('**/durotar.json*', (route) => route.abort());
+  await page.click('#tab-questing');
+  await page.click('[data-zone-quests="mulgore-durotar"]');
+  await page.waitForSelector('text=Could not load Durotar quests');
+  await page.unroute('**/durotar.json*');
+  await page.click('[data-zone-quests="mulgore-durotar"]');
+  await page.click('[data-zone-quests="mulgore-durotar"]');
+  await page.waitForSelector('[data-zone-panel="Durotar"]');
 });
